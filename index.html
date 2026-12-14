@@ -212,6 +212,44 @@ body.role-editor [data-requires-admin]{display:none!important}
   #toggleSidebar{top:56px}
   #basemapToggle{top:56px;right:10px;padding:8px 10px;font-size:11.5px}
 }
+
+/* ===== Send Valuation Reports (extractor) ===== */
+.vx-card{max-width:860px}
+.vx-intro{font-size:12.5px;color:#333;background:#f5f7fa;border-radius:8px;padding:10px 12px;margin-bottom:10px;line-height:1.45}
+.vx-actions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.vx-actions button,.vx-btn{padding:8px 12px;border:none;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer}
+.b-blue{background:var(--navy2,#123c63);color:#fff}
+.b-amber{background:#f9a825;color:#111}
+.b-red{background:var(--red,#d32f2f);color:#fff}
+.vx-check{display:flex;gap:6px;align-items:center;font-size:12px;color:#333;margin:4px 0 8px}
+.vx-drop{border:2px dashed #c9d3de;border-radius:10px;padding:16px;text-align:center;color:#555;font-size:12.5px;margin-bottom:8px}
+.vx-drop.over{border-color:var(--green,#0f9d8f);background:#eefaf6}
+.vx-drop small{color:#888}
+.vx-status{font-size:12px;color:#333;min-height:16px;margin-bottom:6px}
+.vx-table{width:100%;border-collapse:collapse;font-size:12px}
+.vx-table th{text-align:left;background:#f5f7fa;padding:6px;border-bottom:1px solid #e3e7ec;position:sticky;top:0}
+.vx-table td{padding:6px;border-bottom:1px solid #eef1f4;vertical-align:top}
+.vx-table tr.click{cursor:pointer}.vx-table tr.click:hover{background:#eef4fb}
+.vx-pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:10.5px;font-weight:700}
+.vx-pill.todo{background:#fff4e0;color:#8a5a00}.vx-pill.ok{background:#e6f4ea;color:#0d652d}
+.vx-pill.sent{background:#e8f0fe;color:#1a4d8f}.vx-pill.no{background:#fce8e6;color:#b3261e}.vx-pill.skip{background:#eee;color:#555}
+.vx-review-card{max-width:1200px;width:100%}
+.vx-review-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;padding:12px 16px;overflow:hidden;flex:1;min-height:0}
+@media (max-width:860px){.vx-review-body{grid-template-columns:1fr;overflow-y:auto}}
+.vx-form-wrap,.vx-text-wrap{display:flex;flex-direction:column;min-height:0}
+.vx-hint{font-size:11px;color:#666;margin-bottom:6px}
+.vx-form{overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;padding-right:4px;max-height:64vh}
+.vx-form .field.full{grid-column:1/-1}
+.vx-form .field input.missing,.vx-form .field select.missing{background:#fffbea}
+.vx-src{font-size:9.5px;font-weight:700;padding:0 6px;border-radius:8px;margin-left:6px;vertical-align:1px}
+.vx-src.hi{background:#e6f4ea;color:#0d652d}.vx-src.mid{background:#fff4e0;color:#8a5a00}.vx-src.lo{background:#fce8e6;color:#b3261e}.vx-src.none{background:#eee;color:#666}
+.vx-text{overflow-y:auto;white-space:pre-wrap;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#fafbfc;border:1px solid #e3e7ec;border-radius:8px;padding:10px;max-height:64vh}
+.vx-text .red{background:#fde2e1;color:#b3261e;border-radius:3px;padding:0 2px}
+.vx-bar{height:8px;background:#eef1f4;border-radius:4px;overflow:hidden;min-width:60px}
+.vx-bar>i{display:block;height:100%;background:var(--green,#0f9d8f)}
+.vx-kpi{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.vx-kpi div{background:#f5f7fa;border-radius:8px;padding:8px 12px;font-size:11px;color:#555}
+.vx-kpi b{display:block;font-size:18px;color:var(--navy,#0b2545)}
 </style>
 </head>
 <body>
@@ -252,6 +290,7 @@ body.role-editor [data-requires-admin]{display:none!important}
       </div>
       <div class="menu-section">
         <h4>Reports</h4>
+        <button class="menu-item primary" onclick="closeMenu();vxOpen()"><span class="mi-icon">📤</span><span class="mi-label">Send Valuation Reports<span class="mi-hint">Extract market data from your reports</span></span></button>
         <button class="menu-item" onclick="closeMenu();openMyReportRequests()" data-requires-viewer-only><span class="mi-icon">📄</span><span class="mi-label">My Report Requests<span class="mi-hint">Track your requests</span></span></button>
         <button class="menu-item" onclick="closeMenu();openReportRequests()" data-requires-report-review><span class="mi-icon">📋</span><span class="mi-label">Report Requests<span class="mi-hint">Review viewer requests</span><span class="badge-count" id="pendingReportsCount" style="display:none">0</span></span></button>
       </div>
@@ -638,6 +677,64 @@ body.role-editor [data-requires-admin]{display:none!important}
     </div>
     <div class="card-body" id="myReportsBody"></div>
     <div class="card-foot"><button class="b-grey" onclick="closeMyReportRequests()">Close</button></div>
+  </div>
+</div>
+
+
+<!-- =====================================================
+     SEND VALUATION REPORTS: extractor + learning (all roles)
+     ===================================================== -->
+<div class="overlay" id="vxModal" onclick="if(event.target===this)vxClose()">
+  <div class="card vx-card" onclick="event.stopPropagation()">
+    <div class="card-head">
+      <div class="ttl">📤 Send Valuation Reports</div>
+      <div class="actions"><button onclick="vxOpenSettings()" title="Settings">⚙</button><button onclick="vxClose()">✕</button></div>
+    </div>
+    <div class="card-body">
+      <div class="vx-intro" id="vxIntro"></div>
+      <div class="vx-actions">
+        <button class="b-green" onclick="document.getElementById('vxFolderInput').click()">📁 Scan folder…</button>
+        <button class="b-blue" onclick="document.getElementById('vxFileInput').click()">＋ Add reports…</button>
+        <button class="b-amber" id="vxPendingBtn" onclick="vxReviewPending()" style="display:none">Review pending (0)</button>
+        <button class="b-amber" id="vxApproveBtn" onclick="vxOpenApprovals()" style="display:none">Approve submissions (0)</button>
+        <button class="b-grey" id="vxMineBtn" onclick="vxOpenMine()" style="display:none">My submissions</button>
+        <button class="b-grey" onclick="vxOpenLearning()">🧠 Learning</button>
+      </div>
+      <label class="vx-check"><input type="checkbox" id="vxEach" checked> Check each report as it is read (untick to extract everything now and review later)</label>
+      <div class="vx-drop" id="vxDrop">Drag PDF or Word reports here, or use the buttons above.<br><small>Reports are read on this computer. Only the de-identified record you check is sent.</small></div>
+      <div class="vx-status" id="vxStatus"></div>
+      <div id="vxList"></div>
+      <input type="file" id="vxFileInput" multiple accept=".pdf,.docx,.txt" style="display:none">
+      <input type="file" id="vxFolderInput" webkitdirectory directory multiple style="display:none">
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="vxReview">
+  <div class="card vx-review-card" onclick="event.stopPropagation()">
+    <div class="card-head">
+      <div class="ttl" id="vxReviewTitle">Review report</div>
+      <div class="actions"><button onclick="vxReviewDone('stop')" title="Close">✕</button></div>
+    </div>
+    <div class="vx-review-body">
+      <div class="vx-form-wrap">
+        <div class="vx-hint">Check every field against the report. Coloured tags show where each answer came from and how sure the system is. Your corrections teach it.</div>
+        <div class="vx-form" id="vxForm"></div>
+      </div>
+      <div class="vx-text-wrap">
+        <div class="vx-hint">De-identified report text. Make sure nothing identifying remains. You can edit or delete text here.</div>
+        <div class="vx-text" id="vxText" contenteditable="true" spellcheck="false"></div>
+      </div>
+    </div>
+    <div class="card-foot" id="vxReviewFoot"></div>
+  </div>
+</div>
+
+<div class="overlay" id="vxPanel" onclick="if(event.target===this)vxClosePanel()">
+  <div class="card" onclick="event.stopPropagation()" style="max-width:760px">
+    <div class="card-head"><div class="ttl" id="vxPanelTitle"></div><div class="actions"><button onclick="vxClosePanel()">✕</button></div></div>
+    <div class="card-body" id="vxPanelBody"></div>
+    <div class="card-foot" id="vxPanelFoot"></div>
   </div>
 </div>
 
@@ -1741,7 +1838,7 @@ function exportJSON(){
    ===================================================== */
 function sanitizeImportedRecord(raw){
   if(!raw || typeof raw !== 'object') return null;
-  const allowed = ['name','developer','type','resSub','comSub','region','city','area','street','gps','lat','lng','bed','bath','wash','floors','floorArea','land','landSqm','txType','txDate','term','termUnit','interest','titleStatus','arms','amount','amountUsd','desc','source','dataType','dataSubtype','purposeOfValuation','basisOfValue','methodOfValuation','marketRent','valuationNotes'];
+  const allowed = ['name','developer','type','resSub','comSub','region','city','area','street','gps','lat','lng','bed','bath','wash','floors','floorArea','land','landSqm','txType','txDate','term','termUnit','interest','titleStatus','arms','amount','amountUsd','desc','source','dataType','dataSubtype','purposeOfValuation','basisOfValue','methodOfValuation','marketRent','valuationNotes','reportFingerprint','contributorCode','extractedFromReport'];
   const out = {};
   for(const k of allowed){ if(raw[k] !== undefined) out[k] = raw[k]; }
   out.name = String(out.name || '').slice(0, 120);
@@ -2757,6 +2854,1272 @@ ${buildReportHTML(currentReportDoc, false)}
 initMap();
 fetchFxRate(false);
 updatePermissions();
+</script>
+<script>
+
+// ValuData engine — de-identification + field extraction (browser & Node).
+(function (root) {
+  "use strict";
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  // ---------------- De-identification ----------------
+  const TITLES = "(?:Mr|Mrs|Ms|Miss|Dr|Prof|Rev|Hon|Nana|Togbe|Naa|Alhaji|Hajia|Lawyer|Pastor|Madam|Sir)\\.?";
+  const NAME = "[A-Z][a-zA-Z'\\-]+(?:[ \\t]+[A-Z][a-zA-Z'\\-\\.]+){0,4}";
+  const PERSONAL_LABELS = ["client", "prepared for", "instructed by", "instructing party", "addressed to",
+    "owner", "registered owner", "proprietor", "lessee", "lessor", "grantee", "grantor", "mortgagor",
+    "borrower", "applicant", "customer", "account name", "account number", "account no", "occupier",
+    "tenant", "landlord", "vendor", "purchaser", "contact person", "telephone", "tel", "phone", "mobile",
+    "email", "e-mail", "attention", "attn", "our ref", "your ref", "reference", "ref no", "file no",
+    "certificate no", "land certificate no", "land title certificate no", "title no", "lc no", "deed no",
+    "registry no", "stamp duty no", "plot no", "house no", "house number", "plot number", "digital address",
+    "gps address", "ghanapost gps", "postal address", "address of client", "ghana card", "id number",
+    "valuer", "signed", "prepared by", "inspected by", "director", "partner"];
+  const PATTERNS = [
+    [/[\w.\-+]+@[\w\-]+\.[\w.\-]+/g, "[EMAIL]"],
+    [/\bGHA-?\d{9}-?\d\b/gi, "[ID]"],
+    [/\b[A-Z]{2}-\d{3,4}-\d{4}\b/g, "[DIGITAL ADDRESS]"],
+    [/(?:\+?233[\s\-]?|\b0)(?:\d[\s\-]?){8,9}\d\b/g, "[PHONE]"],
+    [/\b\d{10,}\b/g, "[NUMBER]"],
+    [/\b(?:Plot|House|Hse|Parcel|Block|Flat|Apartment|Apt|Unit)\s*(?:No\.?|Number|#)?\s*[A-Z]?\d+[A-Z]?(?:\s*[\/&,]\s*[A-Z]?\d+[A-Z]?)*\b/gi, "[PLOT/HOUSE NO]"],
+    [new RegExp("\\b" + TITLES + "[ \\t]+" + NAME, "g"), "[NAME]"],
+    [/-?\d{1,3}\.\d{3,}\s*°?\s*[NSEW]?/g, "[GPS]"],
+    [/\b(?:[A-Z][A-Za-z&'\-.]*[ \t]+){1,6}(?:Limited|Ltd\.?|PLC|Plc|LLC|Inc\.?|Company|Co\.\s*Ltd|Bank|Enterprise|Ventures)\b/g, "[ORGANISATION]"],
+  ];
+  const LABEL_RE = new RegExp("^(\\s*(?:" + PERSONAL_LABELS.map(esc).join("|") + ")\\b[^:\\n]{0,25}[:\\-–]\\s*)(.+)$", "i");
+
+  function deidentify(text, extraTerms) {
+    text = text.split("\n").map(l => { const m = l.match(LABEL_RE); return m ? m[1] + "[REDACTED]" : l; }).join("\n");
+    for (const t of extraTerms || []) { const s = (t || "").trim(); if (s) text = text.replace(new RegExp(esc(s), "gi"), "[REDACTED]"); }
+    for (const [re, rep] of PATTERNS) text = text.replace(re, rep);
+    return text;
+  }
+
+  // ---------------- Reference data ----------------
+  const GHANA_REGIONS = {
+    "Greater Accra": ["greater accra", "accra", "tema", "kasoa", "madina", "adenta", "east legon", "spintex", "dansoman",
+      "airport residential", "cantonments", "labone", "osu", "dzorwulu", "achimota", "haatso", "dome", "ashaiman", "prampram",
+      "dodowa", "oyarifa", "teshie", "nungua", "sakumono", "weija", "ofankor", "pokuase", "amasaman", "kwabenya", "abokobi",
+      "ningo", "afienya", "east airport", "roman ridge", "ridge", "north legon", "trasacco", "community 25", "gbawe", "mallam",
+      "kokomlemle", "tesano", "abelemkpe"],
+    "Ashanti": ["ashanti", "kumasi", "ejisu", "obuasi", "konongo", "mampong", "bekwai", "kwadaso", "bantama", "asokwa",
+      "nhyiaeso", "ahodwo", "santasi", "atonsu", "abuakwa", "tafo"],
+    "Western": ["western region", "takoradi", "sekondi", "tarkwa", "axim", "prestea", "shama", "anaji", "apremdo", "effiakuma", "kwesimintsim"],
+    "Western North": ["western north", "sefwi", "wiawso", "bibiani", "juaboso", "enchi"],
+    "Central": ["central region", "cape coast", "winneba", "mankessim", "elmina", "swedru", "saltpond", "dunkwa", "awutu", "budumburam", "breman"],
+    "Eastern": ["eastern region", "koforidua", "nkawkaw", "akosombo", "aburi", "nsawam", "suhum", "akim oda", "kibi", "kyebi", "somanya", "asamankese", "mampong-akuapem"],
+    "Volta": ["volta", "ho ", "hohoe", "keta", "aflao", "kpando", "sogakope", "anloga", "akatsi"],
+    "Oti": ["oti region", "dambai", "nkwanta", "kete krachi", "jasikan", "kadjebi"],
+    "Bono": ["bono region", "sunyani", "berekum", "dormaa", "wenchi"],
+    "Bono East": ["bono east", "techiman", "kintampo", "atebubu", "nkoranza"],
+    "Ahafo": ["ahafo", "goaso", "bechem", "duayaw nkwanta", "kenyasi"],
+    "Northern": ["northern region", "tamale", "yendi", "savelugu", "bimbilla"],
+    "Savannah": ["savannah region", "damongo", "bole", "salaga", "buipe"],
+    "North East": ["north east region", "nalerigu", "gambaga", "walewale"],
+    "Upper East": ["upper east", "bolgatanga", "navrongo", "bawku", "zebilla"],
+    "Upper West": ["upper west", "wa ", "lawra", "tumu", "jirapa", "nandom"],
+  };
+  const PROPERTY_TYPES = [
+    ["Vacant Land", ["vacant land", "bare land", "undeveloped land", "vacant plot", "vacant site", "serviced plot"]],
+    ["Warehouse / Industrial", ["warehouse", "industrial", "factory", "logistics facility", "storage facility"]],
+    ["Office", ["office building", "office complex", "office block", "office accommodation", "commercial office"]],
+    ["Retail / Shop", ["shopping mall", "shopping centre", "shop", "retail", "store"]],
+    ["Mixed Use", ["mixed use", "mixed-use", "commercial/residential", "residential/commercial"]],
+    ["Hotel / Hospitality", ["hotel", "guest house", "guesthouse", "lodge", "hostel"]],
+    ["Fuel Station", ["fuel station", "filling station", "service station", "petrol station"]],
+    ["School / Education", ["school", "college", "university", "educational facility"]],
+    ["Healthcare", ["hospital", "clinic", "health facility", "medical centre"]],
+    ["Church / Religious", ["church", "mosque", "chapel"]],
+    ["Agricultural", ["farm land", "farmland", "plantation", "agricultural land", "poultry farm"]],
+    ["Apartment / Flats", ["apartment", "block of flats", "flats", "condominium"]],
+    ["Townhouse", ["townhouse", "town house", "terraced house", "semi-detached"]],
+    ["Detached House", ["detached house", "detached dwelling", "bungalow", "storey building", "storey residential",
+      "residential building", "dwelling house", "residential property", "family house", "villa"]],
+  ];
+  const LAND_UNITS = {
+    "acre": 4046.8564, "acres": 4046.8564, "ac": 4046.8564, "hectare": 10000, "hectares": 10000, "ha": 10000,
+    "sqm": 1, "sq m": 1, "sq.m": 1, "sq. m": 1, "m2": 1, "m²": 1, "square metres": 1, "square meters": 1,
+    "sq. metres": 1, "sq metres": 1, "sq ft": 0.09290304, "sq. ft": 0.09290304, "sqft": 0.09290304,
+    "square feet": 0.09290304, "ft2": 0.09290304, "ft²": 0.09290304,
+  };
+  const UNIT_RE = Object.keys(LAND_UNITS).sort((a, b) => b.length - a.length).map(esc).join("|");
+  const NUM = "(\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?)";
+  const QTY_RE = new RegExp(NUM + "\\s*(" + UNIT_RE + ")(?![a-z])", "i");
+  const MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec";
+  const CURRENCY_RE = new RegExp("(GH[S¢₵C]|GHS|GH¢|¢|₵|US\\s?\\$|USD|\\$|US\\s?Dollars?|Ghana\\s+Cedis?)\\s*" + NUM + "(\\s*(?:million|m|bn|billion)\\b)?", "i");
+
+  const FIELDS = ["property_type", "property_use", "region", "neighbourhood_area", "ghana_post_gps", "latitude", "longitude",
+    "land_size_acres", "floor_area_sqm", "bedrooms", "number_of_floors", "interest", "unexpired_term",
+    "year_built", "valuation_date", "purpose", "basis_of_value", "valuation_method", "currency",
+    "market_value", "forced_sale_value", "brief_description"];
+  const NUMERIC = new Set(["land_size_acres", "floor_area_sqm", "bedrooms", "number_of_floors", "unexpired_term",
+    "year_built", "market_value", "forced_sale_value", "latitude", "longitude"]);
+  const RENAMED = { locality: "neighbourhood_area", storeys: "number_of_floors", tenure: "interest",
+    unexpired_lease_years: "unexpired_term", gps_lat: "latitude", gps_lon: "longitude", notes: "brief_description" };
+
+  // ---------------- Helpers ----------------
+  const num = s => parseFloat(s.replace(/,/g, ""));
+  const round = (x, d) => Math.round(x * 10 ** d) / 10 ** d;
+
+  function findLineValue(text, labels, maxLen = 160) {
+    for (const l of labels) {
+      const m = text.match(new RegExp("^\\s*" + l + "[^:\\n]{0,30}?\\s*[:\\-–]\\s*(.{1," + maxLen + "})$", "im"));
+      if (m) return m[1].trim();
+    }
+    for (const l of labels) {
+      const m = text.match(new RegExp("^\\s*" + l + "\\s+(?=[\\d$¢₵]|GH[S¢₵C]|US\\s?\\$|USD)(.{1," + maxLen + "})$", "im"));
+      if (m) return m[1].trim();
+    }
+    return "";
+  }
+  function windowAfter(text, labels, size = 220) {
+    for (const l of labels) {
+      const m = new RegExp(l, "i").exec(text);
+      if (m) return text.slice(m.index + m[0].length, m.index + m[0].length + size);
+    }
+    return "";
+  }
+  function areaFrom(s) {
+    const m = QTY_RE.exec(s || "");
+    if (!m) return null;
+    const u = m[2].toLowerCase();
+    const f = LAND_UNITS[u] || LAND_UNITS[u.replace(/\./g, "")] || 1;
+    return round(num(m[1]) * f, 2);
+  }
+  function money(s) {
+    const m = CURRENCY_RE.exec(s || "");
+    if (!m) return [null, ""];
+    const c = m[1].toUpperCase();
+    const cur = (c.includes("US") || c === "$" || c.includes("DOLLAR")) ? "USD" : "GHS";
+    let v = num(m[2]);
+    const mult = (m[3] || "").trim().toLowerCase();
+    if (mult === "million" || mult === "m") v *= 1e6;
+    else if (mult === "billion" || mult === "bn") v *= 1e9;
+    return [v, cur];
+  }
+  function detectRegion(text) {
+    const low = " " + text.toLowerCase() + " ";
+    const names = Object.keys(GHANA_REGIONS);
+    const m = new RegExp("\\b(" + names.map(n => esc(n.toLowerCase())).join("|") + ")\\s+region\\b").exec(low);
+    if (m) return [names.find(n => n.toLowerCase() === m[1]), ""];
+    let best = null;
+    for (const [region, keys] of Object.entries(GHANA_REGIONS)) {
+      for (const k of keys) {
+        const i = low.indexOf(" " + k);
+        if (i >= 0 && (!best || i < best[0])) best = [i, region, k.trim()];
+      }
+    }
+    return best ? [best[1], best[2].replace(/\b\w/g, c => c.toUpperCase())] : ["", ""];
+  }
+  function cleanLocality(raw) {
+    raw = raw.replace(/\[[A-Z \/]+\]/g, "");
+    raw = raw.replace(/\b(?:Plot|House|Hse|Block|Flat|Parcel)?\s*(?:No\.?|Number|#)?\s*[A-Z]?\d+\w*/gi, "");
+    raw = raw.replace(/\([^)]*\)/g, "");
+    raw = raw.replace(/\b[A-Z]{2}-\d{3,4}-\d{4}\b/g, "").replace(/\b\d+\w*\b/g, "");
+    let parts = raw.split(",").map(p => p.replace(/^[\s.;\-]+|[\s.;\-]+$/g, "")).filter(Boolean);
+    parts = parts.filter(p => !/\b(street|st\.|road|rd\.?|avenue|close|cl\.|lane|crescent|drive|link)\b/i.test(p));
+    parts = parts.filter(p => !/\bregion\b|\bghana\b/i.test(p));
+    parts = parts.filter(p => !["plot", "house", "hse", "no", "block", "flat", "parcel", "[redacted]"].includes(p.toLowerCase()));
+    return parts.slice(0, 2).join(", ");
+  }
+  const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+  const toInt = s => WORDS[s] || parseInt(s, 10);
+
+
+  // ---------------- Interest, purpose and number of floors (Property Datahub rules) ----------------
+  const INTEREST_OPTIONS = ["Freehold", "Leasehold", "Sub-lease", "Tenancy"];
+  const PURPOSE_OPTIONS = ["Sale", "Rental", "Insurance", "Compensation", "Financial reporting", "Surrender & Renewal"];
+  const NUM_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+    eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18,
+    nineteen: 19, twenty: 20, single: 1, double: 2, triple: 3 };
+  const NUMW = "(\\d{1,2}|" + Object.keys(NUM_WORDS).join("|") + ")";
+  const wordToInt = w => { w = w.toLowerCase(); return w in NUM_WORDS ? NUM_WORDS[w] : parseInt(w, 10); };
+  const sentencesWith = (text, pattern) => text.replace(/([.;])\s+/g, "$1\n").split("\n").filter(p => new RegExp(pattern, "i").test(p));
+
+  function interestIn(src) {
+    const hits = []; let m;
+    const r1 = /\b(sub[\s\-]?)?leas(?:e|ehold|ed)\b/gi; while ((m = r1.exec(src))) hits.push([m.index, m[1] ? "Sub-lease" : "Leasehold"]);
+    const r2 = /\bsub[\s\-]?let\b|\bunder[\s\-]?lease\b/gi; while ((m = r2.exec(src))) hits.push([m.index, "Sub-lease"]);
+    const r3 = /\btenanc(?:y|ies)\b|\btenant at will\b/gi; while ((m = r3.exec(src))) hits.push([m.index, "Tenancy"]);
+    const r4 = /\bfreehold\b|\ballodial\b|\babsolute (?:title|interest)\b/gi; while ((m = r4.exec(src))) hits.push([m.index, "Freehold"]);
+    if (!hits.length) return "";
+    hits.sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1));
+    return hits[0][1];
+  }
+  function detectInterest(text) {
+    const labelled = findLineValue(text, ["interest valued", "nature of interest", "interest", "tenure",
+      "tenure/interest", "type of interest", "title held", "legal interest", "title"], 200);
+    for (const src of [labelled].concat(sentencesWith(text, "\\binterest\\b|\\btenure\\b|\\bheld (?:on|under|by)\\b"))) {
+      const f = interestIn(src || ""); if (f) return f;
+    }
+    return "";
+  }
+  const PURPOSE_RULES = [
+    ["Surrender & Renewal", "\\bsurrender\\w*|\\blease renewal\\b|\\brenewal of (?:the |a )?lease\\b|\\brenew(?:al|ing)?\\b"],
+    ["Compensation", "\\bcompensation\\b|\\bcompulsory acquisition\\b|\\bexpropriation\\b|\\bacquisition by (?:the )?(?:state|government)\\b"],
+    ["Financial reporting", "\\bfinancial (?:report\\w*|statements?)\\b|\\bifrs\\b|\\bias\\s?\\d+\\b|\\b(?:company |annual )?accounts\\b|\\bbalance sheet\\b|\\baudit\\w*\\b"],
+    ["Insurance", "\\binsur\\w*|\\breinstatement\\b"],
+    ["Rental", "\\brent(?:al|ing|s)?\\b|\\bletting\\b|\\bto let\\b|\\blease\\b|\\bleasing\\b"],
+    ["Sale", "\\bsale\\b|\\bsell(?:ing)?\\b|\\bdisposal\\b|\\bpurchase\\b|\\bacquisition\\b|\\bbuy(?:ing)?\\b"],
+  ];
+  const OTHER_PURPOSES = /\bmortgage\b|\bloan\b|\bcollateral\b|\bsecurity\b|\bprobate\b|\bestate administration\b|\blitigation\b|\bcourt\b|\bvisa\b|\bembassy\b|\bstamp duty\b|\brating\b|\btax\w*\b|\bdivorce\b|\binvestment\b/;
+  function purposeIn(src) {
+    let work = src.toLowerCase(); const cats = [];
+    for (const [cat, pat] of PURPOSE_RULES) {
+      if (new RegExp(pat).test(work)) { cats.push(cat); work = work.replace(new RegExp(pat, "g"), " "); }
+    }
+    const other = OTHER_PURPOSES.test(work);
+    if (!cats.length && !other) return ["", false];
+    if (cats.length === 1 && !other) return [cats[0], true];
+    return ["", true];
+  }
+  function detectPurpose(text) {
+    const labelled = findLineValue(text, ["purpose of (?:the |this |our )?valuation", "valuation purpose",
+      "purpose of (?:the |this )?(?:report|instruction)", "purpose"], 200);
+    for (const src of [labelled].concat(sentencesWith(text, "\\bpurpose\\b|\\brequired for\\b|\\bin connection with\\b"))) {
+      const [cat, found] = purposeIn(src || ""); if (found) return cat;
+    }
+    return "";
+  }
+  function detectFloors(text) {
+    const labelled = findLineValue(text, ["number of floors", "no\\.? of floors", "number of storeys", "no\\.? of storeys", "storeys", "floors"], 80);
+    let m = new RegExp("^\\s*" + NUMW + "\\b", "i").exec(labelled || "");
+    if (m) return wordToInt(m[1]);
+    m = /\bg\s*\+\s*(\d{1,2})\b/i.exec(text); if (m) return parseInt(m[1], 10) + 1;
+    m = new RegExp("\\bground floor (?:plus|and|\\+)\\s*" + NUMW + "\\s*(?:upper\\s*)?(?:floors?|storeys?)\\b", "i").exec(text);
+    if (m) return wordToInt(m[1]) + 1;
+    m = new RegExp("\\b" + NUMW + "[\\s\\-]*(?:no\\.?\\s*)?(?:storey|storeys|storeyed|story|stories|storied|floors?)\\b(?!\\s*area)", "i").exec(text);
+    if (m) return wordToInt(m[1]);
+    if (/\bbungalow\b/i.test(text)) return 1;
+    return null;
+  }
+
+  // ---------------- Extraction ----------------
+  function extractFields(text) {
+    const r = Object.fromEntries(FIELDS.map(f => [f, NUMERIC.has(f) ? null : ""]));
+    const low = text.toLowerCase();
+
+    const desc = findLineValue(text, ["property type", "type of property", "description of property",
+      "property description", "the property", "subject property", "description"]);
+    for (const src of [desc, text]) {
+      const sl = src.toLowerCase(); const hits = [];
+      for (const [label, keys] of PROPERTY_TYPES) for (const k of keys) {
+        const m = new RegExp("\\b" + esc(k) + "s?\\b").exec(sl);
+        if (m) hits.push([m.index, label]);
+      }
+      if (hits.length) { hits.sort((a, b) => a[0] - b[0]); r.property_type = hits[0][1]; break; }
+    }
+    const pt = r.property_type;
+    if (["Detached House", "Townhouse", "Apartment / Flats"].includes(pt)) r.property_use = "Residential";
+    else if (["Office", "Retail / Shop", "Warehouse / Industrial", "Hotel / Hospitality", "Fuel Station"].includes(pt)) r.property_use = "Commercial";
+    else if (pt) r.property_use = { "Mixed Use": "Mixed", "Vacant Land": "Land", "Agricultural": "Agricultural" }[pt] || "Special/Other";
+    const useLine = findLineValue(text, ["land use", "use", "current use", "zoning"]);
+    if (useLine) for (const u of ["Residential", "Commercial", "Industrial", "Mixed", "Agricultural", "Institutional"])
+      if (useLine.toLowerCase().includes(u.toLowerCase())) { r.property_use = u; break; }
+
+    const loc = findLineValue(text, ["location", "situation", "property address", "address of property", "site address", "address"]);
+    const [reg, guess] = detectRegion(findLineValue(text, ["region"]) + "\n" + loc + "\n" + text);
+    r.region = reg; r.neighbourhood_area = loc ? cleanLocality(loc) : guess;
+    const gp = /\b([A-Z]{2}-\d{3,4}-\d{4})\b/.exec(findLineValue(text, ["digital address", "ghana ?post gps", "gps address", "ghanapost"]) || text);
+    if (gp) r.ghana_post_gps = gp[1];
+    let brief = desc;
+    if (!brief) { const bm = /[^.\n]*\b(?:property|premises|building|land)\s+(?:is|comprises|consists of)\s+(?:a|an)\b[^.\n]{5,250}\.?/i.exec(text); brief = bm ? bm[0].trim() : ""; }
+    r.brief_description = brief.slice(0, 300);
+
+    const landSnip = findLineValue(text, ["land size", "site area", "land area", "plot size", "size of land", "site size",
+      "area of land", "extent", "land extent", "acreage"]) ||
+      windowAfter(text, ["land (?:measuring|of about|of approximately|size of|area of)",
+        "(?:plot|site|parcel|land) (?:measures|measuring|covers|covering|of about|of approximately)", "measuring (?:about|approximately)?"]);
+    const landSqm = areaFrom(landSnip);          // converted to sq m first, then stored in acres
+    if (landSqm) r.land_size_acres = round(landSqm / 4046.8564, 4);
+
+    const faSnip = findLineValue(text, ["gross floor area", "floor area", "gfa", "built-up area", "built up area",
+      "gross internal area", "gia", "net lettable area", "nla", "plinth area", "total floor area", "lettable area", "accommodation area"]) ||
+      windowAfter(text, ["(?:gross |total )?floor area of", "gross (?:floor|internal) area"]);
+    const fa = areaFrom(faSnip);
+    if (fa && (!landSqm || fa !== landSqm)) r.floor_area_sqm = fa;
+
+    let m = /(\d+|one|two|three|four|five|six|seven|eight|nine|ten)[\s\-]*(?:no\.?\s*)?bed(?:room)?s?\b/.exec(low);
+    if (m) r.bedrooms = toInt(m[1]);
+    r.number_of_floors = detectFloors(text);
+
+    r.interest = detectInterest(text);
+    m = /(\d{1,3})\s*years?\s*(?:unexpired|remaining|outstanding)|unexpired (?:term|residue|portion)[^\d]{0,40}(\d{1,3})\s*years?/.exec(low);
+    if (m) r.unexpired_term = parseInt(m[1] || m[2], 10);
+
+    m = /(?:built|constructed|completed|erected)\s*(?:in|around|about|circa|c\.)?\s*((?:19|20)\d{2})/.exec(low);
+    if (m) r.year_built = parseInt(m[1], 10);
+    else { const y = /(19|20)\d{2}/.exec(findLineValue(text, ["year built", "year of construction", "date of construction", "year of completion"])); if (y) r.year_built = parseInt(y[0], 10); }
+
+    const dateLine = findLineValue(text, ["date of valuation", "valuation date", "effective date", "date of inspection", "inspection date", "date"]);
+    const dm = new RegExp("(\\d{1,2}(?:st|nd|rd|th)?\\s+(?:" + MONTHS + ")\\.?,?\\s+\\d{4}|(?:" + MONTHS + ")\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}|\\d{1,2}[/\\-.]\\d{1,2}[/\\-.]\\d{2,4})", "i").exec(dateLine || text);
+    if (dm) {
+      r.valuation_date = dm[1];
+      /* valuation year no longer stored */
+    }
+
+    r.purpose = detectPurpose(text);
+
+    const bs = (findLineValue(text, ["basis of value", "basis of valuation", "basis"], 120) || low).toLowerCase();
+    for (const [k, v] of [["market value", "Market Value"], ["fair value", "Fair Value"], ["market rent", "Market Rent"],
+      ["investment value", "Investment Value"], ["worth", "Investment Value"], ["reinstatement", "Reinstatement Cost"]])
+      if (bs.includes(k)) { r.basis_of_value = v; break; }
+
+    const methods = [];
+    for (const [k, v] of [["comparison", "Comparison"], ["comparable", "Comparison"], ["market approach", "Comparison"],
+      ["investment method", "Investment"], ["income approach", "Investment"], ["capitalisation", "Investment"], ["capitalization", "Investment"],
+      ["cost approach", "Cost / DRC"], ["depreciated replacement", "Cost / DRC"], ["contractor", "Cost / DRC"], ["residual", "Residual"],
+      ["profits method", "Profits"], ["discounted cash flow", "DCF"], ["dcf", "DCF"]])
+      if (low.includes(k) && !methods.includes(v)) methods.push(v);
+    r.valuation_method = methods.join(", ");
+
+    const moneyFor = (labels, wins) => money(findLineValue(text, labels, 200) || windowAfter(text, wins, 200));
+    let [mv, cur] = moneyFor(["open market value", "market value", "current market value", "value of the property", "opinion of value", "valuation figure"],
+      ["(?:open )?market value (?:of the (?:subject )?property )?(?:is|at|of|in the sum of)",
+        "(?:we are of the opinion|in our opinion)[^.]{0,120}?(?=GH|US|\\$|¢|₵)", "(?:open )?market value"]);
+    r.market_value = mv; r.currency = cur;
+    const [fsv, c2] = moneyFor(["forced sale value", "fsv", "forced sale", "distress value", "liquidation value"], ["forced sale value", "forced sale"]);
+    r.forced_sale_value = fsv;
+    const rentLabels = ["annual rental value", "market rent", "rental value", "annual rent", "rent passing"];
+    let [rent, c3] = moneyFor(rentLabels, ["(?:annual )?(?:market )?rental value", "market rent"]);
+    if (rent) {
+      const w = (findLineValue(text, rentLabels, 200) || windowAfter(text, ["rental value", "market rent"], 200)).toLowerCase();
+      if (w.includes("per month") || w.includes("monthly") || w.includes("p.m")) rent *= 12;
+    }
+    if (!r.currency) r.currency = c2 || c3;
+    r.market_rent = rent || null;   // kept now (was dropped in the earlier version)
+    m = /(\d+|one|two|three|four|five|six|seven|eight|nine|ten)[\s\-]*(?:no\.?\s*)?(?:bath(?:room)?s?)\b/.exec(low);
+    r.bathrooms = m ? toInt(m[1]) : null;
+    m = /(\d+|one|two|three|four|five|six|seven|eight|nine|ten)[\s\-]*(?:no\.?\s*)?(?:washrooms?|toilets?|w\.?c\.?s?)\b/.exec(low);
+    r.washrooms = m ? toInt(m[1]) : null;
+
+    m = /(-?\d{1,2}\.\d{3,})\s*°?\s*([NS])?[\s,;]+(-?\d{1,3}\.\d{3,})\s*°?\s*([EW])?/.exec(text);
+    if (m) {
+      let lat = parseFloat(m[1]), lon = parseFloat(m[3]);
+      if (m[2] && m[2].toUpperCase() === "S") lat = -Math.abs(lat);
+      if (m[4] && m[4].toUpperCase() === "W") lon = -Math.abs(lon);
+      if (lat >= 4 && lat <= 12 && lon >= -4 && lon <= 2) { r.latitude = round(lat, 6); r.longitude = round(lon, 6); }
+    }
+    return r;
+  }
+
+
+  /* =====================================================================
+     MARKET-DATA MAPPING + LEARNING FROM HUMAN CORRECTIONS
+     The rule engine above makes a first guess. Every time a person
+     corrects and saves a record, the learner compares its earlier answers
+     with the corrected ones and adjusts:
+       • which source it trusts for each field (accuracy is tracked per source)
+       • new labels it has seen the right value next to ("Extent of holding:")
+       • remembered phrase → answer pairs ("Customary freehold" → Freehold)
+       • word statistics for choice fields (a small Naive Bayes model)
+       • a gazetteer of areas → city, region and map position
+     ===================================================================== */
+  const OPTIONS = {
+    type: ["Residential", "Commercial"],
+    resSub: ["Townhouse", "House", "Apartment", "Detached", "Semi-Detached"],
+    comSub: ["Office", "Retail", "Warehouse", "Shops", "Mall"],
+    region: ["Greater Accra", "Ashanti", "Western", "Central", "Eastern", "Volta", "Northern", "Upper East", "Upper West",
+      "Bono", "Bono East", "Ahafo", "Western North", "Oti", "Savannah", "North East"],
+    txType: ["Sale", "Rental"],
+    interest: ["Freehold", "Leasehold", "Sub-Lease", "Tenancy"],
+    purposeOfValuation: ["Sales & Letting", "Mortgage / Loan Security", "Compensation", "Accounting", "Insurance",
+      "Mergers & Acquisition", "Wills & Probate", "Taxation", "Financial Reporting"],
+    basisOfValue: ["Market Rent", "Market Value", "Rental Value", "Equitable Value", "Investment Value", "Liquidation Value"],
+    methodOfValuation: ["Market Comparison", "Depreciated Replacement Cost (DRC)", "Investment Method", "Profit Method", "Residual Method"],
+  };
+  OPTIONS.subType = OPTIONS.resSub.concat(OPTIONS.comSub);
+
+  // Fields the learner handles, and what kind of value each holds
+  const LFIELDS = {
+    type: "cat", subType: "cat", region: "cat", city: "text", area: "text", gps: "code",
+    bed: "int", bath: "int", wash: "int", floors: "int", floorArea: "sqm", land: "acres",
+    txType: "cat", txDate: "date", term: "int", interest: "cat", amount: "money", amountUsd: "money",
+    purposeOfValuation: "cat", basisOfValue: "cat", methodOfValuation: "cat", marketRent: "money",
+  };
+  const NB_FIELDS = ["type", "subType", "region", "txType", "interest", "purposeOfValuation", "basisOfValue", "methodOfValuation"];
+  // Labels the rules already use, so evidence can be found for choice fields
+  const EVIDENCE_LABELS = {
+    type: ["property type", "type of property", "description of property", "property description", "subject property", "description"],
+    subType: ["property type", "type of property", "description of property", "property description", "subject property", "description"],
+    interest: ["interest valued", "nature of interest", "interest", "tenure", "tenure/interest", "type of interest", "title held", "legal interest", "title"],
+    purposeOfValuation: ["purpose of (?:the |this |our )?valuation", "valuation purpose", "purpose of (?:the |this )?(?:report|instruction)", "purpose"],
+    basisOfValue: ["basis of value", "basis of valuation", "basis"],
+    methodOfValuation: ["method of valuation", "valuation method", "methodology", "approach", "method"],
+    region: ["region"],
+    txType: ["basis of value", "basis of valuation", "purpose of (?:the |this |our )?valuation"],
+  };
+  const SYNONYMS = {
+    interest: { Freehold: ["freehold", "allodial", "absolute title", "absolute interest"], Leasehold: ["leasehold", "lease"],
+      "Sub-Lease": ["sub-lease", "sublease", "sub lease", "underlease", "sub-let", "sublet"], Tenancy: ["tenancy", "tenant"] },
+    basisOfValue: { "Market Value": ["market value", "open market value"], "Market Rent": ["market rent"], "Rental Value": ["rental value", "annual rental"],
+      "Equitable Value": ["equitable value", "fair value"], "Investment Value": ["investment value", "worth"],
+      "Liquidation Value": ["liquidation value", "forced sale", "distress"] },
+    methodOfValuation: { "Market Comparison": ["comparison", "comparable", "market approach", "sales comparison"],
+      "Depreciated Replacement Cost (DRC)": ["depreciated replacement", "drc", "cost approach", "contractor"],
+      "Investment Method": ["investment method", "income approach", "capitalisation", "capitalization", "dcf", "discounted cash flow"],
+      "Profit Method": ["profits method", "profit method", "accounts method"], "Residual Method": ["residual"] },
+    purposeOfValuation: {
+      "Mortgage / Loan Security": ["mortgage", "loan", "collateral", "security purposes", "credit facility", "lending", "bank"],
+      "Financial Reporting": ["financial report", "financial statement", "ifrs", "ias 16", "ias 40", "ias"],
+      "Accounting": ["accounts", "accounting", "audit", "balance sheet", "asset register"],
+      "Insurance": ["insurance", "insure", "reinstatement"],
+      "Compensation": ["compensation", "compulsory acquisition", "expropriation"],
+      "Mergers & Acquisition": ["merger", "takeover", "due diligence"],
+      "Wills & Probate": ["probate", "estate administration", "letters of administration", "will"],
+      "Taxation": ["tax", "stamp duty", "capital gains", "rating"],
+      "Sales & Letting": ["sale", "sell", "disposal", "purchase", "letting", "to let", "rental", "rent", "renewal", "surrender", "acquisition"] },
+    txType: { Rental: ["market rent", "rental value", "annual rent", "letting", "rental"], Sale: ["market value", "sale", "capital value"] },
+  };
+
+  // ---------- small helpers ----------
+  const norm = s => String(s == null ? "" : s).toLowerCase().replace(/\[[a-z \/]+\]/g, " ").replace(/[^a-z0-9&\/\- ]+/g, " ").replace(/\s+/g, " ").trim();
+  const isEmpty = v => v == null || v === "" || (typeof v === "number" && isNaN(v));
+  function pickOption(field, s) {
+    const low = " " + norm(s) + " ";
+    if (!low.trim()) return "";
+    const opts = field === "subType" ? OPTIONS.subType : OPTIONS[field] || [];
+    let best = null;
+    for (const o of opts) { const i = low.indexOf(" " + norm(o)); if (i >= 0 && (!best || i < best[0])) best = [i, o]; }
+    const syn = SYNONYMS[field] || {};
+    for (const [o, keys] of Object.entries(syn)) for (const k of keys) {
+      const i = low.search(new RegExp("\\b" + esc(k) + "\\b"));
+      if (i >= 0 && (!best || i < best[0])) best = [i, o];
+    }
+    return best ? best[1] : "";
+  }
+  function toIsoDate(s) {
+    if (!s) return "";
+    s = String(s).trim();
+    let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); if (m) return m[0];
+    const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
+    const pad = n => String(n).padStart(2, "0");
+    m = /(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3,9})\.?,?\s+(\d{4})/i.exec(s);
+    if (m && MON[m[2].toLowerCase().slice(0, m[2].toLowerCase().startsWith("sept") ? 4 : 3)]) return m[3] + "-" + pad(MON[m[2].toLowerCase().slice(0, 3)]) + "-" + pad(m[1]);
+    m = /([a-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/i.exec(s);
+    if (m && MON[m[1].toLowerCase().slice(0, 3)]) return m[3] + "-" + pad(MON[m[1].toLowerCase().slice(0, 3)]) + "-" + pad(m[2]);
+    m = /(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/.exec(s);   // Ghana writes day/month/year
+    if (m) { let y = +m[3]; if (y < 100) y += 2000; const d = +m[1], mo = +m[2]; if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) return y + "-" + pad(mo) + "-" + pad(d); }
+    return "";
+  }
+  const firstNumber = s => { const m = /(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)/.exec(s || ""); return m ? num(m[1]) : null; };
+  // Read a value of a given kind out of a short piece of text
+  function parseKind(kind, s, field) {
+    s = String(s || "");
+    switch (kind) {
+      case "int": {   // a short answer that starts with a whole number ("4", "58 yrs", "three"), not "2.5 million"
+        if (s.trim().length > 24) return null;
+        const m = new RegExp("^\\s*(?:about |approx\\.? |approximately )?" + NUMW + "\\b(?![.,]\\d)", "i").exec(s); return m ? wordToInt(m[1]) : null; }
+      case "sqm": { const a = areaFrom(s); return a != null ? a : firstNumber(s); }
+      case "acres": { const a = areaFrom(s); if (a != null) return round(a / 4046.8564, 4); return firstNumber(s); }
+      case "money": { const [v, cur] = money(s); if (v != null) { if (field === "amountUsd" && cur !== "USD") return null; if (field !== "amountUsd" && cur === "USD") return null; return v; }
+        const n = firstNumber(s); if (n == null) return null; const mm = /\d\s*(million|bn|billion|m)\b/i.exec(s); return mm ? n * (/^b/i.test(mm[1]) ? 1e9 : 1e6) : n; }
+      case "date": return toIsoDate(s);
+      case "code": { const m = /\b([A-Z]{2}-\d{3,4}-\d{4})\b/.exec(s); return m ? m[1] : ""; }
+      case "cat": return pickOption(field, s);
+      default: return s.split(/[,;\n]/)[0].trim().slice(0, 80);
+    }
+  }
+  function same(kind, a, b) {
+    if (isEmpty(a) && isEmpty(b)) return true;
+    if (isEmpty(a) || isEmpty(b)) return false;
+    if (["int", "sqm", "acres", "money"].includes(kind)) { a = +a; b = +b; return Math.abs(a - b) <= Math.max(0.011, Math.abs(b) * 0.01); }
+    return norm(a) === norm(b);
+  }
+  // Every "Label: value" style line in a text
+  function labelledLines(text) {
+    const out = [];
+    for (const line of String(text).split("\n")) {
+      const m = /^\s*([A-Za-z][A-Za-z0-9 ()\/&'.,\-]{2,55}?)\s*(?::|–|—|-{1,2}|\.{3,})\s*(.{1,200})$/.exec(line);
+      if (m) out.push([norm(m[1]), m[2]]);
+    }
+    return out;
+  }
+  const labelValue = (text, label) => { for (const [l, v] of labelledLines(text)) if (l === label) return v; return ""; };
+
+  // ---------- gazetteer: known areas → city, region, position ----------
+  function buildGazetteer(locs, props, model) {
+    const g = new Map();
+    const add = (area, city, region, lat, lng, w) => {
+      const k = norm(area); if (!k || k.length < 3) return;
+      const cur = g.get(k);
+      if (!cur || (w || 0) > (cur.w || 0)) g.set(k, { area, city: city || "", region: region || "", lat: lat ?? null, lng: lng ?? null, w: w || 0 });
+    };
+    for (const [region, cities] of Object.entries(locs || {})) for (const [city, areas] of Object.entries(cities)) {
+      add(city, city, region, null, null, 0);
+      for (const [area, streets] of Object.entries(areas)) { const first = Object.values(streets)[0] || []; add(area, city, region, first[0], first[1], 1); }
+    }
+    for (const p of props || []) if (p.area && p.region) add(p.area, p.city, p.region, p.lat, p.lng, 2);
+    for (const v of Object.values((model && model.gaz) || {})) add(v.area, v.city, v.region, v.lat, v.lng, 3 + (v.n || 0));
+    for (const v of g.values()) if (v.lat == null) {   // a city entry gets the position of one of its areas
+      for (const w of g.values()) if (w.city === v.city && w.lat != null) { v.lat = w.lat; v.lng = w.lng; break; }
+    }
+    return [...g.values()].sort((a, b) => b.area.length - a.area.length);
+  }
+  function findArea(gaz, ...texts) {
+    for (const t of texts) {
+      const low = " " + norm(t) + " ";
+      if (!low.trim()) continue;
+      let best = null;
+      for (const e of gaz) {
+        const i = low.indexOf(" " + norm(e.area) + " ");
+        if (i >= 0 && (!best || i < best[0] || (i === best[0] && e.area.length > best[1].area.length))) best = [i, e];
+      }
+      if (best) return best[1];
+    }
+    return null;
+  }
+
+  // ---------- the rule engine's answer, in the map's field names ----------
+  function ruleRecord(raw, deid, ctx) {
+    const r = extractFields(raw);
+    const low = raw.toLowerCase();
+    const o = {};
+    const pt = r.property_type;
+    o.subType = ({ "Detached House": /semi[\s\-]?detached/.test(low) ? "Semi-Detached" : (/\bdetached|bungalow|villa\b/.test(low) ? "Detached" : "House"),
+      "Townhouse": /semi[\s\-]?detached/.test(low) ? "Semi-Detached" : "Townhouse", "Apartment / Flats": "Apartment", "Office": "Office",
+      "Retail / Shop": /shopping mall|\bmall\b/.test(low) ? "Mall" : /\bshops\b/.test(low) ? "Shops" : "Retail", "Warehouse / Industrial": "Warehouse" })[pt] || "";
+    o.type = OPTIONS.resSub.includes(o.subType) ? "Residential" : OPTIONS.comSub.includes(o.subType) ? "Commercial"
+      : r.property_use === "Commercial" || r.property_use === "Industrial" || ["Hotel / Hospitality", "Fuel Station", "Mixed Use", "School / Education", "Healthcare"].includes(pt) ? "Commercial"
+      : pt ? "Residential" : "";
+    o.propertyKind = pt;  // the detailed type, kept for the description
+    const loc = findLineValue(raw, ["location", "situation", "property address", "address of property", "site address", "address"]);
+    const hit = findArea(ctx.gaz || [], deidentify(loc, ctx.extraTerms), r.neighbourhood_area, deid);
+    o.region = r.region || (hit ? hit.region : "");
+    o.area = hit ? hit.area : r.neighbourhood_area;
+    o.city = hit ? hit.city : "";
+    if (hit && !o.region) o.region = hit.region;
+    o.gps = r.ghana_post_gps;
+    if (r.latitude != null) { o.lat = r.latitude; o.lng = r.longitude; o.posNote = "From coordinates in the report"; }
+    else if (hit && hit.lat != null) { o.lat = hit.lat; o.lng = hit.lng; o.posNote = "Approximate: centre of " + hit.area + ". Drag the pin later if needed"; }
+    else { o.lat = null; o.lng = null; o.posNote = "No position found"; }
+    o.bed = r.bedrooms; o.bath = r.bathrooms; o.wash = r.washrooms; o.floors = r.number_of_floors;
+    o.floorArea = r.floor_area_sqm; o.land = r.land_size_acres;
+    o.interest = r.interest === "Sub-lease" ? "Sub-Lease" : r.interest;
+    o.term = r.unexpired_term;
+    o.txDate = toIsoDate(r.valuation_date);
+    const basisLine = findLineValue(raw, EVIDENCE_LABELS.basisOfValue, 120);
+    o.basisOfValue = pickOption("basisOfValue", basisLine) || ({ "Market Value": "Market Value", "Market Rent": "Market Rent", "Fair Value": "Equitable Value", "Investment Value": "Investment Value" })[r.basis_of_value] || "";
+    const methodLine = findLineValue(raw, EVIDENCE_LABELS.methodOfValuation, 160);
+    o.methodOfValuation = pickOption("methodOfValuation", methodLine || "") || pickOption("methodOfValuation", r.valuation_method.replace("Cost / DRC", "drc").replace("Investment", "investment method").replace("Profits", "profits method").replace("DCF", "dcf"));
+    const purposeLine = findLineValue(raw, EVIDENCE_LABELS.purposeOfValuation, 200);
+    o.purposeOfValuation = pickOption("purposeOfValuation", purposeLine);
+    if (!o.purposeOfValuation) for (const sct of sentencesWith(raw, "\\bpurpose\\b|\\brequired for\\b|\\bin connection with\\b")) { o.purposeOfValuation = pickOption("purposeOfValuation", sct); if (o.purposeOfValuation) break; }
+    o.marketRent = r.market_rent;
+    o.txType = o.basisOfValue === "Market Rent" || o.basisOfValue === "Rental Value" || (!r.market_value && r.market_rent) ? "Rental" : (r.market_value || o.basisOfValue ? "Sale" : "");
+    if (r.currency === "USD") { o.amountUsd = r.market_value; o.amount = null; } else { o.amount = r.market_value; o.amountUsd = null; }
+    if (o.txType === "Rental" && !o.amount && r.market_rent) o.amount = r.market_rent;
+    o.desc = r.brief_description ? deidentify(r.brief_description, ctx.extraTerms).trim() : "";
+    o.forcedSale = r.forced_sale_value; o.allMethods = r.valuation_method; o.currency = r.currency;
+    return o;
+  }
+
+  // ---------- the learning model ----------
+  function newModel() { return { v: 1, docs: 0, updated: "", fields: {}, gaz: {}, hist: [] }; }
+  function fieldModel(model, f) {
+    return model.fields[f] || (model.fields[f] = { src: {}, labels: {}, memory: {}, nb: { docs: 0, classes: {}, tok: {} } });
+  }
+  // Starting trust in each source, before any corrections have been seen
+  const PRIOR = { memory: [4, 5], rule: [3, 5], label: [2, 4], gaz: [3, 5], nb: [1, 3] };
+  const trust = (fm, src) => { const s = fm.src[src] || { n: 0, c: 0 }; const [pc, pn] = PRIOR[src]; return (s.c + pc) / (s.n + pn); };
+  const STOP = new Set("the and for with this that are was were from have has had not but all any our your their its which who whom been being into onto upon than then there here such per also may shall will would should could property valuation report value date page".split(" "));
+  function tokens(text) {
+    const set = new Set();
+    for (const w of norm(text).split(" ")) if (w.length >= 3 && w.length <= 24 && /^[a-z][a-z\-]*$/.test(w) && !STOP.has(w)) set.add(w);
+    return [...set].slice(0, 1500);
+  }
+  function nbPredict(fm, toks) {
+    const nb = fm.nb; if (nb.docs < 4) return null;
+    const classes = Object.keys(nb.classes); if (classes.length < 2) return null;
+    const V = Object.keys(nb.tok).length + 1;
+    const scores = {};
+    for (const c of classes) {
+      let total = 0; for (const t of Object.values(nb.tok)) total += t[c] || 0;
+      let s = Math.log(nb.classes[c] / nb.docs);
+      for (const t of toks) if (nb.tok[t]) s += Math.log(((nb.tok[t][c] || 0) + 1) / (total + V));
+      scores[c] = s;
+    }
+    const mx = Math.max(...Object.values(scores)); let z = 0;
+    for (const c of classes) z += Math.exp(scores[c] - mx);
+    let best = null; for (const c of classes) { const p = Math.exp(scores[c] - mx) / z; if (!best || p > best[1]) best = [c, p]; }
+    return best;
+  }
+  function nbTrain(fm, toks, cls) {
+    const nb = fm.nb; nb.docs++; nb.classes[cls] = (nb.classes[cls] || 0) + 1;
+    for (const t of toks) { const e = nb.tok[t] || (nb.tok[t] = {}); e[cls] = (e[cls] || 0) + 1; }
+    const keys = Object.keys(nb.tok);
+    if (keys.length > 900) {   // keep the model small enough to share: drop the rarest words
+      const tot = k => Object.values(nb.tok[k]).reduce((a, b) => a + b, 0);
+      keys.sort((a, b) => tot(a) - tot(b)).slice(0, keys.length - 700).forEach(k => delete nb.tok[k]);
+    }
+  }
+  function evidenceFor(field, raw, deid, fm) {
+    const labels = EVIDENCE_LABELS[field] || [];
+    let ev = labels.length ? findLineValue(deid, labels, 120) : "";
+    if (!ev && fm) for (const [l] of Object.entries(fm.labels).sort((a, b) => b[1].h - a[1].h)) { ev = labelValue(deid, l); if (ev) break; }
+    return norm(ev).slice(0, 80);
+  }
+
+  /* predict: the rule answer plus every learned source, and the choice between them */
+  function predict(raw, deid, model, ctx) {
+    model = model || newModel();
+    const rule = ruleRecord(raw, deid, ctx);
+    const toks = tokens(deid);
+    const values = Object.assign({}, rule), cands = {}, chosen = {}, conf = {}, evidence = {};
+    for (const [f, kind] of Object.entries(LFIELDS)) {
+      const fm = model.fields[f] || { src: {}, labels: {}, memory: {}, nb: { docs: 0, classes: {}, tok: {} } };
+      const c = {};
+      if (!isEmpty(rule[f])) c.rule = rule[f];
+      // labels learned from earlier corrections
+      const good = Object.entries(fm.labels).filter(([, s]) => s.h >= 1 && (s.h + 1) / (s.h + s.m + 2) >= 0.5).sort((a, b) => (b[1].h - b[1].m) - (a[1].h - a[1].m));
+      for (const [l] of good) { const v = parseKind(kind, labelValue(deid, l), f); if (!isEmpty(v)) { c.label = v; break; } }
+      if (kind === "cat") {
+        const ev = evidenceFor(f, raw, deid, fm); evidence[f] = ev;
+        if (ev && fm.memory[ev]) { const best = Object.entries(fm.memory[ev]).sort((a, b) => b[1] - a[1])[0]; if (best) c.memory = best[0]; }
+        if (NB_FIELDS.includes(f)) { const p = nbPredict(fm, toks); if (p && p[1] >= 0.6) { c.nb = p[0]; conf.nb = conf.nb || {}; conf.nb[f] = p[1]; } }
+      }
+      if ((f === "city" || f === "area" || f === "region") && ctx.gazHit && !isEmpty(ctx.gazHit[f])) c.gaz = ctx.gazHit[f];
+      cands[f] = c;
+      let best = null;
+      for (const [src, v] of Object.entries(c)) {
+        let t = trust(fm, src); if (src === "nb") t *= conf.nb[f];
+        if (!best || t > best[1]) best = [src, t, v];
+      }
+      if (best) { values[f] = best[2]; chosen[f] = best[0]; conf[f] = round(best[1], 2); }
+      else { values[f] = kind === "text" || kind === "cat" || kind === "date" || kind === "code" ? "" : null; }
+    }
+    // keep type and sub-type consistent
+    if (OPTIONS.resSub.includes(values.subType)) values.type = "Residential";
+    else if (OPTIONS.comSub.includes(values.subType)) values.type = "Commercial";
+    return { values, cands, chosen, conf, evidence, rule };
+  }
+
+  /* learn: compare the earlier answers with what the person saved, and adjust */
+  function learn(model, pred, final, deid) {
+    model = model || newModel();
+    const toks = tokens(deid || "");
+    const lines = labelledLines(deid || "");
+    const hist = { t: new Date().toISOString().slice(0, 10), f: {} };
+    for (const [f, kind] of Object.entries(LFIELDS)) {
+      const fm = fieldModel(model, f);
+      const fv = final[f];
+      const cands = (pred.cands && pred.cands[f]) || {};
+      // 1. score each source that gave an answer
+      for (const [src, v] of Object.entries(cands)) {
+        const s = fm.src[src] || (fm.src[src] = { n: 0, c: 0 });
+        s.n++; if (same(kind, v, fv)) s.c++;
+      }
+      const guess = pred.values ? pred.values[f] : null;
+      if (!isEmpty(fv) || !isEmpty(guess)) hist.f[f] = same(kind, guess, fv) ? 1 : 0;
+      if (isEmpty(fv)) {   // the person cleared it: any label that produced a value was wrong
+        for (const [l, s] of Object.entries(fm.labels)) if (!isEmpty(parseKind(kind, labelValue(deid, l), f))) s.m++;
+        continue;
+      }
+      // 2. labels: which "Label: value" lines hold the right answer?
+      const seen = new Set();
+      for (const [l, v] of lines) {
+        if (seen.has(l) || l.length < 3) continue; seen.add(l);
+        const pv = parseKind(kind, v, f);
+        if (isEmpty(pv)) continue;
+        const s = fm.labels[l];
+        if (same(kind, pv, fv)) { if (s) s.h++; else if (kind !== "cat" || pickOption(f, v)) fm.labels[l] = { h: 1, m: 0 }; }
+        else if (s) s.m++;
+      }
+      const lk = Object.keys(fm.labels);
+      if (lk.length > 60) lk.sort((a, b) => (fm.labels[a].h - fm.labels[a].m) - (fm.labels[b].h - fm.labels[b].m)).slice(0, lk.length - 60).forEach(k => delete fm.labels[k]);
+      // 3. phrase memory and word statistics for choice fields
+      if (kind === "cat") {
+        const ev = pred.evidence && pred.evidence[f];
+        if (ev) { const m = fm.memory[ev] || (fm.memory[ev] = {}); m[fv] = (m[fv] || 0) + 1; }
+        const mk = Object.keys(fm.memory); if (mk.length > 200) mk.slice(0, mk.length - 200).forEach(k => delete fm.memory[k]);
+        if (NB_FIELDS.includes(f) && toks.length) nbTrain(fm, toks, fv);
+      }
+    }
+    // 4. gazetteer
+    if (final.area && final.region) {
+      const k = norm(final.area);
+      const g = model.gaz[k] || (model.gaz[k] = { area: final.area, n: 0 });
+      Object.assign(g, { area: final.area, city: final.city || g.city || "", region: final.region, n: g.n + 1 });
+      if (final.lat != null && final.lng != null && final.posExact) { g.lat = final.lat; g.lng = final.lng; }
+      const gk = Object.keys(model.gaz); if (gk.length > 1500) gk.sort((a, b) => model.gaz[a].n - model.gaz[b].n).slice(0, gk.length - 1500).forEach(x => delete model.gaz[x]);
+    }
+    model.hist.push(hist); if (model.hist.length > 400) model.hist = model.hist.slice(-400);
+    model.docs++; model.updated = new Date().toISOString();
+    return model;
+  }
+
+  /* stats for the Learning panel */
+  function stats(model) {
+    const rows = [];
+    const H = model.hist || [];
+    const acc = (list, f) => { const xs = list.map(h => h.f[f]).filter(x => x != null); return xs.length ? [xs.reduce((a, b) => a + b, 0) / xs.length, xs.length] : [null, 0]; };
+    for (const f of Object.keys(LFIELDS)) {
+      const fm = model.fields[f] || { src: {}, labels: {} };
+      const [all, n] = acc(H, f), [early] = acc(H.slice(0, 20), f), [recent] = acc(H.slice(-20), f);
+      const best = Object.keys(PRIOR).filter(s => fm.src && fm.src[s]).sort((a, b) => trust(fm, b) - trust(fm, a))[0] || "rule";
+      rows.push({ field: f, n, all, early, recent, trusted: best, labels: Object.entries(fm.labels || {}).filter(([, s]) => s.h > s.m).sort((a, b) => b[1].h - a[1].h).slice(0, 3).map(([l]) => l) });
+    }
+    const overall = list => { let s = 0, n = 0; for (const h of list) for (const v of Object.values(h.f)) { s += v; n++; } return n ? s / n : null; };
+    return { docs: model.docs, rows, overallEarly: overall(H.slice(0, 20)), overallRecent: overall(H.slice(-20)), overall: overall(H) };
+  }
+
+  function processReport(raw, model, ctx) {
+    ctx = ctx || {};
+    const deid = deidentify(raw, ctx.extraTerms);
+    const hit = findArea(ctx.gaz || [], deid);
+    const pred = predict(raw, deid, model, Object.assign({}, ctx, { gazHit: hit }));
+    return { deid, pred };
+  }
+
+  root.ValuEngine = { processReport, predict, learn, stats, newModel, deidentify, extractFields, buildGazetteer, findArea,
+    OPTIONS, LFIELDS, toIsoDate, parseKind, same, isEmpty };
+  if (typeof module !== "undefined") module.exports = root.ValuEngine;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+
+/* =====================================================
+   SEND VALUATION REPORTS: screens, storage, saving
+   Admin, editor and viewer can all use it:
+   • admin/editor: checked records go straight onto the map, and the system learns
+   • viewer: checked records are sent for approval; the approver's
+     corrections are what the system learns from
+   ===================================================== */
+const VX_LIBS = {
+  pdf: 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js',
+  pdfWorker: 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
+  mammoth: 'https://unpkg.com/mammoth@1.6.0/mammoth.browser.min.js'
+};
+const VX_LS_MODEL = 'vx_model_v1', VX_LS_SETTINGS = 'vx_settings_v1';
+const VX_SRC_NAMES = { rule: 'rules', label: 'learned label', memory: 'remembered', nb: 'word model', gaz: 'area list' };
+const VXE = window.ValuEngine;
+let vxModel = VXE.newModel();
+let vxSettings = { contributor_code: '', extra_terms: [] };
+let vxQueue = [];          // this computer's extracted reports (IndexedDB)
+let vxSubs = [];           // submissions waiting for approval (editors/admins)
+let vxCur = null;          // what is open in the review dialog
+let vxModelSyncWarned = false;
+try { vxModel = JSON.parse(localStorage.getItem(VX_LS_MODEL)) || vxModel; } catch(e){}
+try { vxSettings = Object.assign(vxSettings, JSON.parse(localStorage.getItem(VX_LS_SETTINGS)) || {}); } catch(e){}
+
+/* ---------- small IndexedDB store (queue of extracted reports, and files already handled) ---------- */
+const vxDb = {
+  _db: null,
+  open(){
+    if(this._db) return Promise.resolve(this._db);
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('valudata_extractor', 1);
+      r.onupgradeneeded = () => { r.result.createObjectStore('queue', { keyPath: 'id' }); r.result.createObjectStore('seen', { keyPath: 'fp' }); };
+      r.onsuccess = () => { this._db = r.result; res(this._db); };
+      r.onerror = () => rej(r.error);
+    });
+  },
+  async tx(store, mode, fn){
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const t = db.transaction(store, mode); const s = t.objectStore(store); const out = fn(s);
+      t.oncomplete = () => res(out && out.result !== undefined ? out.result : out); t.onerror = () => rej(t.error);
+    });
+  },
+  all(store){ return this.tx(store, 'readonly', s => s.getAll()); },
+  put(store, v){ return this.tx(store, 'readwrite', s => s.put(v)); },
+  del(store, k){ return this.tx(store, 'readwrite', s => s.delete(k)); }
+};
+
+/* ---------- libraries are loaded only when a report is first read ---------- */
+const vxScriptCache = {};
+function vxLoadScript(src){
+  return vxScriptCache[src] || (vxScriptCache[src] = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = src; s.onload = res;
+    s.onerror = () => { delete vxScriptCache[src]; rej(new Error('Could not load a reader library. Check the internet connection.')); };
+    document.head.appendChild(s);
+  }));
+}
+async function vxReadPdf(buf){
+  await vxLoadScript(VX_LIBS.pdf);
+  pdfjsLib.GlobalWorkerOptions.workerSrc = VX_LIBS.pdfWorker;
+  const pdf = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise;
+  const out = [];
+  for(let p = 1; p <= pdf.numPages; p++){
+    const tc = await (await pdf.getPage(p)).getTextContent();
+    const rows = new Map();
+    for(const it of tc.items){
+      if(!it.str) continue;
+      const y = Math.round(it.transform[5] / 3) * 3;
+      if(!rows.has(y)) rows.set(y, []);
+      rows.get(y).push({ x: it.transform[4], s: it.str, w: it.width });
+    }
+    [...rows.keys()].sort((a, b) => b - a).forEach(y => {
+      const items = rows.get(y).sort((a, b) => a.x - b.x);
+      let line = '', end = null;
+      for(const it of items){
+        if(end !== null && it.x - end > 1.5 && !line.endsWith(' ') && !it.s.startsWith(' ')) line += ' ';
+        line += it.s; end = it.x + it.w;
+      }
+      out.push(line.replace(/\s+/g, ' ').trim());
+    });
+  }
+  return out.join('\n');
+}
+async function vxReadDocx(buf){
+  await vxLoadScript(VX_LIBS.mammoth);
+  const { value } = await mammoth.convertToHtml({ arrayBuffer: buf });
+  const doc = new DOMParser().parseFromString(value, 'text/html');
+  const lines = [];
+  const walk = el => {
+    for(const n of el.children){
+      if(n.tagName === 'TABLE'){
+        for(const tr of n.querySelectorAll('tr')){
+          const cells = [...tr.children].map(c => c.textContent.trim()).filter(Boolean).filter((c, i, a) => i === 0 || a[i - 1] !== c);
+          if(cells.length >= 2) lines.push(cells.join(': ')); else if(cells.length) lines.push(cells[0]);
+        }
+      } else if(/^(P|H\d|LI)$/.test(n.tagName)) lines.push(n.textContent);
+      else walk(n);
+    }
+  };
+  walk(doc.body);
+  return lines.join('\n');
+}
+async function vxFingerprint(buf){
+  try {
+    const h = await crypto.subtle.digest('SHA-256', buf);
+    return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch(e){
+    const a = new Uint8Array(buf); let h1 = 0x811c9dc5, h2 = 0x01000193;
+    for(let i = 0; i < a.length; i++){ h1 = Math.imul(h1 ^ a[i], 16777619); h2 = Math.imul(h2 + a[i], 2654435761); }
+    return 'f' + (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16) + a.length.toString(16);
+  }
+}
+async function vxReadFile(file){
+  const buf = await file.arrayBuffer();
+  const ext = file.name.toLowerCase().split('.').pop();
+  let text;
+  if(ext === 'pdf') text = await vxReadPdf(buf.slice(0));
+  else if(ext === 'docx') text = await vxReadDocx(buf.slice(0));
+  else if(ext === 'txt') text = new TextDecoder().decode(buf);
+  else throw new Error('Unsupported file type (use PDF, Word .docx or .txt). Save old .doc files as .docx first.');
+  return { text, fp: await vxFingerprint(buf) };
+}
+
+/* ---------- the shared learning model ---------- */
+function vxSaveModelLocal(){ try { localStorage.setItem(VX_LS_MODEL, JSON.stringify(vxModel)); } catch(e){ console.warn('Model not saved locally', e); } }
+async function vxPullModel(){
+  if(!window.FB) return;
+  try {
+    const snap = await window.FB.getDoc(window.FB.doc(window.FB.db, 'extractorModel', 'shared'));
+    if(snap.exists()){
+      const remote = JSON.parse(snap.data().json || '{}');
+      if(remote && remote.docs > (vxModel.docs || 0)){ vxModel = remote; vxSaveModelLocal(); }
+    }
+  } catch(e){ console.warn('Shared model not loaded:', e.message); }
+}
+async function vxPushModel(){
+  vxSaveModelLocal();
+  if(!window.FB || !canEdit()) return;
+  try {
+    const json = JSON.stringify(vxModel);
+    if(json.length > 900000){ console.warn('Model too large to share'); return; }
+    await window.FB.setDoc(window.FB.doc(window.FB.db, 'extractorModel', 'shared'),
+      { json, docs: vxModel.docs, updatedAt: new Date().toISOString(), updatedBy: currentUser ? currentUser.email : '' });
+  } catch(e){
+    if(!vxModelSyncWarned){ vxModelSyncWarned = true; toast('Learning saved on this computer only (team copy not allowed: ' + e.message + ')'); }
+  }
+}
+function vxContext(){
+  return { gaz: VXE.buildGazetteer(GH_LOCS, props, vxModel), extraTerms: vxSettings.extra_terms || [] };
+}
+
+/* ---------- main panel ---------- */
+async function vxOpen(){
+  document.getElementById('vxModal').classList.add('open');
+  document.getElementById('vxIntro').innerHTML = !currentUser
+    ? '⚠️ <b>Sign in first.</b> You can read reports now, but you need to be signed in to send them.'
+    : canEdit()
+      ? 'Read your valuation reports, check what was found, and add them to the market data map. Each correction you make teaches the system, so it gets more accurate over time.'
+      : 'Read your valuation reports and check what was found. Records you send go to an editor for approval before they appear on the map.';
+  if(!vxSettings.contributor_code && canEdit()) setTimeout(vxOpenSettings, 300);
+  await vxPullModel();
+  await vxRefresh();
+}
+function vxClose(){ document.getElementById('vxModal').classList.remove('open'); }
+async function vxRefresh(){
+  try { vxQueue = (await vxDb.all('queue')).sort((a, b) => (b.addedAt || '').localeCompare(a.addedAt || '')); }
+  catch(e){ vxQueue = []; vxSetStatus('⚠️ This browser cannot store reports between visits (' + e.message + ').'); }
+  const pending = vxQueue.filter(q => q.status === 'pending').length;
+  const pb = document.getElementById('vxPendingBtn');
+  pb.style.display = pending ? '' : 'none'; pb.textContent = `Review pending (${pending})`;
+  document.getElementById('vxMineBtn').style.display = currentUser && !canEdit() ? '' : 'none';
+  const ab = document.getElementById('vxApproveBtn');
+  if(canEdit()){
+    await vxLoadSubs();
+    ab.style.display = vxSubs.length ? '' : 'none'; ab.textContent = `Approve submissions (${vxSubs.length})`;
+  } else ab.style.display = 'none';
+  vxRenderList();
+}
+function vxSetStatus(s){ document.getElementById('vxStatus').textContent = s; }
+function vxRenderList(){
+  const el = document.getElementById('vxList');
+  if(!vxQueue.length){ el.innerHTML = ''; return; }
+  const pill = s => ({ pending: '<span class="vx-pill todo">To review</span>', saved: '<span class="vx-pill ok">On map</span>',
+    sent: '<span class="vx-pill sent">Sent for approval</span>', skipped: '<span class="vx-pill skip">Skipped</span>' })[s] || s;
+  el.innerHTML = `<table class="vx-table"><thead><tr><th>Status</th><th>Report</th><th>Type</th><th>Area</th><th>Value</th><th>Added</th><th></th></tr></thead><tbody>` +
+    vxQueue.slice(0, 200).map(q => {
+      const v = (q.final || q.pred.values);
+      return `<tr class="${q.status === 'pending' ? 'click' : ''}" data-id="${q.id}"><td>${pill(q.status)}</td><td>${escapeHtml(q.fileName)}</td>
+      <td>${escapeHtml(v.subType || v.type || '')}</td><td>${escapeHtml(v.area || '')}</td>
+      <td>${v.amount != null ? 'GHS ' + Number(v.amount).toLocaleString() : v.amountUsd != null ? 'USD ' + Number(v.amountUsd).toLocaleString() : ''}</td>
+      <td>${escapeHtml((q.addedAt || '').slice(0, 10))}</td>
+      <td><button class="vx-btn b-grey" onclick="event.stopPropagation();vxForget('${q.id}')" title="Remove from this list">✕</button></td></tr>`;
+    }).join('') + '</tbody></table>';
+  el.querySelectorAll('tr.click').forEach(tr => tr.onclick = () => vxReviewOne(tr.dataset.id));
+}
+async function vxForget(id){
+  const q = vxQueue.find(x => x.id === id); if(!q) return;
+  if(q.status === 'pending' && !confirm('Remove this report from the list without sending it?')) return;
+  await vxDb.put('seen', { fp: q.fp, why: 'removed' }); await vxDb.del('queue', id); vxRefresh();
+}
+
+/* ---------- reading files ---------- */
+const VX_EXT = /\.(pdf|docx|txt)$/i;
+const vxIsReport = f => VX_EXT.test(f.name) && !f.name.startsWith('~$') && !f.name.startsWith('.');
+async function vxAddFiles(fileList){
+  const files = [...fileList].filter(vxIsReport);
+  if(!files.length){ vxSetStatus('No PDF, Word (.docx) or text reports found.'); return; }
+  const each = document.getElementById('vxEach').checked;
+  const seen = new Set((await vxDb.all('seen').catch(() => [])).map(s => s.fp).concat(vxQueue.map(q => q.fp), props.map(p => p.reportFingerprint).filter(Boolean)));
+  const ctx = vxContext();
+  let added = 0, dupes = 0, stopped = false; const failed = [];
+  for(let i = 0; i < files.length; i++){
+    const f = files[i], name = f.webkitRelativePath || f.name;
+    vxSetStatus(`Reading ${i + 1} of ${files.length}: ${name}`);
+    let res;
+    try { res = await vxReadFile(f); } catch(e){ failed.push(`${name}: ${e.message || e}`); continue; }
+    if(seen.has(res.fp)){ dupes++; continue; }
+    seen.add(res.fp);
+    if(res.text.trim().length < 50){ failed.push(`${name}: no readable text (probably a scanned image)`); await vxDb.put('seen', { fp: res.fp, why: 'unreadable' }); continue; }
+    const { deid, pred } = VXE.processReport(res.text, vxModel, ctx);   // the raw text is not kept
+    const item = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), fp: res.fp, fileName: name, deid, pred, status: 'pending', addedAt: new Date().toISOString() };
+    await vxDb.put('queue', item); vxQueue.unshift(item); added++;
+    if(each){
+      const out = await vxReview(item, `Report ${i + 1} of ${files.length}: ${name}`, 'new');
+      if(out === 'stop'){ stopped = true; break; }
+    }
+    if(!each && added % 5 === 0) vxRefresh();
+    await new Promise(r => setTimeout(r, 0));
+  }
+  let msg = `Read ${added} new report${added === 1 ? '' : 's'}`;
+  if(dupes) msg += `, ${dupes} already handled before`;
+  if(failed.length) msg += `, ${failed.length} could not be read`;
+  if(stopped) msg += '. Stopped: the rest were not read';
+  vxSetStatus(msg + '.');
+  if(failed.length) alert('These files could not be read:\n\n' + failed.slice(0, 25).join('\n') + (failed.length > 25 ? `\n…and ${failed.length - 25} more` : ''));
+  vxRefresh();
+}
+async function vxReviewPending(){
+  const list = vxQueue.filter(q => q.status === 'pending');
+  for(let i = 0; i < list.length; i++){
+    const out = await vxReview(list[i], `Pending ${i + 1} of ${list.length}: ${list[i].fileName}`, 'pending');
+    if(out === 'stop') break;
+  }
+  vxRefresh();
+}
+async function vxReviewOne(id){ const q = vxQueue.find(x => x.id === id); if(q){ await vxReview(q, q.fileName, 'pending'); vxRefresh(); } }
+
+/* ---------- review dialog ---------- */
+const VX_FIELDS = [
+  ['name', 'Record name', 'text', { full: true, hint: 'Filled in for you. No owner or client names.' }],
+  ['type', 'Type', 'select', { opts: () => VXE.OPTIONS.type, req: true }],
+  ['subType', 'Sub-type', 'select', { opts: v => v.type === 'Commercial' ? VXE.OPTIONS.comSub : v.type === 'Residential' ? VXE.OPTIONS.resSub : VXE.OPTIONS.subType }],
+  ['region', 'Region', 'select', { opts: () => REGIONS, req: true }],
+  ['city', 'City / Town', 'text'],
+  ['area', 'Area / Neighbourhood', 'text', { req: true }],
+  ['gps', 'Ghana Post GPS', 'text'],
+  ['lat', 'Latitude', 'number'],
+  ['lng', 'Longitude', 'number', { hintFrom: 'posNote' }],
+  ['bed', 'Bedrooms', 'number'], ['bath', 'Bathrooms', 'number'], ['wash', 'Washrooms', 'number'], ['floors', 'Floors', 'number'],
+  ['floorArea', 'Floor area (sqm)', 'number'], ['land', 'Land size (acres)', 'number'],
+  ['txType', 'Transaction type', 'select', { opts: () => VXE.OPTIONS.txType }],
+  ['txDate', 'Valuation date', 'date'],
+  ['term', 'Unexpired term (years)', 'number'],
+  ['interest', 'Interest', 'select', { opts: () => VXE.OPTIONS.interest }],
+  ['amount', 'Value (GHS)', 'number'], ['amountUsd', 'Value (USD)', 'number'],
+  ['purposeOfValuation', 'Purpose of valuation', 'select', { opts: () => VXE.OPTIONS.purposeOfValuation }],
+  ['basisOfValue', 'Basis of value', 'select', { opts: () => VXE.OPTIONS.basisOfValue }],
+  ['methodOfValuation', 'Method of valuation', 'select', { opts: () => VXE.OPTIONS.methodOfValuation }],
+  ['marketRent', 'Market rent (GHS per year)', 'number'],
+  ['desc', 'Brief description', 'textarea', { full: true }],
+  ['valuationNotes', 'Valuation notes', 'textarea', { full: true }]
+];
+function vxDefaultName(v){
+  const what = v.subType || v.propertyKind || v.type || 'Property';
+  return `${what}${v.area ? ', ' + v.area : ''} (valuation${v.txDate ? ' ' + v.txDate.slice(0, 4) : ''})`;
+}
+function vxDefaultNotes(v){
+  const bits = ['Extracted from a valuation report.'];
+  if(v.propertyKind) bits.push('Property: ' + v.propertyKind + '.');
+  if(v.allMethods) bits.push('Methods mentioned: ' + v.allMethods + '.');
+  if(v.forcedSale) bits.push('Forced sale value: ' + (v.currency || 'GHS') + ' ' + Number(v.forcedSale).toLocaleString() + '.');
+  if(vxSettings.contributor_code) bits.push('Contributor: ' + vxSettings.contributor_code + '.');
+  return bits.join(' ');
+}
+function vxBadge(pred, f, v){
+  if(!(f in VXE.LFIELDS)) return '';
+  const src = pred && pred.chosen ? pred.chosen[f] : null;
+  if(!src) return VXE.isEmpty(v) ? '<span class="vx-src none">not found</span>' : '';
+  const c = pred.conf[f] || 0;
+  return `<span class="vx-src ${c >= 0.75 ? 'hi' : c >= 0.55 ? 'mid' : 'lo'}" title="Trust in this source: ${Math.round(c * 100)}%">${VX_SRC_NAMES[src] || src}</span>`;
+}
+function vxRenderForm(v, pred){
+  const form = document.getElementById('vxForm');
+  form.innerHTML = VX_FIELDS.map(([f, label, kind, o = {}]) => {
+    const val = v[f] == null ? '' : String(v[f]);
+    let input;
+    if(kind === 'select'){
+      const opts = o.opts(v);
+      const extra = val && !opts.includes(val) ? [val] : [];
+      input = `<select id="vx_${f}"><option value="">— select —</option>${opts.concat(extra).map(x => `<option${x === val ? ' selected' : ''}>${escapeHtml(x)}</option>`).join('')}</select>`;
+    } else if(kind === 'textarea') input = `<textarea id="vx_${f}" rows="2" maxlength="${f === 'desc' ? 1000 : 2000}">${escapeHtml(val)}</textarea>`;
+    else input = `<input id="vx_${f}" type="${kind === 'number' ? 'number' : kind === 'date' ? 'date' : 'text'}" ${kind === 'number' ? 'step="any"' : ''} value="${escapeHtml(val)}">`;
+    const hint = o.hintFrom ? (v[o.hintFrom] || '') : (o.hint || '');
+    return `<div class="field${o.full ? ' full' : ''}"><label>${label}${o.req ? ' <span class="required-star">*</span>' : ''}${vxBadge(pred, f, v[f])}</label>${input}${hint ? `<div class="hint-line">${escapeHtml(hint)}</div>` : ''}</div>`;
+  }).join('');
+  form.querySelectorAll('input,select,textarea').forEach(i => {
+    const mark = () => i.classList.toggle('missing', !String(i.value).trim()); mark(); i.addEventListener('input', mark); i.addEventListener('change', mark);
+  });
+  document.getElementById('vx_type').addEventListener('change', () => {   // sub-type list follows the type
+    const cur = vxFormValues(); vxRenderForm(Object.assign({}, v, cur, { subType: VXE.OPTIONS[cur.type === 'Commercial' ? 'comSub' : 'resSub'].includes(cur.subType) ? cur.subType : '' }), pred);
+  });
+}
+function vxFormValues(){
+  const out = {};
+  for(const [f, , kind] of VX_FIELDS){
+    const el = document.getElementById('vx_' + f); if(!el) continue;
+    const s = el.value.trim();
+    out[f] = kind === 'number' ? (s === '' || isNaN(Number(s)) ? null : Number(s)) : s;
+  }
+  return out;
+}
+const VX_TAGS = /\[(?:REDACTED|NAME|PHONE|EMAIL|ORGANISATION|PLOT\/HOUSE NO|DIGITAL ADDRESS|ID|NUMBER|GPS)\]/g;
+let vxResolve = null;
+function vxReview(item, title, mode){   // mode: new | pending | approve
+  return new Promise(resolve => {
+    vxCur = { item, mode };
+    vxResolve = resolve;
+    const pred = item.pred;
+    const v = Object.assign({}, pred.values, item.record || {});
+    if(!v.name) v.name = vxDefaultName(v);
+    if(!v.valuationNotes) v.valuationNotes = vxDefaultNotes(v);
+    document.getElementById('vxReviewTitle').textContent = (mode === 'approve' ? 'Approve: ' : 'Check: ') + title;
+    vxRenderForm(v, pred);
+    document.getElementById('vxText').innerHTML = escapeHtml(item.deid || '').replace(VX_TAGS, m => `<span class="red" contenteditable="false">${m}</span>`);
+    const foot = document.getElementById('vxReviewFoot');
+    if(mode === 'approve'){
+      foot.innerHTML = `<button class="b-green" onclick="vxReviewDone('save')">✓ Approve and add to map</button>
+        <button class="b-red" onclick="vxReviewDone('reject')">✗ Reject</button>
+        <button class="b-grey" onclick="vxReviewDone('later')">Decide later</button>`;
+    } else {
+      foot.innerHTML = `<button class="b-green" onclick="vxReviewDone('save')">${canEdit() ? '✓ Save to market data' : '📤 Send for approval'}</button>
+        <button class="b-grey" onclick="vxReviewDone('later')">Review later</button>
+        <button class="b-grey" onclick="vxReviewDone('skip')">Skip this report</button>
+        <button class="b-grey" onclick="vxReviewDone('stop')">Stop</button>`;
+    }
+    document.getElementById('vxReview').classList.add('open');
+    document.getElementById('vxForm').scrollTop = 0; document.getElementById('vxText').scrollTop = 0;
+  });
+}
+function vxFinish(result){ document.getElementById('vxReview').classList.remove('open'); const r = vxResolve; vxResolve = null; vxCur = null; if(r) r(result); }
+
+function vxBuildRecord(v, fp){
+  const num = (x, min, max) => (x == null || isNaN(x) || x < min || x > max) ? null : x;
+  const errs = [];
+  if(!v.type) errs.push('Type is required');
+  if(!v.region) errs.push('Region is required');
+  if(!v.area) errs.push('Area is required');
+  if(v.lat != null && num(v.lat, -1.5, 11.5) == null) errs.push('Latitude must be between -1.5 and 11.5');
+  if(v.lng != null && num(v.lng, -3.5, 1.5) == null) errs.push('Longitude must be between -3.5 and 1.5');
+  if(v.gps && !/^[A-Z]{2}-\d{3,4}-\d{4}$/.test(v.gps)) errs.push('Ghana Post GPS should look like GA-123-4567');
+  if(errs.length) return { errs };
+  let amount = num(v.amount, 0, 1e11), amountUsd = num(v.amountUsd, 0, 1e11);
+  const usdRate = (typeof fxRates !== 'undefined' && fxRates.USD) || 0;
+  if(amount == null && amountUsd != null && usdRate) amount = +(amountUsd / usdRate).toFixed(2);
+  if(amountUsd == null && amount != null && usdRate) amountUsd = +(amount * usdRate).toFixed(2);
+  const land = num(v.land, 0.0001, 10000);
+  const now = new Date().toISOString();
+  const rec = {
+    id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+    name: (v.name || vxDefaultName(v)).slice(0, 120), developer: '', type: v.type,
+    resSub: v.type === 'Residential' && VXE.OPTIONS.resSub.includes(v.subType) ? v.subType : '',
+    comSub: v.type === 'Commercial' && VXE.OPTIONS.comSub.includes(v.subType) ? v.subType : '',
+    region: v.region, city: v.city || '', area: v.area, street: '', gps: v.gps || '',
+    lat: num(v.lat, -1.5, 11.5), lng: num(v.lng, -3.5, 1.5),
+    bed: num(v.bed, 0, 20), bath: num(v.bath, 0, 20), wash: num(v.wash, 0, 20), floors: num(v.floors, 0, 50),
+    floorArea: num(v.floorArea, 1, 100000), land, landSqm: land != null ? +(land * ACRE_TO_SQM).toFixed(2) : null,
+    txType: v.txType === 'Rental' ? 'Rental' : 'Sale', txDate: v.txDate || '',
+    term: num(v.term, 0, 999), termUnit: 'years', interest: v.interest || '', titleStatus: '', arms: '',
+    amount, amountUsd, desc: (v.desc || '').slice(0, 1000),
+    source: 'Valuation Firm', dataType: 'Valuation Opinion',
+    dataSubtype: v.basisOfValue ? 'Basis' : v.purposeOfValuation ? 'Purpose' : v.methodOfValuation ? 'Method' : 'Basis',
+    purposeOfValuation: v.purposeOfValuation || '', basisOfValue: v.basisOfValue || '', methodOfValuation: v.methodOfValuation || '',
+    marketRent: num(v.marketRent, 0, 1e11), valuationNotes: (v.valuationNotes || '').slice(0, 2000),
+    reportFingerprint: fp || '', contributorCode: vxSettings.contributor_code || '', extractedFromReport: true,
+    createdAt: now, updatedAt: now, updatedBy: currentUser ? currentUser.email : ''
+  };
+  return { rec };
+}
+const vxClean = o => JSON.parse(JSON.stringify(o));   // Firestore does not accept undefined values
+
+async function vxReviewDone(action){
+  if(!vxCur) return;
+  const { item, mode } = vxCur;
+  if(action === 'stop' || action === 'later') return vxFinish(action);
+  if(action === 'skip'){
+    item.status = 'skipped'; await vxDb.put('queue', item); await vxDb.put('seen', { fp: item.fp, why: 'skipped' }); return vxFinish('skip');
+  }
+  if(action === 'reject'){
+    const note = prompt('Reason for rejecting (shown to the sender):', '') ;
+    if(note === null) return;
+    try { await window.FB.updateDoc(window.FB.doc(window.FB.db, 'reportSubmissions', item.id), { status: 'rejected', reviewNote: note.slice(0, 300), reviewedBy: currentUser.email, reviewedAt: new Date().toISOString() }); toast('Submission rejected'); }
+    catch(e){ toast('Could not reject: ' + e.message); return; }
+    return vxFinish('reject');
+  }
+  // save / send / approve
+  if(!currentUser){ toast('Sign in to send reports'); return; }
+  const v = vxFormValues();
+  const deid = document.getElementById('vxText').innerText;
+  const built = vxBuildRecord(v, item.fp);
+  if(built.errs){ toast('⚠️ ' + built.errs[0]); return; }
+  const rec = built.rec;
+  const pv = item.pred.values;
+  v.posExact = (pv.posNote || '').startsWith('From') || v.lat !== pv.lat || v.lng !== pv.lng;
+  try {
+    if(canEdit()){
+      await window.FB.setDoc(window.FB.doc(window.FB.db, 'properties', rec.id), vxClean(rec), { merge: true });
+      // the human-checked record is the answer key: compare with the first answers and adjust
+      VXE.learn(vxModel, item.pred, v, deid);
+      vxPushModel();
+      if(mode === 'approve'){
+        await window.FB.updateDoc(window.FB.doc(window.FB.db, 'reportSubmissions', item.id),
+          { status: 'approved', propertyId: rec.id, reviewedBy: currentUser.email, reviewedAt: new Date().toISOString() });
+        toast('✓ Approved and added to the map');
+      } else {
+        item.status = 'saved'; item.final = v; item.propertyId = rec.id; item.deid = '';
+        await vxDb.put('queue', item);
+        toast('✓ Added to the market data');
+      }
+    } else {
+      const { id, ...record } = rec;
+      await window.FB.setDoc(window.FB.doc(window.FB.db, 'reportSubmissions', 'sub_' + item.id), vxClean({
+        status: 'pending', record, viewerValues: v,
+        pred: { values: item.pred.values, cands: item.pred.cands, chosen: item.pred.chosen, conf: item.pred.conf, evidence: item.pred.evidence },
+        deid: deid.slice(0, 300000), fp: item.fp, fileName: item.fileName,
+        submittedBy: { uid: currentUser.uid, email: currentUser.email || '', name: currentUser.displayName || '' },
+        createdAt: new Date().toISOString()
+      }));
+      item.status = 'sent'; item.final = v; item.deid = '';
+      await vxDb.put('queue', item);
+      toast('📤 Sent for approval');
+    }
+  } catch(e){ console.error(e); toast('Could not save: ' + e.message); return; }
+  vxFinish('save');
+}
+
+/* ---------- approvals (admin/editor) and my submissions (viewer) ---------- */
+async function vxLoadSubs(){
+  try {
+    const { getDocs, collection, query, where, db } = window.FB;
+    const snap = await getDocs(query(collection(db, 'reportSubmissions'), where('status', '==', 'pending')));
+    vxSubs = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
+  } catch(e){ vxSubs = []; console.warn('Submissions not loaded:', e.message); }
+}
+async function vxOpenApprovals(){
+  await vxLoadSubs();
+  for(let i = 0; i < vxSubs.length; i++){
+    const s = vxSubs[i];
+    const item = { id: s.id, fp: s.fp, fileName: s.fileName, deid: s.deid, pred: s.pred, record: Object.assign({}, s.viewerValues || s.record) };
+    const out = await vxReview(item, `${i + 1} of ${vxSubs.length}, sent by ${s.submittedBy?.email || 'a viewer'}: ${s.fileName || ''}`, 'approve');
+    if(out === 'stop') break;
+  }
+  vxRefresh();
+}
+async function vxOpenMine(){
+  let rows = [];
+  try {
+    const { getDocs, collection, query, where, db } = window.FB;
+    const snap = await getDocs(query(collection(db, 'reportSubmissions'), where('submittedBy.uid', '==', currentUser.uid)));
+    rows = snap.docs.map(d => d.data()).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  } catch(e){ toast('Could not load: ' + e.message); return; }
+  const pill = s => ({ pending: '<span class="vx-pill todo">Waiting</span>', approved: '<span class="vx-pill ok">Approved</span>', rejected: '<span class="vx-pill no">Rejected</span>' })[s] || s;
+  vxShowPanel('My submissions', rows.length ? `<table class="vx-table"><thead><tr><th>Status</th><th>Record</th><th>Sent</th><th>Note</th></tr></thead><tbody>${rows.map(r =>
+    `<tr><td>${pill(r.status)}</td><td>${escapeHtml(r.record?.name || r.fileName || '')}</td><td>${escapeHtml((r.createdAt || '').slice(0, 10))}</td><td>${escapeHtml(r.reviewNote || '')}</td></tr>`).join('')}</tbody></table>`
+    : '<p>You have not sent any reports yet.</p>');
+}
+
+/* ---------- learning panel ---------- */
+const VX_LABELS = Object.fromEntries(VX_FIELDS.map(([f, l]) => [f, l]));
+function vxOpenLearning(){
+  const st = VXE.stats(vxModel);
+  const pct = x => x == null ? '–' : Math.round(x * 100) + '%';
+  const bar = x => x == null ? '' : `<div class="vx-bar"><i style="width:${Math.round(x * 100)}%"></i></div>`;
+  const rows = st.rows.filter(r => r.n).sort((a, b) => (a.recent ?? 1) - (b.recent ?? 1));
+  vxShowPanel('🧠 How the extractor is learning', `
+    <div class="vx-kpi"><div><b>${st.docs}</b>reports checked by people</div><div><b>${pct(st.overallEarly)}</b>fields right, first 20</div><div><b>${pct(st.overallRecent)}</b>fields right, latest 20</div></div>
+    <p style="font-size:12px;color:#555;margin:0 0 8px">Each time someone checks and saves a record, the system compares its first answers with the corrected ones. It then trusts the sources that were right more, learns new labels from your reports, remembers wording it was corrected on, and adds new areas to its list.</p>
+    ${rows.length ? `<table class="vx-table"><thead><tr><th>Field</th><th>Checked</th><th>Right (latest 20)</th><th></th><th>Right (first 20)</th><th>Trusts most</th><th>Labels it learned</th></tr></thead><tbody>${rows.map(r =>
+      `<tr><td>${escapeHtml(VX_LABELS[r.field] || r.field)}</td><td>${r.n}</td><td>${pct(r.recent)}</td><td>${bar(r.recent)}</td><td>${pct(r.early)}</td><td>${VX_SRC_NAMES[r.trusted] || r.trusted}</td><td style="font-size:11px;color:#555">${r.labels.map(escapeHtml).join('; ')}</td></tr>`).join('')}</tbody></table>`
+      : '<p>Nothing learned yet. Check and save a few reports and the results will show here.</p>'}`,
+    `<button class="b-grey" onclick="vxExportModel()">⬇ Download learning file</button>
+     <button class="b-grey" onclick="vxImportModel()">⬆ Load learning file</button>
+     ${isAdmin ? '<button class="b-red" onclick="vxResetModel()">Reset learning</button>' : ''}
+     <button class="b-grey" onclick="vxClosePanel()">Close</button>`);
+}
+function vxExportModel(){ downloadBlob(JSON.stringify(vxModel), 'extractor-learning.json', 'application/json'); }
+function vxImportModel(){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json';
+  inp.onchange = async e => {
+    try {
+      const m = JSON.parse(await e.target.files[0].text());
+      if(!m || !m.fields || typeof m.docs !== 'number') throw new Error('not a learning file');
+      vxModel = m; await vxPushModel(); toast('✓ Learning file loaded'); vxOpenLearning();
+    } catch(err){ toast('That file is not a learning file'); }
+  };
+  inp.click();
+}
+async function vxResetModel(){
+  if(!isAdmin || !confirm('Forget everything the extractor has learned? This cannot be undone.')) return;
+  vxModel = VXE.newModel(); await vxPushModel(); toast('Learning reset'); vxOpenLearning();
+}
+
+/* ---------- settings and generic panel ---------- */
+function vxOpenSettings(){
+  vxShowPanel('Extractor settings', `
+    <div class="field"><label>Contributor code</label><input id="vxSetCode" maxlength="40" value="${escapeHtml(vxSettings.contributor_code || '')}"><div class="hint-line">Identifies your firm in pooled data without naming it.</div></div>
+    <div class="field" style="margin-top:10px"><label>Extra words to always remove (one per line)</label><textarea id="vxSetTerms" rows="6">${escapeHtml((vxSettings.extra_terms || []).join('\n'))}</textarea><div class="hint-line">For example client names or your firm's name, so they never leave this computer.</div></div>`,
+    `<button class="b-green" onclick="vxSaveSettings()">Save</button><button class="b-grey" onclick="vxClosePanel()">Cancel</button>`);
+}
+function vxSaveSettings(){
+  vxSettings.contributor_code = document.getElementById('vxSetCode').value.trim();
+  vxSettings.extra_terms = document.getElementById('vxSetTerms').value.split('\n').map(s => s.trim()).filter(Boolean);
+  localStorage.setItem(VX_LS_SETTINGS, JSON.stringify(vxSettings)); vxClosePanel(); toast('Settings saved');
+}
+function vxShowPanel(title, body, foot){
+  document.getElementById('vxPanelTitle').textContent = title;
+  document.getElementById('vxPanelBody').innerHTML = body;
+  document.getElementById('vxPanelFoot').innerHTML = foot || '<button class="b-grey" onclick="vxClosePanel()">Close</button>';
+  document.getElementById('vxPanelFoot').style.display = '';
+  document.getElementById('vxPanel').classList.add('open');
+}
+function vxClosePanel(){ document.getElementById('vxPanel').classList.remove('open'); }
+
+/* ---------- wiring ---------- */
+(function vxWire(){
+  const fi = document.getElementById('vxFileInput'), fo = document.getElementById('vxFolderInput'), drop = document.getElementById('vxDrop');
+  fi.onchange = e => { const fl = [...e.target.files]; e.target.value = ''; vxAddFiles(fl); };
+  fo.onchange = e => { const fl = [...e.target.files]; e.target.value = ''; vxAddFiles(fl); };
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => vxAddFiles([...e.dataTransfer.files]));
+})();
+
 </script>
 </body>
 </html>
