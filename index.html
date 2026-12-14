@@ -250,10 +250,11 @@ body.role-editor [data-requires-admin]{display:none!important}
         <h4>Google My Maps</h4>
         <button class="menu-item" onclick="closeMenu();openMyMapsImport()"><span class="mi-icon">🗺</span><span class="mi-label">Import to My Maps<span class="mi-hint">Opens My Maps</span></span></button>
       </div>
-      <div class="menu-section">
-        <h4>Reports</h4>
-        <button class="menu-item" onclick="closeMenu();openMyReportRequests()" data-requires-viewer-only><span class="mi-icon">📄</span><span class="mi-label">My Report Requests<span class="mi-hint">Track your requests</span></span></button>
-        <button class="menu-item" onclick="closeMenu();openReportRequests()" data-requires-report-review><span class="mi-icon">📋</span><span class="mi-label">Report Requests<span class="mi-hint">Review viewer requests</span><span class="badge-count" id="pendingReportsCount" style="display:none">0</span></span></button>
+            <div class="menu-section">
+        <h4>ValuData Intake</h4>
+        <button class="menu-item" onclick="closeMenu();openSubmitReport()"><span class="mi-icon">📝</span><span class="mi-label">Submit Report<span class="mi-hint">Plain English → parsed fields</span></span></button>
+        <button class="menu-item" onclick="closeMenu();openMyInboundReports()" data-requires-viewer-only><span class="mi-icon">📬</span><span class="mi-label">My Submitted Reports<span class="mi-hint">Track your submissions</span></span></button>
+        <button class="menu-item" onclick="closeMenu();openReportInbox()" data-requires-report-review><span class="mi-icon">📥</span><span class="mi-label">Report Inbox<span class="mi-hint">Triage · censor · publish</span><span class="badge-count" id="inboundCount" style="display:none">0</span></span></button>
       </div>
       <div class="menu-section">
         <h4>Admin</h4>
