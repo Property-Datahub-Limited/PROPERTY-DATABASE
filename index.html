@@ -146,30 +146,61 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#111}
 .badge.admin{background:#e6f4ea;color:#0d652d}
 .badge.editor{background:#fef7e0;color:#b06000}
 .badge.viewer{background:#eef1f4;color:#666}
-body.role-viewer [data-requires-edit],body.role-viewer [data-requires-admin],body.role-viewer [data-requires-report-review]{display:none!important}
+body.role-viewer [data-requires-edit],
+body.role-viewer [data-requires-admin],
+body.role-viewer [data-requires-report-review]{display:none!important}
 body.role-editor [data-requires-admin]{display:none!important}
-.inbound-card{background:#fff;border:1px solid #e5e9ee;border-radius:10px;padding:12px;margin-bottom:10px;cursor:pointer;transition:box-shadow .15s}
-.inbound-card:hover{box-shadow:0 2px 8px rgba(0,0,0,.06)}
-.inbound-card .ic-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
-.inbound-card .ic-title{font-weight:700;font-size:13px;color:var(--navy)}
-.inbound-card .ic-meta{font-size:11px;color:#666;margin-top:2px}
-.inbound-card .ic-preview{font-size:12px;color:#444;line-height:1.4;margin-top:6px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.inbound-status{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;text-transform:uppercase}
-.inbound-status.pending{background:#fef7e0;color:#b06000}
-.inbound-status.approved{background:#e6f4ea;color:#0d652d}
-.inbound-status.rejected{background:#fce8e6;color:#c5221f}
-.inbound-meta-box{background:#f5f7fa;padding:10px 12px;border-radius:8px;margin-bottom:12px;font-size:12px;line-height:1.5;color:#333}
-.inbound-raw{background:#fafbfc;border:1px solid #eef1f4;border-radius:8px;padding:10px;font-size:12px;color:#333;white-space:pre-wrap;max-height:120px;overflow-y:auto;margin-bottom:12px;line-height:1.5}
-.inbound-field{display:grid;grid-template-columns:140px 1fr auto;gap:8px;align-items:center;padding:5px 6px;border-radius:6px;margin-bottom:4px;border:1px solid transparent}
-.inbound-field.censored{background:#fff5f5;border-color:#fce8e6}
-.inbound-field.censored input,.inbound-field.censored select{background:#fff5f5;color:#999;text-decoration:line-through}
-.inbound-field label{font-size:11px;font-weight:700;color:#333}
-.inbound-field input,.inbound-field select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:12px;width:100%}
-.inbound-field input:focus,.inbound-field select:focus{outline:none;border-color:var(--navy2)}
-.inbound-field .censor-toggle{display:flex;align-items:center;gap:4px;font-size:10px;color:#c5221f;font-weight:700;cursor:pointer;white-space:nowrap}
-.inbound-field .censor-toggle input{width:15px;height:15px;accent-color:var(--red);cursor:pointer}
+
+/* =====================================================
+   PART 2: REPORT STYLES
+   ===================================================== */
+.report-status{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.report-status.pending{background:#fef7e0;color:#b06000}
+.report-status.approved{background:#e6f4ea;color:#0d652d}
+.report-status.rejected{background:#fce8e6;color:#c5221f}
+.report-card{background:#fff;border:1px solid #e5e9ee;border-radius:10px;padding:12px;margin-bottom:10px;transition:box-shadow .15s}
+.report-card:hover{box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.report-card .rc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.report-card .rc-title{font-weight:700;font-size:13px;color:var(--navy)}
+.report-card .rc-meta{font-size:11px;color:#666;margin-top:2px;line-height:1.4}
+.report-card .rc-body{font-size:12px;color:#333;line-height:1.5;padding:8px 0;border-top:1px solid #f0f3f6;border-bottom:1px solid #f0f3f6}
+.report-card .rc-actions{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.report-card .rc-actions button{padding:6px 12px;border:none;border-radius:6px;font-size:11.5px;font-weight:600;cursor:pointer}
+.report-card .rc-actions .approve{background:var(--green);color:#fff}
+.report-card .rc-actions .reject{background:#fce8e6;color:var(--red)}
+.report-card .rc-actions .view{background:#eef4fb;color:var(--navy)}
+.censor-row{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:6px;font-size:12px;margin:3px 0;border:1px solid #eef1f4}
+.censor-row.on{background:#fff5f5;border-color:#fce8e6}
+.censor-row label{font-weight:600;color:#333}
+.censor-row .censor-val{color:#666;font-size:11px;word-break:break-word;line-height:1.4}
+.censor-row input[type=checkbox]{accent-color:var(--red);width:16px;height:16px;cursor:pointer;margin-top:2px}
+.redacted{background:#fce8e6;color:#c5221f;padding:1px 6px;border-radius:4px;font-weight:700;font-size:11px;display:inline-block}
 .empty-state{text-align:center;padding:30px 20px;color:#888;font-size:13px;line-height:1.5}
+.report-doc{font-family:'Segoe UI',Roboto,sans-serif;color:#111;line-height:1.55}
+.report-doc h1{font-size:20px;margin:0 0 4px;color:var(--navy);border-bottom:2px solid var(--navy);padding-bottom:8px}
+.report-doc .report-meta{font-size:11px;color:#888;margin-bottom:16px}
+.report-doc h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--navy);margin:18px 0 8px;padding-bottom:4px;border-bottom:1px solid #e5e9ee}
+.report-doc table{width:100%;border-collapse:collapse;font-size:12.5px}
+.report-doc td{padding:6px 4px;vertical-align:top;border-bottom:1px solid #f5f7fa}
+.report-doc td.k{color:#666;font-weight:600;width:40%;white-space:nowrap}
+.report-doc td.v{color:#111;word-break:break-word}
+.report-doc .footer{margin-top:24px;padding-top:12px;border-top:1px solid #e5e9ee;font-size:10.5px;color:#888;font-style:italic;line-height:1.5}
+.insp-extra-actions{display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid #f0f3f6}
+.insp-extra-actions button{flex:1;padding:9px;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.insp-extra-actions .request-report{background:#eef4fb;color:var(--navy);border:1px solid #cfe0f2}
+.insp-extra-actions .request-report:hover{background:#dbeafe}
+.insp-extra-actions .view-report{background:var(--green);color:#fff}
+.insp-extra-actions .view-report:hover{filter:brightness(1.08)}
+.insp-extra-actions .status-badge{display:flex;align-items:center;justify-content:center;padding:9px;border-radius:8px;font-size:12px;font-weight:700;background:#f5f7fa;color:#666;border:1px dashed #ccc;flex:1}
+
 @media print{#sidebar,#toggleSidebar,#basemapToggle,.fab-stack,.adding-banner,.toast,.overlay,#authBox{display:none!important}#mapWrap{position:static;height:100vh}#map{height:100vh!important}}
+@media print{
+  html,body{overflow:visible!important;height:auto!important;background:#fff!important}
+  #reportViewModal.open.overlay{display:block!important;position:static!important;background:#fff!important;padding:0!important}
+  #reportViewModal .card{box-shadow:none!important;border-radius:0!important;max-width:100%!important;max-height:none!important}
+  #reportViewModal .card-head,#reportViewModal .card-foot{display:none!important}
+  #reportViewModal .card-body{overflow:visible!important;max-height:none!important;padding:20px!important}
+}
 @media(max-width:640px){
   #app{flex-direction:column}
   #sidebar{width:100%;max-width:none;height:50vh;order:2;border-right:none;border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(0,0,0,.08)}
@@ -220,10 +251,9 @@ body.role-editor [data-requires-admin]{display:none!important}
         <button class="menu-item" onclick="closeMenu();openMyMapsImport()"><span class="mi-icon">🗺</span><span class="mi-label">Import to My Maps<span class="mi-hint">Opens My Maps</span></span></button>
       </div>
       <div class="menu-section">
-        <h4>ValuData Intake</h4>
-        <button class="menu-item" onclick="closeMenu();openSubmitReport()"><span class="mi-icon">📝</span><span class="mi-label">Submit Report<span class="mi-hint">Plain English → parsed fields</span></span></button>
-        <button class="menu-item" onclick="closeMenu();openMyInboundReports()" data-requires-viewer-only><span class="mi-icon">📬</span><span class="mi-label">My Submitted Reports<span class="mi-hint">Track your submissions</span></span></button>
-        <button class="menu-item" onclick="closeMenu();openReportInbox()" data-requires-report-review><span class="mi-icon">📥</span><span class="mi-label">Report Inbox<span class="mi-hint">Triage · censor · publish</span><span class="badge-count" id="inboundCount" style="display:none">0</span></span></button>
+        <h4>Reports</h4>
+        <button class="menu-item" onclick="closeMenu();openMyReportRequests()" data-requires-viewer-only><span class="mi-icon">📄</span><span class="mi-label">My Report Requests<span class="mi-hint">Track your requests</span></span></button>
+        <button class="menu-item" onclick="closeMenu();openReportRequests()" data-requires-report-review><span class="mi-icon">📋</span><span class="mi-label">Report Requests<span class="mi-hint">Review viewer requests</span><span class="badge-count" id="pendingReportsCount" style="display:none">0</span></span></button>
       </div>
       <div class="menu-section">
         <h4>Admin</h4>
@@ -342,6 +372,7 @@ body.role-editor [data-requires-admin]{display:none!important}
           </div>
           <div class="wiz-nav"><button class="b-green" id="wiz1Next" onclick="wizNext(1)" disabled>Next ></button></div>
         </div>
+
         <div class="wiz-step" id="wizStep2Res">
           <div class="wiz-header"><div class="wiz-badge">2</div><div><div class="wiz-title">Residential — Choose Sub-Type</div><div class="wiz-sub">Pick the style</div></div></div>
           <div class="field"><label>Residential Sub-Type <span class="required-star">*</span></label>
@@ -350,6 +381,7 @@ body.role-editor [data-requires-admin]{display:none!important}
           </div>
           <div class="wiz-nav"><button class="b-grey" onclick="wizBack(2)">< Back</button><button class="b-green" id="wiz2NextRes" onclick="wizNext(2)" disabled>Next ></button></div>
         </div>
+
         <div class="wiz-step" id="wizStep2Com">
           <div class="wiz-header"><div class="wiz-badge">2</div><div><div class="wiz-title">Commercial — Choose Sub-Type</div><div class="wiz-sub">Pick the style</div></div></div>
           <div class="field"><label>Commercial Sub-Type <span class="required-star">*</span></label>
@@ -358,6 +390,7 @@ body.role-editor [data-requires-admin]{display:none!important}
           </div>
           <div class="wiz-nav"><button class="b-grey" onclick="wizBack(2)">< Back</button><button class="b-green" id="wiz2NextCom" onclick="wizNext(2)" disabled>Next ></button></div>
         </div>
+
         <div class="wiz-step" id="wizStep3Res">
           <div class="wiz-header"><div class="wiz-badge">3</div><div><div class="wiz-title">Residential Details</div><div class="wiz-sub" id="resDetailsSub">—</div></div></div>
           <div class="field"><label>Bedroom</label><input id="eBed" type="number" min="0" max="20" step="1" placeholder="0–20"></div>
@@ -366,6 +399,7 @@ body.role-editor [data-requires-admin]{display:none!important}
           <div class="field"><label>Total Floor / Fl.</label><input id="eFloors" type="number" min="0" max="50" step="1" placeholder="0–50"></div>
           <div class="wiz-nav"><button class="b-grey" onclick="wizBack(3)">< Back</button></div>
         </div>
+
         <div class="wiz-step" id="wizStep3Com">
           <div class="wiz-header"><div class="wiz-badge">3</div><div><div class="wiz-title">Commercial Details</div><div class="wiz-sub" id="comDetailsSub">—</div></div></div>
           <div class="field"><label>Washroom</label><input id="cWash" type="number" min="0" max="20" step="1" placeholder="0–20"></div>
@@ -389,12 +423,22 @@ body.role-editor [data-requires-admin]{display:none!important}
         </div>
 
         <div class="section-title">Transaction</div>
-        <div class="field"><label>Transaction Type</label><select id="eTxType" onchange="onTxTypeChange()"><option>Sale</option><option>Rental</option></select></div>
+        <div class="field"><label>Transaction Type</label>
+          <select id="eTxType" onchange="onTxTypeChange()"><option>Sale</option><option>Rental</option></select>
+        </div>
         <div class="field"><label>Date of Transaction</label><input id="eTxDate" type="date" min="1990-01-01" max="2099-12-31"></div>
-        <div class="field"><label>Unexpired Term</label><div class="unit-row"><input id="eTerm" type="number" min="0" max="999" step="1" placeholder="e.g. 45"><select id="eTermUnit"><option value="years" selected>years</option><option value="months">months</option></select></div></div>
-        <div class="field"><label>Interest</label><select id="eInterest"><option value="">— select —</option><option>Freehold</option><option>Leasehold</option><option>Sub-Lease</option><option>Tenancy</option></select></div>
-        <div class="field"><label>Title Status</label><select id="eTitleStatus"><option value="">— select —</option><option>Registered</option><option>Unregistered</option><option>In Progress</option><option>Disputed</option></select></div>
-        <div class="field"><label>Arms Length Transaction</label><select id="eArms"><option value="">—</option><option>Yes</option><option>No</option></select></div>
+        <div class="field"><label>Unexpired Term</label>
+          <div class="unit-row"><input id="eTerm" type="number" min="0" max="999" step="1" placeholder="e.g. 45"><select id="eTermUnit"><option value="years" selected>years</option><option value="months">months</option></select></div>
+        </div>
+        <div class="field"><label>Interest</label>
+          <select id="eInterest"><option value="">— select —</option><option>Freehold</option><option>Leasehold</option><option>Sub-Lease</option><option>Tenancy</option></select>
+        </div>
+        <div class="field"><label>Title Status</label>
+          <select id="eTitleStatus"><option value="">— select —</option><option>Registered</option><option>Unregistered</option><option>In Progress</option><option>Disputed</option></select>
+        </div>
+        <div class="field"><label>Arms Length Transaction</label>
+          <select id="eArms"><option value="">—</option><option>Yes</option><option>No</option></select>
+        </div>
 
         <div class="section-title">Pricing</div>
         <div class="full"><div class="fx-banner"><span>💱 FX: <span class="rate" id="fxRate">loading…</span></span><button type="button" class="refresh" onclick="fetchFxRate(true)">Refresh</button></div></div>
@@ -493,649 +537,2226 @@ body.role-editor [data-requires-admin]{display:none!important}
   </div>
 </div>
 
-<!-- VALUADATA INTAKE MODALS -->
-<div class="overlay" id="submitReportModal" onclick="if(event.target===this)closeSubmitReport()">
-  <div class="card" onclick="event.stopPropagation()" style="max-width:560px">
-    <div class="card-head"><div class="ttl">📝 Submit Report</div><div class="actions"><button onclick="closeSubmitReport()">✕</button></div></div>
-    <div class="card-body">
-      <div style="font-size:11px;color:#333;background:#eef4fb;padding:8px 10px;border-radius:6px;margin-bottom:12px;line-height:1.5">
-        Write in plain English. Include any details — name, phone, location, price, bedrooms. The parser will extract structured fields for admin review.
-      </div>
-      <div class="field full"><label>Subject <span class="required-star">*</span></label><input id="srSubject" type="text" maxlength="120" placeholder="e.g. House for sale in East Legon"><div class="err" id="errSrSubject">Required</div></div>
-      <div class="field full"><label>Report <span class="required-star">*</span></label><textarea id="srText" rows="6" maxlength="4000" placeholder="e.g. My name is Kwame Mensah, phone 0244123456. I have a 4-bedroom house in East Legon, Accra for sale at 1.2 million GHS." oninput="updateSrCounter()"></textarea><div class="hint-line" id="srCounter">0 / 4000</div><div class="err" id="errSrText">Required</div></div>
-      <div class="field full"><label>Your Name (optional)</label><input id="srName" type="text" maxlength="120" placeholder="Prefilled if signed in"></div>
-      <div class="field full"><label>Contact — Phone or Email (optional)</label><input id="srContact" type="text" maxlength="120" placeholder="So admin can follow up"></div>
+<!-- =====================================================
+     PART 2: REPORTS — MODALS
+     ===================================================== -->
+
+<!-- REQUEST REPORT MODAL (viewers) -->
+<div class="overlay" id="requestReportModal" onclick="if(event.target===this)closeRequestReport()">
+  <div class="card" onclick="event.stopPropagation()" style="max-width:520px">
+    <div class="card-head">
+      <div class="ttl">📋 Request Valuation Report</div>
+      <div class="actions"><button onclick="closeRequestReport()">✕</button></div>
     </div>
-    <div class="card-foot"><button class="b-green" onclick="submitInboundReport()">Send Report</button><button class="b-grey" onclick="closeSubmitReport()">Cancel</button></div>
+    <div class="card-body">
+      <div id="requestReportProperty" style="background:#f5f7fa;border-radius:8px;padding:10px;margin-bottom:12px;font-size:12px;color:#333"></div>
+      <div class="field full">
+        <label>Your Full Name <span class="required-star">*</span></label>
+        <input id="rrName" type="text" maxlength="120" placeholder="e.g. Ama Serwaa">
+        <div class="err" id="errRrName">Required</div>
+      </div>
+      <div class="field full">
+        <label>Contact (Email or Phone) <span class="required-star">*</span></label>
+        <input id="rrContact" type="text" maxlength="120" placeholder="e.g. ama@example.com or 0244000000">
+        <div class="err" id="errRrContact">Required</div>
+      </div>
+      <div class="field full">
+        <label>Reason for Request <span class="required-star">*</span></label>
+        <textarea id="rrReason" rows="3" maxlength="500" placeholder="e.g. Bank mortgage, insurance, compensation claim…"></textarea>
+        <div class="err" id="errRrReason">Required</div>
+      </div>
+      <div style="font-size:11px;color:#666;margin-top:8px;line-height:1.4">
+        ⓘ Personal information will be <b>auto-censored</b> before you receive the report. An Editor or Admin reviews every request before approval.
+      </div>
+    </div>
+    <div class="card-foot">
+      <button class="b-green" onclick="submitReportRequest()">Send Request</button>
+      <button class="b-grey" onclick="closeRequestReport()">Cancel</button>
+    </div>
   </div>
 </div>
 
-<div class="overlay" id="myInboundReportsModal" onclick="if(event.target===this)closeMyInboundReports()">
+<!-- REPORT REQUESTS PANEL (admin/editor) -->
+<div class="overlay" id="reportRequestsModal" onclick="if(event.target===this)closeReportRequests()">
   <div class="card" onclick="event.stopPropagation()">
-    <div class="card-head"><div class="ttl">📬 My Submitted Reports</div><div class="actions"><button onclick="closeMyInboundReports()">✕</button></div></div>
-    <div class="card-body" id="myInboundBody"></div>
-    <div class="card-foot"><button class="b-grey" onclick="closeMyInboundReports()">Close</button></div>
+    <div class="card-head">
+      <div class="ttl">📋 Report Requests</div>
+      <div class="actions">
+        <button onclick="loadReportRequests()" title="Refresh">🔄</button>
+        <button onclick="closeReportRequests()">✕</button>
+      </div>
+    </div>
+    <div class="card-body" id="reportRequestsBody"></div>
+    <div class="card-foot">
+      <button class="b-grey" onclick="closeReportRequests()">Close</button>
+    </div>
   </div>
 </div>
 
-<div class="overlay" id="reportInboxModal" onclick="if(event.target===this)closeReportInbox()">
+<!-- REPORT REVIEW MODAL (admin/editor) -->
+<div class="overlay" id="reportReviewModal" onclick="if(event.target===this)closeReportReview()">
   <div class="card" onclick="event.stopPropagation()">
-    <div class="card-head"><div class="ttl">📥 Report Inbox</div><div class="actions"><button onclick="closeReportInbox()">✕</button></div></div>
-    <div class="card-body" id="reportInboxBody"></div>
-    <div class="card-foot"><button class="b-grey" onclick="closeReportInbox()">Close</button></div>
+    <div class="card-head">
+      <div class="ttl" id="reportReviewTitle">Review Request</div>
+      <div class="actions"><button onclick="closeReportReview()">✕</button></div>
+    </div>
+    <div class="card-body" id="reportReviewBody"></div>
+    <div class="card-foot">
+      <button class="b-green" onclick="approveReportRequest()">✅ Approve &amp; Release</button>
+      <button class="b-red" onclick="rejectReportRequest()">❌ Reject</button>
+      <button class="b-grey" onclick="closeReportReview()">Cancel</button>
+    </div>
   </div>
 </div>
 
-<div class="overlay" id="inboundReviewModal" onclick="if(event.target===this)closeInboundReview()">
+<!-- REPORT VIEW MODAL (viewer after approval / editor preview) -->
+<div class="overlay" id="reportViewModal" onclick="if(event.target===this)closeReportView()">
   <div class="card" onclick="event.stopPropagation()" style="max-width:720px">
     <div class="card-head">
-      <div class="ttl" id="inboundReviewTitle">Review Report</div>
+      <div class="ttl" id="reportViewTitle">Valuation Report</div>
       <div class="actions">
-        <button onclick="undoInboundEdit()" title="Undo">↶</button>
-        <button onclick="redoInboundEdit()" title="Redo">↷</button>
-        <button onclick="closeInboundReview()">✕</button>
+        <button onclick="printReport()" title="Print">🖨</button>
+        <button onclick="downloadReportHTML()" title="Download HTML">⬇</button>
+        <button onclick="closeReportView()">✕</button>
       </div>
     </div>
-    <div class="card-body" id="inboundReviewBody"></div>
-    <div class="card-foot" style="flex-wrap:wrap">
-      <button class="b-red" onclick="rejectInboundReport()">❌ Reject</button>
-      <button class="b-green" onclick="approveInboundAsProperty()">✅ Approve &amp; Publish</button>
-      <button class="b-grey" onclick="closeInboundReview()">Cancel</button>
+    <div class="card-body" id="reportViewBody"></div>
+    <div class="card-foot">
+      <button class="b-navy" onclick="printReport()">🖨 Print Report</button>
+      <button class="b-grey" onclick="downloadReportHTML()">⬇ Download HTML</button>
+      <button class="b-grey" onclick="closeReportView()">Close</button>
     </div>
+  </div>
+</div>
+
+<!-- MY REPORT REQUESTS (viewers) -->
+<div class="overlay" id="myReportsModal" onclick="if(event.target===this)closeMyReportRequests()">
+  <div class="card" onclick="event.stopPropagation()">
+    <div class="card-head">
+      <div class="ttl">📄 My Report Requests</div>
+      <div class="actions"><button onclick="closeMyReportRequests()">✕</button></div>
+    </div>
+    <div class="card-body" id="myReportsBody"></div>
+    <div class="card-foot"><button class="b-grey" onclick="closeMyReportRequests()">Close</button></div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, GoogleAuthProvider, signInWithPopup }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, doc, getDoc, collection, onSnapshot, getDocs, setDoc, updateDoc, deleteDoc, query, orderBy, where, serverTimestamp, addDoc }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFunctions, httpsCallable }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyD6FxOjlDz_2H2PtpWHc1cAoE1uniHITuQ",
+    authDomain: "property-databhub-gh.firebaseapp.com",
+    databaseURL: "https://property-databhub-gh-default-rtdb.firebaseio.com",
+    projectId: "property-databhub-gh",
+    storageBucket: "property-databhub-gh.firebasestorage.app",
+    messagingSenderId: "359590003059",
+    appId: "1:359590003059:web:53b588328ce644613d8506",
+    measurementId: "G-RVE0K82DJN"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const functions = getFunctions(app);
+
+  window.FB = {
+    app, auth, db, functions,
+    onAuthStateChanged, signInWithEmailAndPassword, signOut,
+    GoogleAuthProvider, signInWithPopup,
+    doc, getDoc, collection, onSnapshot, getDocs,
+    setDoc, updateDoc, deleteDoc, query, orderBy, where, serverTimestamp, addDoc,
+    httpsCallable
+  };
+
+  console.log('🔥 Firebase ready —', firebaseConfig.projectId);
+  window.dispatchEvent(new Event('fb-ready'));
+</script>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
 /* =====================================================
-   VALUADATA INTAKE — PARSER + STATE + HANDLERS
+   CONSTANTS
+   ===================================================== */
+const LS_LOCS = 'gh_locs_v1';
+const LS_FX = 'gh_fx_v1';
+const REGIONS = ["Greater Accra","Ashanti","Western","Central","Eastern","Volta","Northern","Upper East","Upper West","Bono","Bono East","Ahafo","Western North","Oti","Savannah","North East"];
+const TX_COLORS = { Sale:'#0f9d8f', Rental:'#1a4d8f' };
+const REGION_PALETTE = ['#e8710a','#7b1fa2','#0288d1','#388e3c','#c2185b','#f9a825','#5d4037','#455a64','#00796b','#8e24aa','#d32f2f','#1976d2','#689f38','#f57c00','#303f9f','#afb42b'];
+const ACRE_TO_SQM = 4046.86;
+const FX_API = 'https://fx-api.fluentax.com/v1/Banks/GHCB/DailyRates/Latest?currencies=USD&currencies=EUR&currencies=GBP';
+const FX_DEFAULT = { USD: 0.065, EUR: 0.060, GBP: 0.051, fetchedAt: null, source: 'default' };
+let fxRates = JSON.parse(localStorage.getItem(LS_FX) || 'null') || { ...FX_DEFAULT };
+let suppressAmountSync = false;
+
+/* =====================================================
+   AUTH STATE
+   ===================================================== */
+let currentUser = null;
+let isAdmin = false;
+let isEditor = false;
+let unsubProps = null;
+let seedAttempted = false;
+let saving = false;
+function canEdit(){ return isAdmin || isEditor; }
+
+/* =====================================================
+   GHANA LOCATION HIERARCHY
+   ===================================================== */
+const GH_LOCS = {
+  "Greater Accra": {
+    "Accra": {
+      "Kanda":{"Kanda Highway":[5.587,-0.178],"Kanda Estate Road":[5.585,-0.176]},
+      "Osu":{"Oxford Street":[5.557,-0.182],"Ring Road East":[5.560,-0.175]},
+      "East Legon":{"Lagos Avenue":[5.633,-0.158],"Boundary Road":[5.635,-0.155]},
+      "West Legon":{"Westland Boulevard":[5.635,-0.190]},
+      "Madina":{"Madina Market Road":[5.683,-0.166]},
+      "Spintex":{"Spintex Road":[5.620,-0.120]},
+      "Cantonments":{"Cantonments Road":[5.575,-0.185]},
+      "Airport Residential Area":{"Airport Road":[5.600,-0.180]},
+      "Dansoman":{"Dansoman Road":[5.545,-0.262]},
+      "Achimota":{"Mile 7 Road":[5.620,-0.230]},
+      "Legon":{"University Avenue":[5.650,-0.187]},
+      "Adabraka":{"Ring Road":[5.560,-0.205]},
+      "Haatso":{"Haatso Road":[5.650,-0.215]},
+      "Dome":{"Dome Road":[5.665,-0.235]}
+    },
+    "Achimota":{"Achimota Central":{"Mile 7 Road":[5.620,-0.230]}},
+    "Amasaman":{"Amasaman Central":{"Amasaman Main Road":[5.700,-0.300]}},
+    "Kasoa":{"Kasoa Central":{"Kasoa Main Road":[5.535,-0.420]}},
+    "Tema":{"Tema Central":{"Tema Harbour Road":[5.666,-0.016]}}
+  },
+  "Ashanti": {
+    "Kumasi": {
+      "Adum":{"Adum Main Street":[6.688,-1.624],"Prempeh II Street":[6.690,-1.622]},
+      "Asokwa":{"Asokwa Road":[6.670,-1.610]},
+      "KNUST Area":{"University Road":[6.674,-1.571]},
+      "Ejisu":{"Ejisu Main Road":[6.730,-1.360]},
+      "Santasi":{"Santasi Road":[6.660,-1.640]},
+      "Kwadaso":{"Kwadaso Road":[6.690,-1.660]},
+      "Tafo":{"Tafo Road":[6.720,-1.610]},
+      "Suame":{"Suame Road":[6.710,-1.640]}
+    },
+    "Kumawu":{"Kumawu Central":{"Kumawu Road":[6.950,-1.450]}},
+    "Obuasi":{"Obuasi Central":{"Obuasi Main Road":[6.200,-1.680]}}
+  },
+  "Western": {"Takoradi":{"Market Circle":{"Market Circle Road":[4.895,-1.760]},"Anaji":{"Anaji Road":[4.920,-1.780]}},"Sekondi":{"Sekondi Central":{"Sekondi Road":[4.930,-1.700]}}},
+  "Central": {"Cape Coast":{"Cape Coast Central":{"Castle Road":[5.105,-1.245]}},"Winneba":{"Winneba Central":{"Winneba Road":[5.350,-0.630]}}},
+  "Eastern": {"Koforidua":{"Koforidua Central":{"Koforidua Road":[6.095,-0.260]}},"Nsawam":{"Nsawam Central":{"Nsawam Road":[5.800,-0.350]}}},
+  "Volta": {"Ho":{"Ho Central":{"Ho Road":[6.600,0.470]}}},
+  "Northern": {"Tamale":{"Tamale Central":{"Tamale Road":[9.400,-0.840]}}},
+  "Upper East": {"Bolgatanga":{"Bolgatanga Central":{"Bolgatanga Road":[10.790,-0.850]}}},
+  "Upper West": {"Wa":{"Wa Central":{"Wa Road":[10.060,-2.500]}}},
+  "Bono": {"Sunyani":{"Sunyani Central":{"Sunyani Road":[7.340,-2.330]}}},
+  "Bono East": {"Techiman":{"Techiman Central":{"Techiman Road":[7.590,-1.940]}}},
+  "Ahafo": {"Goaso":{"Goaso Central":{"Goaso Road":[6.800,-2.520]}}},
+  "Western North": {"Sefi Wiawso":{"Sefwi Wiawso Central":{"Sefwi Road":[6.200,-2.490]}}},
+  "Oti": {"Dambai":{"Dambai Central":{"Dambai Road":[8.070,0.180]}}},
+  "Savannah": {"Damongo":{"Damongo Central":{"Damongo Road":[9.080,-1.820]}}},
+  "North East": {"Nalerigu":{"Nalerigu Central":{"Nalerigu Road":[10.530,-0.370]}}}
+};
+
+/* =====================================================
+   MAP STATE
+   ===================================================== */
+let props = [];
+let map, markerLayer, baseLayer = null, baseLayerType = 'street';
+let filters = { tx:null, region:null };
+let addingMode = false, currentId = null, pendingPin = null;
+let currentType = '', currentStep = 1;
+
+/* =====================================================
+   MENU
+   ===================================================== */
+function toggleMenu(e){ if(e) e.stopPropagation(); document.getElementById('menuPanel').classList.toggle('open'); }
+function closeMenu(){ document.getElementById('menuPanel').classList.remove('open'); }
+function openMenuFromFab(e){
+  if(e) e.stopPropagation();
+  const sb = document.getElementById('sidebar');
+  if(sb.classList.contains('collapsed')) sb.classList.remove('collapsed');
+  setTimeout(() => document.getElementById('menuPanel').classList.add('open'), 260);
+}
+document.addEventListener('click', e => {
+  if(!e.target.closest('#menuPanel') && !e.target.closest('#menuBtn') && !e.target.closest('#fabMenuBtn')) closeMenu();
+  if(!e.target.closest('.field')) document.querySelectorAll('.sugg').forEach(s => s.classList.remove('show'));
+});
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeMenu(); });
+
+/* =====================================================
+   FX
+   ===================================================== */
+async function fetchFxRate(force){
+  const rateEl = document.getElementById('fxRate');
+  if(rateEl) rateEl.textContent = 'loading…';
+  try {
+    const res = await fetch(FX_API, { headers:{ 'Accept':'application/json' } });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const tryFind = (obj) => {
+      if(!obj) return null;
+      if(typeof obj.USD === 'number') return obj.USD;
+      if(Array.isArray(obj)){
+        const usd = obj.find(o => (o.currency || o.Currency || '').toUpperCase() === 'USD');
+        if(usd) return usd.rate ?? usd.Rate ?? usd.buy ?? usd.Buy;
+      }
+      return null;
+    };
+    let candidate = tryFind(data?.data?.rates) ?? tryFind(data?.rates) ?? tryFind(data?.data) ?? tryFind(data?.Rates) ?? tryFind(data);
+    if(candidate == null) throw new Error('Could not parse USD');
+    const ghsToUsd = candidate > 1 ? (1 / candidate) : candidate;
+    fxRates = { ...fxRates, USD: ghsToUsd, fetchedAt: new Date().toISOString(), source:'live' };
+    localStorage.setItem(LS_FX, JSON.stringify(fxRates));
+    updateFxBanner();
+    if(force) toast('FX rate updated');
+  } catch(e){
+    console.warn('FX fetch failed', e);
+    if(rateEl) rateEl.textContent = `${fxRates.USD.toFixed(5)} USD/GHS (offline)`;
+    if(force) toast('FX fetch failed — using cached');
+  }
+}
+function updateFxBanner(){
+  const el = document.getElementById('fxRate');
+  if(!el) return;
+  el.textContent = `1 GHS = ${fxRates.USD.toFixed(5)} USD (${fxRates.source === 'live' ? 'live' : 'cached'})`;
+}
+function onAmountInput(which){
+  if(suppressAmountSync) return;
+  const rate = fxRates.USD;
+  suppressAmountSync = true;
+  if(which === 'ghs'){
+    const ghs = parseFloat(document.getElementById('eAmount').value);
+    document.getElementById('eAmountUsd').value = (!isNaN(ghs) && ghs > 0) ? (ghs * rate).toFixed(2) : '';
+  } else {
+    const usd = parseFloat(document.getElementById('eAmountUsd').value);
+    document.getElementById('eAmount').value = (!isNaN(usd) && usd > 0) ? (usd / rate).toFixed(2) : '';
+  }
+  const mr = document.getElementById('eMarketRent');
+  const mrW = document.getElementById('marketRentWrapper');
+  if(mr && mrW && mrW.style.display !== 'none' && !mr.value && which === 'ghs'){
+    const ghs = parseFloat(document.getElementById('eAmount').value);
+    if(!isNaN(ghs) && ghs > 0){ mr.value = ghs; onMarketRentInput(); }
+  }
+  suppressAmountSync = false;
+}
+
+/* =====================================================
+   MAP
+   ===================================================== */
+const TILE_LAYERS = {
+  street: { url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 },
+  satellite: { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attribution: '&copy; Esri, Maxar, Earthstar Geographics', maxZoom: 19 }
+};
+function initMap(){
+  map = L.map('map').setView([5.6037, -0.1870], 11);
+  setBasemap('street');
+  markerLayer = L.layerGroup().addTo(map);
+  map.on('click', e => {
+    if(!addingMode) return;
+    pendingPin = e.latlng;
+    toggleAddPin(false);
+    openEdit(null, pendingPin);
+  });
+}
+function setBasemap(type){
+  if(baseLayer) map.removeLayer(baseLayer);
+  const cfg = TILE_LAYERS[type];
+  baseLayer = L.tileLayer(cfg.url, { attribution: cfg.attribution, maxZoom: cfg.maxZoom }).addTo(map);
+  baseLayerType = type;
+  updateBasemapButton();
+}
+function toggleBasemap(){ setBasemap(baseLayerType === 'street' ? 'satellite' : 'street'); }
+function updateBasemapButton(){
+  const btn = document.getElementById('basemapToggle'), label = document.getElementById('basemapLabel');
+  if(btn && label){
+    label.textContent = baseLayerType === 'street' ? '🛰️ Satellite' : '🗺️ Street';
+    btn.title = baseLayerType === 'street' ? 'Switch to satellite' : 'Switch to street';
+  }
+  const fabBtn = document.getElementById('fabSatBtn'), fabLabel = document.getElementById('fabSatLabel');
+  if(fabBtn && fabLabel){
+    fabBtn.textContent = baseLayerType === 'street' ? '🛰️' : '🗺️';
+    fabBtn.title = baseLayerType === 'street' ? 'Satellite view' : 'Street view';
+    fabLabel.textContent = baseLayerType === 'street' ? 'Satellite View' : 'Street View';
+  }
+}
+function toggleAddPin(force){
+  if(!canEdit()){ toast(currentUser ? 'Editor or admin required' : 'Sign in to add'); return; }
+  addingMode = (typeof force === 'boolean') ? force : !addingMode;
+  document.body.classList.toggle('adding-mode', addingMode);
+  if(addingMode) toast('Click on the map to place the pin');
+}
+function markerColor(p){
+  if(document.getElementById('layerRegion').checked){
+    const idx = REGIONS.indexOf(p.region);
+    return REGION_PALETTE[idx >= 0 ? idx % REGION_PALETTE.length : REGION_PALETTE.length - 1];
+  }
+  if(document.getElementById('layerTx').checked) return TX_COLORS[p.txType] || '#666';
+  return '#666';
+}
+function pinIcon(color){
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34"><path d="M13 0C5.8 0 0 5.8 0 13c0 9.8 13 21 13 21s13-11.2 13-21C26 5.8 20.2 0 13 0z" fill="${color}" stroke="#fff" stroke-width="2"/><circle cx="13" cy="13" r="4.5" fill="#fff"/></svg>`;
+  return L.divIcon({ html: svg, className:'custom-pin', iconSize:[26,34], iconAnchor:[13,34], popupAnchor:[0,-34] });
+}
+function fitAll(){
+  const pts = props.filter(p => p.lat != null && p.lng != null).map(p => [p.lat, p.lng]);
+  if(!pts.length) return toast('No mapped properties');
+  map.fitBounds(L.latLngBounds(pts).pad(0.2));
+}
+function useMyLocation(){
+  if(!navigator.geolocation) return toast('GPS not supported');
+  navigator.geolocation.getCurrentPosition(pos => {
+    map.setView([pos.coords.latitude, pos.coords.longitude], 15);
+    toast('Centered on your location');
+  }, () => toast('Could not get location'));
+}
+
+/* =====================================================
+   FILTERS + RENDER
+   ===================================================== */
+function getVisible(){
+  const q = document.getElementById('searchBox').value.toLowerCase().trim();
+  return props.filter(p => {
+    if(filters.tx && p.txType !== filters.tx) return false;
+    if(filters.region && p.region !== filters.region) return false;
+    if(q){
+      const hay = [p.name, p.developer, p.area, p.city, p.street, p.gps, p.region, p.desc, p.source, p.dataType, p.purposeOfValuation, p.basisOfValue, p.methodOfValuation].join(' ').toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+function refresh(){
+  if(!markerLayer) return;
+  const visible = getVisible();
+  markerLayer.clearLayers();
+  visible.forEach(p => {
+    if(p.lat == null || p.lng == null) return;
+    const m = L.marker([p.lat, p.lng], { icon: pinIcon(markerColor(p)) });
+    m.on('click', () => openInspector(p.id));
+    m.bindTooltip(escapeHtml(p.name || ''), { direction:'top', offset:[0,-30] });
+    markerLayer.addLayer(m);
+  });
+  renderLegends();
+  renderStats(visible);
+  updatePermissions();
+}
+function renderLegends(){
+  const txCounts = { Sale:0, Rental:0 };
+  props.forEach(p => { if(txCounts[p.txType] != null) txCounts[p.txType]++; });
+  document.getElementById('legendTx').innerHTML = Object.keys(TX_COLORS).map(tx => {
+    const dim = filters.tx && filters.tx !== tx;
+    return `<div class="legend-item ${dim ? 'dim' : ''}" data-tx="${escapeHtml(tx)}" onclick="toggleTx(this.dataset.tx)"><span class="pin" style="background:${TX_COLORS[tx]}"></span><span class="label">${escapeHtml(tx)}</span><span class="count">${txCounts[tx]}</span>${filters.tx === tx ? '<span class="clear">clear</span>' : ''}</div>`;
+  }).join('');
+  const rc = {}; props.forEach(p => { if(p.region) rc[p.region] = (rc[p.region] || 0) + 1; });
+  const items = REGIONS.filter(r => rc[r]).map(r => {
+    const color = REGION_PALETTE[REGIONS.indexOf(r) % REGION_PALETTE.length];
+    const dim = filters.region && filters.region !== r;
+    return `<div class="legend-item ${dim ? 'dim' : ''}" data-region="${escapeHtml(r)}" onclick="toggleRegion(this.dataset.region)"><span class="pin" style="background:${color}"></span><span class="label">${escapeHtml(r)}</span><span class="count">${rc[r]}</span>${filters.region === r ? '<span class="clear">clear</span>' : ''}</div>`;
+  });
+  document.getElementById('legendRegion').innerHTML = items.join('') || '<div style="font-size:11.5px;color:var(--muted);padding:4px 6px">No regions yet</div>';
+}
+function renderStats(visible){
+  document.getElementById('stats').textContent = `${props.length} properties · ${visible.length} shown`;
+  const parts = [];
+  if(filters.tx) parts.push(`Type: ${filters.tx}`);
+  if(filters.region) parts.push(`Region: ${filters.region}`);
+  document.getElementById('filterInfo').textContent = parts.join(' · ');
+}
+function toggleTx(tx){ filters.tx = filters.tx === tx ? null : tx; refresh(); }
+function toggleRegion(r){ filters.region = filters.region === r ? null : r; refresh(); }
+
+/* =====================================================
+   INSPECTOR
+   ===================================================== */
+function fmtLand(p){ if(p.land == null) return null; return `${p.land} acre (${p.landSqm ? Number(p.landSqm).toFixed(2) + ' sqm' : ''})`.trim(); }
+function fmtFloorArea(p){ return p.floorArea != null ? `${p.floorArea} sqm` : null; }
+function fmtTerm(p){ return p.term != null ? `${p.term} ${p.termUnit || 'years'}` : null; }
+
+function openInspector(id){
+  const p = props.find(x => x.id === id); if(!p) return;
+  currentId = id;
+  document.getElementById('inspTitle').textContent = p.name || 'Property';
+  const sub = p.type === 'Residential' ? p.resSub : p.comSub;
+  const rows = [
+    ['Property Name', p.name], ['Developer', p.developer], ['Property Type', p.type], ['Sub-Type', sub],
+    ['Property Region', p.region], ['City / Town', p.city], ['Neighbourhood', p.area],
+    ['Street Name', p.street], ['Ghana Post GPS', p.gps],
+    ['Longitude', p.lng != null ? p.lng.toFixed(7) : null],
+    ['Latitude', p.lat != null ? p.lat.toFixed(7) : null]
+  ];
+  if(p.type === 'Residential'){ rows.push(['Bedrooms', p.bed], ['Bathrooms', p.bath], ['Washrooms', p.wash], ['Total Floors', p.floors]); }
+  else if(p.type === 'Commercial'){ rows.push(['Washrooms', p.wash], ['Total Floors', p.floors]); }
+  rows.push(['Floor Area', fmtFloorArea(p)], ['Land Size', fmtLand(p)]);
+  rows.push(
+    ['Transaction Type', p.txType], ['Unexpired Term', fmtTerm(p)], ['Interest', p.interest],
+    ['Title Status', p.titleStatus], ['Date of Transaction', p.txDate], ['Arms Length Transaction', p.arms],
+    ['Amount (GHS)', p.amount != null ? Number(p.amount).toLocaleString() : null],
+    ['Amount (USD)', p.amountUsd != null ? Number(p.amountUsd).toLocaleString() : null],
+    ['Brief Description', p.desc], ['Source of Data', p.source], ['Data Type', p.dataType]
+  );
+  if(p.dataType === 'Valuation Opinion'){
+    rows.push(
+      ['Valuation Category', p.dataSubtype || null],
+      ['Purpose of Valuation', p.purposeOfValuation || null],
+      ['Basis of Value', p.basisOfValue || null],
+      ['Method of Valuation', p.methodOfValuation || null],
+      ['Market Rent (GHS)', p.marketRent != null ? Number(p.marketRent).toLocaleString() : null],
+      ['Valuation Notes', p.valuationNotes || null]
+    );
+  }
+  let html = '<table class="kv">';
+  rows.forEach(([k, v]) => {
+    const has = v != null && String(v).trim() !== '';
+    html += `<tr><td class="k">${escapeHtml(k)}</td><td class="v">${has ? escapeHtml(v) : '<span class="no-val">No value</span>'}</td></tr>`;
+  });
+  html += '</table>';
+
+  /* PART 2: report request / view buttons on valuation-opinion properties */
+  if(p.dataType === 'Valuation Opinion'){
+    html += renderReportActionsForInspector(p);
+  }
+
+  if(p.lat != null && p.lng != null){
+    html += `<div class="loc-bar"><div>📍 near ${escapeHtml(p.area || 'unknown')}, ${escapeHtml(p.region || '')}</div><div class="coords">${p.lat.toFixed(6)}, ${p.lng.toFixed(6)} <a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a></div></div>`;
+  }
+  document.getElementById('inspBody').innerHTML = html;
+  document.getElementById('inspector').classList.add('open');
+  updatePermissions();
+}
+function closeInspector(){ document.getElementById('inspector').classList.remove('open'); currentId = null; }
+function editCurrent(){ const p = props.find(x => x.id === currentId); if(p){ closeInspector(); openEdit(p); } }
+function externalCurrent(){ const p = props.find(x => x.id === currentId); if(p && p.lat != null) window.open(`https://www.google.com/maps?q=${p.lat},${p.lng}`, '_blank', 'noopener'); }
+async function deleteCurrent(){
+  if(!isAdmin){ toast('Admin required'); return; }
+  if(!currentId || !confirm('Delete this property?')) return;
+  try {
+    await window.FB.deleteDoc(window.FB.doc(window.FB.db, 'properties', currentId));
+    closeInspector(); toast('Deleted');
+  } catch(e){ toast('Delete failed: ' + e.message); }
+}
+
+/* =====================================================
+   AUTOCOMPLETE
+   ===================================================== */
+const PREFIX_LOOKUP = {
+  'acc':['Accra','Achimota'], 'kum':['Kumasi','Kumawu'], 'leg':['Legon','East Legon','West Legon'],
+  'kan':['Kanda'], 'osu':['Osu'], 'mad':['Madina'], 'spin':['Spintex'], 'tem':['Tema'],
+  'ash':['Ashanti','Ashalaja','Asokwa'], 'tak':['Takoradi','Tarkwa'], 'cap':['Cape Coast'], 'kof':['Koforidua']
+};
+function getLocs(){
+  try { const s = localStorage.getItem(LS_LOCS); if(s) return mergeLocs(JSON.parse(s)); } catch(e){}
+  localStorage.setItem(LS_LOCS, JSON.stringify({}));
+  return JSON.parse(JSON.stringify(GH_LOCS));
+}
+function mergeLocs(user){
+  const base = JSON.parse(JSON.stringify(GH_LOCS));
+  for(const r in user){
+    base[r] = base[r] || {};
+    for(const c in user[r]){
+      base[r][c] = base[r][c] || {};
+      for(const a in user[r][c]){
+        base[r][c][a] = Object.assign({}, base[r][c][a] || {}, user[r][c][a]);
+      }
+    }
+  }
+  return base;
+}
+function addUserLoc(region, city, area, street, lat, lng){
+  const u = JSON.parse(localStorage.getItem(LS_LOCS) || '{}');
+  u[region] = u[region] || {};
+  u[region][city] = u[region][city] || {};
+  u[region][city][area] = u[region][city][area] || {};
+  if(street) u[region][city][area][street] = [lat ?? null, lng ?? null];
+  localStorage.setItem(LS_LOCS, JSON.stringify(u));
+}
+function showSugg(boxId, items, onPick, addLabel){
+  const box = document.getElementById(boxId);
+  box.innerHTML = '';
+  if(!items.length && !addLabel){ box.classList.remove('show'); return; }
+  items.slice(0, 15).forEach(it => {
+    const d = document.createElement('div');
+    d.textContent = it;
+    d.onclick = () => { onPick(it); box.classList.remove('show'); };
+    box.appendChild(d);
+  });
+  if(addLabel){
+    const d = document.createElement('div');
+    d.className = 'add-new';
+    d.textContent = addLabel;
+    d.onclick = () => {
+      const v = prompt('Enter new name:');
+      if(v && v.trim()){ onPick(v.trim(), true); box.classList.remove('show'); }
+    };
+    box.appendChild(d);
+  }
+  box.classList.add('show');
+}
+function fuzzyMatch(list, q){
+  if(!q) return list.slice(0, 15);
+  const ql = q.toLowerCase();
+  const prefixHits = new Set();
+  for(const k in PREFIX_LOOKUP){ if(k.startsWith(ql)) PREFIX_LOOKUP[k].forEach(v => prefixHits.add(v)); }
+  const scored = list.map(item => {
+    const il = item.toLowerCase();
+    let score = 0;
+    if(il === ql) score = 100;
+    else if(il.startsWith(ql)) score = 80;
+    else if(il.includes(ql)) score = 50;
+    if(prefixHits.has(item)) score += 30;
+    return { item, score };
+  }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+  return scored.map(x => x.item);
+}
+function suggestRegion(input){
+  const q = input.value.trim();
+  showSugg('suggRegion', fuzzyMatch(REGIONS, q), v => { input.value = v; onRegionPicked(v); });
+}
+function onRegionPicked(r){
+  const cur = document.getElementById('eRegion').value;
+  if(cur !== r){
+    document.getElementById('eCity').value = '';
+    document.getElementById('eArea').value = '';
+    document.getElementById('eStreet').value = '';
+  }
+}
+function suggestCity(input){
+  const q = input.value.trim();
+  const region = document.getElementById('eRegion').value.trim();
+  let cities = region && GH_LOCS[region] ? Object.keys(GH_LOCS[region]) : Object.values(GH_LOCS).flatMap(r => Object.keys(r));
+  showSugg('suggCity', fuzzyMatch([...new Set(cities)], q), (v, isNew) => {
+    input.value = v;
+    if(isNew && region){ addUserLoc(region, v, '_new_', '', null, null); }
+    onCityPicked(v);
+  }, q.length >= 1 ? '+ Add New Town' : '');
+}
+function onCityPicked(c){
+  const cur = document.getElementById('eCity').value;
+  if(cur !== c){
+    document.getElementById('eArea').value = '';
+    document.getElementById('eStreet').value = '';
+  }
+}
+function suggestArea(input){
+  const q = input.value.trim();
+  const region = document.getElementById('eRegion').value.trim();
+  const city = document.getElementById('eCity').value.trim();
+  let areas = (region && city && GH_LOCS[region]?.[city])
+    ? Object.keys(GH_LOCS[region][city])
+    : (region && GH_LOCS[region] ? Object.values(GH_LOCS[region]).flatMap(c => Object.keys(c)) : []);
+  showSugg('suggArea', fuzzyMatch(areas, q), (v, isNew) => {
+    input.value = v;
+    if(isNew && region && city){ addUserLoc(region, city, v, '', null, null); }
+    onAreaPicked(v);
+  }, q.length >= 1 ? '+ Add New Area' : '');
+}
+function onAreaPicked(a){
+  const region = document.getElementById('eRegion').value.trim();
+  const city = document.getElementById('eCity').value.trim();
+  const cur = document.getElementById('eArea').value;
+  if(cur !== a) document.getElementById('eStreet').value = '';
+  if(region && city && GH_LOCS[region]?.[city]?.[a]){
+    const first = Object.values(GH_LOCS[region][city][a]).find(v => v && v[0] != null);
+    if(first){
+      document.getElementById('eLat').value = first[0].toFixed(6);
+      document.getElementById('eLng').value = first[1].toFixed(6);
+    }
+  }
+}
+function suggestStreet(input){
+  const q = input.value.trim();
+  const region = document.getElementById('eRegion').value.trim();
+  const city = document.getElementById('eCity').value.trim();
+  const area = document.getElementById('eArea').value.trim();
+  let streets = (region && city && area && GH_LOCS[region]?.[city]?.[area])
+    ? Object.keys(GH_LOCS[region][city][area]).filter(s => s !== '_new_')
+    : [];
+  showSugg('suggStreet', fuzzyMatch(streets, q), (v, isNew) => {
+    input.value = v;
+    if(isNew && region && city && area){ addUserLoc(region, city, area, v, null, null); }
+    onStreetPicked(v);
+  }, q.length >= 1 ? '+ Add New Street' : '');
+}
+function onStreetPicked(s){
+  const region = document.getElementById('eRegion').value.trim();
+  const city = document.getElementById('eCity').value.trim();
+  const area = document.getElementById('eArea').value.trim();
+  const coords = GH_LOCS[region]?.[city]?.[area]?.[s];
+  if(coords && coords[0] != null){
+    document.getElementById('eLat').value = coords[0].toFixed(6);
+    document.getElementById('eLng').value = coords[1].toFixed(6);
+  }
+}
+
+/* =====================================================
+   GPS MASK + HINTS
+   ===================================================== */
+function formatGps(input){
+  let v = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  let out = '';
+  if(v.length >= 1) out += v.slice(0, 2);
+  if(v.length >= 3) out += '-' + v.slice(2, 5);
+  if(v.length >= 6) out += '-' + v.slice(5, 9);
+  input.value = out;
+  const hint = document.getElementById('gpsHint');
+  if(!input.value){ hint.textContent = 'Format: AA-###-####'; hint.className = 'hint-line'; }
+  else if(/^[A-Z]{2}-\d{3}-\d{4}$/.test(input.value)){ hint.textContent = '✓ Valid'; hint.className = 'hint-line ok'; }
+  else { hint.textContent = 'Incomplete'; hint.className = 'hint-line'; }
+}
+function updateFloorHint(){
+  const v = parseFloat(document.getElementById('eFloorArea').value);
+  const hint = document.getElementById('floorAreaHint');
+  if(isNaN(v) || v <= 0){ hint.textContent = ''; hint.className = 'hint-line'; return; }
+  hint.textContent = `${v.toFixed(2)} sqm`; hint.className = 'hint-line ok';
+}
+function updateLandHints(){
+  const r = parseFloat(document.getElementById('rLand').value);
+  const rhint = document.getElementById('rLandHint');
+  if(!isNaN(r) && r > 0){ rhint.textContent = `${r} acre = ${(r * ACRE_TO_SQM).toFixed(2)} sqm`; rhint.className = 'hint-line ok'; }
+  else { rhint.textContent = ''; rhint.className = 'hint-line'; }
+  const c = parseFloat(document.getElementById('cLand').value);
+  const chint = document.getElementById('cLandHint');
+  if(!isNaN(c) && c > 0){ chint.textContent = `${c} acre = ${(c * ACRE_TO_SQM).toFixed(2)} sqm`; chint.className = 'hint-line ok'; }
+  else { chint.textContent = ''; chint.className = 'hint-line'; }
+}
+document.addEventListener('input', e => {
+  if(e.target.id === 'eFloorArea') updateFloorHint();
+  if(e.target.id === 'rLand' || e.target.id === 'cLand') updateLandHints();
+});
+
+/* >>> Piece 3 ends here. Script continues in Piece 4 with wizard, valuation, editor. <<< */
+/* =====================================================
+   PART 2 STUB — real implementation in Piece 6
+   ===================================================== */
+function renderReportActionsForInspector(p){ return ''; }
+
+/* =====================================================
+   WIZARD
+   ===================================================== */
+function showStep(n){
+  currentStep = n;
+  document.querySelectorAll('.wiz-step').forEach(el => el.classList.remove('active'));
+  if(n === 1){ document.getElementById('wizStep1').classList.add('active'); return; }
+  if(n === 2){
+    if(currentType === 'Residential') document.getElementById('wizStep2Res').classList.add('active');
+    else if(currentType === 'Commercial') document.getElementById('wizStep2Com').classList.add('active');
+    return;
+  }
+  if(n === 3){
+    if(currentType === 'Residential') document.getElementById('wizStep3Res').classList.add('active');
+    else if(currentType === 'Commercial') document.getElementById('wizStep3Com').classList.add('active');
+  }
+}
+function pickType(t){
+  currentType = t;
+  document.querySelectorAll('input[name=ptype]').forEach(r => { if(r.value === t) r.checked = true; });
+  document.getElementById('rcRes').classList.toggle('selected', t === 'Residential');
+  document.getElementById('rcCom').classList.toggle('selected', t === 'Commercial');
+  document.getElementById('wiz1Next').disabled = false;
+  document.getElementById('resLandWrapper').style.display = (t === 'Residential') ? 'flex' : 'none';
+}
+function onSubTypePick(){
+  const res = document.getElementById('eResSub').value;
+  const com = document.getElementById('eComSub').value;
+  if(currentType === 'Residential'){
+    document.getElementById('wiz2NextRes').disabled = !res;
+    document.getElementById('resDetailsSub').textContent = res ? `Residential ${res}` : '—';
+    document.getElementById('errResSub').classList.remove('show');
+  } else {
+    document.getElementById('wiz2NextCom').disabled = !com;
+    document.getElementById('comDetailsSub').textContent = com ? `Commercial ${com}` : '—';
+    document.getElementById('errComSub').classList.remove('show');
+  }
+}
+function wizNext(step){
+  if(step === 1){
+    if(!currentType){ toast('Select Residential or Commercial'); return; }
+    showStep(2);
+  } else if(step === 2){
+    if(currentType === 'Residential' && !document.getElementById('eResSub').value){
+      document.getElementById('errResSub').classList.add('show'); return;
+    }
+    if(currentType === 'Commercial' && !document.getElementById('eComSub').value){
+      document.getElementById('errComSub').classList.add('show'); return;
+    }
+    showStep(3);
+  }
+}
+function wizBack(step){ if(step === 2) showStep(1); else if(step === 3) showStep(2); }
+function onTxTypeChange(){
+  document.getElementById('amountStar').style.display = (document.getElementById('eTxType').value === 'Sale') ? 'inline' : 'none';
+}
+
+/* =====================================================
+   VALUATION OPINION HANDLERS
+   ===================================================== */
+function onDataTypeChange(){
+  const isV = document.getElementById('eDataType').value === 'Valuation Opinion';
+  document.getElementById('valuationSectionTitle').style.display = isV ? '' : 'none';
+  document.getElementById('valuationPanel').style.display = isV ? 'block' : 'none';
+  if(!isV){
+    ['eValuationSubtype','ePurposeOfValuation','eBasisOfValue','eMethodOfValuation','eMarketRent','eValuationNotes'].forEach(id => {
+      const el = document.getElementById(id); if(el) el.value = '';
+    });
+    onValuationSubtypeChange();
+  }
+}
+function onValuationSubtypeChange(){
+  const sub = document.getElementById('eValuationSubtype').value;
+  document.getElementById('purposeWrapper').style.display = sub === 'Purpose' ? 'flex' : 'none';
+  document.getElementById('basisWrapper').style.display   = sub === 'Basis'   ? 'flex' : 'none';
+  document.getElementById('methodWrapper').style.display  = sub === 'Method'  ? 'flex' : 'none';
+  onBasisChange();
+}
+function onBasisChange(){
+  const basis = document.getElementById('eBasisOfValue').value;
+  const show = basis === 'Market Rent';
+  document.getElementById('marketRentWrapper').style.display = show ? 'flex' : 'none';
+  if(show){
+    const mr = document.getElementById('eMarketRent');
+    const amt = document.getElementById('eAmount').value;
+    if(!mr.value && amt){ mr.value = amt; onMarketRentInput(); }
+  }
+}
+function onMarketRentInput(){
+  const v = parseFloat(document.getElementById('eMarketRent').value);
+  const hint = document.getElementById('marketRentHint');
+  if(!isNaN(v) && v > 0){
+    const usd = (v * fxRates.USD).toFixed(2);
+    const q = encodeURIComponent(`Ghana ${document.getElementById('eArea').value || ''} market rent ${v} GHS`);
+    hint.innerHTML = `≈ USD ${usd} — <a href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Verify online ↗</a>`;
+    hint.className = 'hint-line ok';
+  } else {
+    hint.textContent = ''; hint.className = 'hint-line';
+  }
+}
+
+/* =====================================================
+   EDITOR
+   ===================================================== */
+function openEdit(p, pinLatLng){
+  if(!canEdit()){ toast(currentUser ? 'Editor or admin required' : 'Sign in to add/edit'); return; }
+  document.getElementById('editTitle').textContent = p ? 'Edit Property' : 'Add Property';
+  const f = id => document.getElementById(id);
+  f('eName').value = p?.name || '';
+  f('eDev').value = p?.developer || '';
+  f('eRegion').value = p?.region || '';
+  f('eCity').value = p?.city || '';
+  f('eArea').value = p?.area || '';
+  f('eStreet').value = p?.street || '';
+  f('eGps').value = p?.gps || '';
+  f('eLat').value = (p?.lat ?? pinLatLng?.lat ?? '').toString();
+  f('eLng').value = (p?.lng ?? pinLatLng?.lng ?? '').toString();
+  f('eFloorArea').value = p?.floorArea ?? '';
+  f('eResSub').value = p?.resSub || '';
+  f('eComSub').value = p?.comSub || '';
+  f('eBed').value = p?.bed ?? '';
+  f('eBath').value = p?.bath ?? '';
+  f('eWash').value = p?.wash ?? '';
+  f('eFloors').value = p?.floors ?? '';
+  f('cWash').value = p?.type === 'Commercial' ? (p.wash ?? '') : '';
+  f('cFloors').value = p?.type === 'Commercial' ? (p.floors ?? '') : '';
+  f('cLand').value = p?.type === 'Commercial' ? (p.land ?? '') : '';
+  f('rLand').value = p?.type === 'Residential' ? (p.land ?? '') : '';
+  f('eTxType').value = p?.txType || 'Sale';
+  f('eTxDate').value = p?.txDate || '';
+  f('eTerm').value = p?.term ?? '';
+  f('eTermUnit').value = p?.termUnit || 'years';
+  f('eInterest').value = p?.interest || '';
+  f('eTitleStatus').value = p?.titleStatus || '';
+  f('eArms').value = p?.arms || '';
+  f('eAmount').value = p?.amount ?? '';
+  f('eAmountUsd').value = p?.amountUsd ?? '';
+  f('eDesc').value = p?.desc || '';
+  f('eSource').value = p?.source || '';
+  f('eDataType').value = p?.dataType || '';
+  f('eValuationSubtype').value = p?.dataSubtype || '';
+  f('ePurposeOfValuation').value = p?.purposeOfValuation || '';
+  f('eBasisOfValue').value = p?.basisOfValue || '';
+  f('eMethodOfValuation').value = p?.methodOfValuation || '';
+  f('eMarketRent').value = p?.marketRent ?? '';
+  f('eValuationNotes').value = p?.valuationNotes || '';
+  document.querySelectorAll('#editor .err').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('#editor .invalid').forEach(e => e.classList.remove('invalid'));
+  document.getElementById('editor').dataset.editId = p?.id || '';
+  document.getElementById('editor').classList.add('open');
+
+  currentType = p?.type || '';
+  if(currentType){
+    pickType(currentType);
+    if(currentType === 'Residential' && p?.resSub){
+      document.getElementById('wiz2NextRes').disabled = false;
+      document.getElementById('resDetailsSub').textContent = `Residential ${p.resSub}`;
+      showStep(3);
+    } else if(currentType === 'Commercial' && p?.comSub){
+      document.getElementById('wiz2NextCom').disabled = false;
+      document.getElementById('comDetailsSub').textContent = `Commercial ${p.comSub}`;
+      showStep(3);
+    } else {
+      showStep(2);
+    }
+  } else {
+    document.getElementById('rcRes').classList.remove('selected');
+    document.getElementById('rcCom').classList.remove('selected');
+    document.getElementById('wiz1Next').disabled = true;
+    document.getElementById('resLandWrapper').style.display = 'none';
+    showStep(1);
+  }
+
+  onTxTypeChange();
+  formatGps(document.getElementById('eGps'));
+  updateFloorHint();
+  updateLandHints();
+  updateFxBanner();
+  fetchFxRate(false);
+  onDataTypeChange();
+  onValuationSubtypeChange();
+  onMarketRentInput();
+  setTimeout(() => document.getElementById('eName').focus(), 100);
+}
+function closeEditor(){ document.getElementById('editor').classList.remove('open'); pendingPin = null; }
+
+function numInRange(el, min, max, label, errs){
+  if(el.value.trim() === '') return null;
+  const v = Number(el.value);
+  if(isNaN(v) || v < min || v > max){
+    el.classList.add('invalid');
+    errs.push(`${label} must be ${min}–${max}`);
+    return undefined;
+  }
+  el.classList.remove('invalid');
+  return v;
+}
+function intInRange(el, min, max, label, errs){
+  const v = numInRange(el, min, max, label, errs);
+  if(v === null || v === undefined) return v;
+  if(!Number.isInteger(v)){
+    el.classList.add('invalid');
+    errs.push(`${label} must be whole number`);
+    return undefined;
+  }
+  return v;
+}
+
+async function saveEditor(){
+  if(saving) return;
+  if(!canEdit()){ toast('Editor or admin required'); return; }
+  const f = id => document.getElementById(id).value.trim();
+  const errs = [];
+  document.querySelectorAll('#editor .err').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('#editor .invalid').forEach(e => e.classList.remove('invalid'));
+
+  if(!f('eName') || f('eName').length > 120){
+    document.getElementById('eName').classList.add('invalid');
+    document.getElementById('errName').classList.add('show');
+    errs.push('Name required');
+  }
+  if(!f('eRegion')){
+    document.getElementById('eRegion').classList.add('invalid');
+    document.getElementById('errRegion').classList.add('show');
+    errs.push('Region required');
+  }
+  if(!f('eArea')){
+    document.getElementById('eArea').classList.add('invalid');
+    document.getElementById('errArea').classList.add('show');
+    errs.push('Area required');
+  }
+  if(!currentType){ errs.push('Type required'); }
+
+  const resSub = f('eResSub'), comSub = f('eComSub');
+  if(currentType === 'Residential' && !resSub){
+    document.getElementById('errResSub').classList.add('show');
+    errs.push('Residential sub-type required');
+  }
+  if(currentType === 'Commercial' && !comSub){
+    document.getElementById('errComSub').classList.add('show');
+    errs.push('Commercial sub-type required');
+  }
+
+  const floorArea = numInRange(document.getElementById('eFloorArea'), 1, 100000, 'Floor Area', errs);
+  if(floorArea === null){
+    document.getElementById('errFloorArea').classList.add('show');
+    document.getElementById('eFloorArea').classList.add('invalid');
+    errs.push('Floor Area required');
+  }
+
+  let bed = null, bath = null, wash = null, floors = null, land = null;
+  if(currentType === 'Residential'){
+    bed = intInRange(document.getElementById('eBed'), 0, 20, 'Bedrooms', errs);
+    bath = intInRange(document.getElementById('eBath'), 0, 20, 'Bathrooms', errs);
+    wash = intInRange(document.getElementById('eWash'), 0, 20, 'Washrooms', errs);
+    floors = intInRange(document.getElementById('eFloors'), 0, 50, 'Floors', errs);
+    land = numInRange(document.getElementById('rLand'), 0.01, 10000, 'Land Size', errs);
+    if(land === null){
+      document.getElementById('errRLand').classList.add('show');
+      document.getElementById('rLand').classList.add('invalid');
+      errs.push('Land Size required');
+    }
+  } else if(currentType === 'Commercial'){
+    wash = intInRange(document.getElementById('cWash'), 0, 20, 'Washrooms', errs);
+    floors = intInRange(document.getElementById('cFloors'), 0, 50, 'Floors', errs);
+    land = numInRange(document.getElementById('cLand'), 0.01, 10000, 'Land Size', errs);
+    if(land === null){
+      document.getElementById('errCLand').classList.add('show');
+      document.getElementById('cLand').classList.add('invalid');
+      errs.push('Land Size required');
+    }
+  }
+
+  const latEl = document.getElementById('eLat'), lngEl = document.getElementById('eLng');
+  let lat = null, lng = null;
+  if(latEl.value.trim() !== ''){
+    const v = Number(latEl.value);
+    if(isNaN(v) || v < -1.5 || v > 11.5){
+      latEl.classList.add('invalid');
+      document.getElementById('errLat').classList.add('show');
+      errs.push('Latitude range');
+    } else lat = v;
+  }
+  if(lngEl.value.trim() !== ''){
+    const v = Number(lngEl.value);
+    if(isNaN(v) || v < -3.5 || v > 1.5){
+      lngEl.classList.add('invalid');
+      document.getElementById('errLng').classList.add('show');
+      errs.push('Longitude range');
+    } else lng = v;
+  }
+
+  const gps = f('eGps');
+  if(gps && !/^[A-Z]{2}-\d{3}-\d{4}$/.test(gps)){
+    document.getElementById('eGps').classList.add('invalid');
+    errs.push('GPS format invalid');
+  }
+
+  const txType = f('eTxType');
+  const amount = numInRange(document.getElementById('eAmount'), 0, 100000000000, 'Amount (GHS)', errs);
+  if(txType === 'Sale' && (amount === null || amount === 0)){
+    document.getElementById('eAmount').classList.add('invalid');
+    document.getElementById('errAmount').classList.add('show');
+    errs.push('Amount required for Sale');
+  }
+  const amountUsd = numInRange(document.getElementById('eAmountUsd'), 0, 100000000000, 'Amount (USD)', errs);
+
+  const dataType = f('eDataType');
+  if(dataType === 'Valuation Opinion'){
+    if(!f('eValuationSubtype')){ errs.push('Valuation category required'); }
+    if(f('eValuationSubtype') === 'Basis' && f('eBasisOfValue') === 'Market Rent' && !f('eMarketRent')){
+      errs.push('Market Rent required');
+    }
+  }
+
+  if(errs.length){ toast('⚠️ ' + errs[0]); return; }
+
+  const landSqm = land != null ? +(land * ACRE_TO_SQM).toFixed(2) : null;
+  const editId = document.getElementById('editor').dataset.editId;
+  const existing = editId ? props.find(p => p.id === editId) : null;
+
+  const rec = {
+    id: editId || ('p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+    name: f('eName'), developer: f('eDev'), type: currentType,
+    resSub: currentType === 'Residential' ? resSub : '',
+    comSub: currentType === 'Commercial' ? comSub : '',
+    region: f('eRegion'), city: f('eCity'), area: f('eArea'), street: f('eStreet'), gps: gps,
+    lat, lng, bed, bath, wash, floors, floorArea, land, landSqm,
+    txType, txDate: f('eTxDate'),
+    term: intInRange(document.getElementById('eTerm'), 0, 999, 'Unexpired Term', []) ?? null,
+    termUnit: document.getElementById('eTermUnit').value,
+    interest: f('eInterest'),
+    titleStatus: f('eTitleStatus'),
+    arms: f('eArms'),
+    amount, amountUsd,
+    desc: f('eDesc'),
+    source: f('eSource'),
+    dataType,
+    dataSubtype: dataType === 'Valuation Opinion' ? f('eValuationSubtype') : '',
+    purposeOfValuation: dataType === 'Valuation Opinion' ? f('ePurposeOfValuation') : '',
+    basisOfValue: dataType === 'Valuation Opinion' ? f('eBasisOfValue') : '',
+    methodOfValuation: dataType === 'Valuation Opinion' ? f('eMethodOfValuation') : '',
+    marketRent: dataType === 'Valuation Opinion' && f('eBasisOfValue') === 'Market Rent' && f('eMarketRent')
+      ? Number(f('eMarketRent')) : null,
+    valuationNotes: dataType === 'Valuation Opinion' ? f('eValuationNotes') : '',
+    createdAt: existing?.createdAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    updatedBy: currentUser ? currentUser.email : ''
+  };
+
+  saving = true;
+  try {
+    await window.FB.setDoc(window.FB.doc(window.FB.db, 'properties', rec.id), rec, { merge: true });
+    closeEditor();
+    toast('✓ Property saved');
+  } catch(e){
+    console.error('Save error:', e);
+    toast('Save failed: ' + e.message);
+  } finally {
+    saving = false;
+  }
+}
+
+/* >>> Piece 4 ends here. Script continues in Piece 5 with exports, sanitizer, import, auth init, seed, manage users. <<< */
+/* =====================================================
+   EXPORTS
+   ===================================================== */
+function escapeXml(s){ return String(s ?? '').replace(/[<>&'"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c])); }
+function csvCell(v){
+  if(v == null) return '';
+  let s = String(v);
+  if(/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  if(/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+function cdataEscape(s){ return String(s ?? '').replace(/]]>/g, ']]]]><![CDATA[>'); }
+
+function exportCSV(){
+  const data = getVisible();
+  if(!data.length){ toast('No properties'); return; }
+  const headers = ['Property Name','Developer','Property Type','Sub-Type','Region','City','Neighbourhood','Street','Ghana Post GPS','Latitude','Longitude','Bedrooms','Bathrooms','Washrooms','Total Floors','Floor Area (sqm)','Land Size (acre)','Land Size (sqm)','Transaction Type','Unexpired Term','Term Unit','Interest','Title Status','Date of Transaction','Arms Length','Amount (GHS)','Amount (USD)','Description','Source of Data','Data Type','Valuation Category','Purpose of Valuation','Basis of Value','Method of Valuation','Market Rent (GHS)','Valuation Notes'];
+  const rows = data.map(p => [
+    p.name,p.developer,p.type,p.type === 'Residential' ? p.resSub : p.comSub,p.region,p.city,p.area,p.street,p.gps,
+    p.lat != null ? p.lat.toFixed(7) : '', p.lng != null ? p.lng.toFixed(7) : '',
+    p.bed,p.bath,p.wash,p.floors,p.floorArea,p.land,p.landSqm,p.txType,p.term,p.termUnit,
+    p.interest,p.titleStatus,p.txDate,p.arms,p.amount,p.amountUsd,p.desc,p.source,p.dataType,
+    p.dataSubtype,p.purposeOfValuation,p.basisOfValue,p.methodOfValuation,p.marketRent,p.valuationNotes
+  ]);
+  const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n');
+  downloadBlob(csv, 'ghana-properties.csv', 'text/csv;charset=utf-8');
+  toast('CSV downloaded');
+}
+function buildKML(){
+  const data = getVisible();
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Ghana Property Market Data</name><description>Exported ${new Date().toLocaleString()}</description>
+${data.map(p => {
+    const coords = (p.lat != null && p.lng != null) ? `${p.lng},${p.lat},0` : '';
+    const sub = p.type === 'Residential' ? p.resSub : p.comSub;
+    const descRows = [
+      ['Developer',p.developer],['Type',p.type],['Sub-Type',sub],['Region',p.region],['City',p.city],
+      ['Area',p.area],['Street',p.street],['GPS',p.gps],['Bed',p.bed],['Bath',p.bath],['Wash',p.wash],['Floors',p.floors],
+      ['Floor Area',fmtFloorArea(p)],['Land Size',fmtLand(p)],['Transaction',p.txType],['Term',fmtTerm(p)],
+      ['Interest',p.interest],['Title',p.titleStatus],['Date',p.txDate],['Arms Length',p.arms],
+      ['Amount GHS',p.amount],['Amount USD',p.amountUsd],['Source',p.source],['Data Type',p.dataType],
+      ['Valuation Category',p.dataSubtype],['Purpose',p.purposeOfValuation],['Basis',p.basisOfValue],
+      ['Method',p.methodOfValuation],['Market Rent',p.marketRent],['Valuation Notes',p.valuationNotes]
+    ].filter(([k,v]) => v != null && String(v).trim() !== '').map(([k,v]) => `<b>${escapeXml(k)}:</b> ${escapeXml(v)}`).join('<br/>');
+    return `    <Placemark><name>${escapeXml(p.name || 'Untitled')}</name><description><![CDATA[${cdataEscape(descRows)}${p.desc ? '<br/><br/>' + cdataEscape(escapeXml(p.desc)) : ''}]]></description>${coords ? `<Point><coordinates>${coords}</coordinates></Point>` : ''}</Placemark>`;
+  }).join('\n')}
+</Document></kml>`;
+}
+function exportKML(){
+  if(!getVisible().length){ toast('No properties'); return; }
+  downloadBlob(buildKML(), 'ghana-properties.kml', 'application/vnd.google-earth.kml+xml');
+  toast('KML downloaded');
+}
+async function exportKMZ(){
+  if(!getVisible().length){ toast('No properties'); return; }
+  const kml = buildKML();
+  if(typeof CompressionStream !== 'undefined'){
+    try {
+      const enc = new TextEncoder().encode(kml);
+      const cs = new CompressionStream('deflate');
+      const stream = new Blob([enc]).stream().pipeThrough(cs);
+      const compressed = await new Response(stream).arrayBuffer();
+      const zip = buildZip(new Uint8Array(compressed), new TextEncoder().encode('doc.kml'));
+      downloadBlob(zip, 'ghana-properties.kmz', 'application/vnd.google-earth.kmz');
+      toast('KMZ downloaded'); return;
+    } catch(e){ console.warn(e); }
+  }
+  downloadBlob(kml, 'ghana-properties.kml', 'application/vnd.google-earth.kml+xml');
+  toast('KMZ unsupported — KML downloaded');
+}
+function buildZip(deflated, filenameBytes){
+  const crc = crc32(deflated); const fnLen = filenameBytes.length;
+  const local = new Uint8Array(30 + fnLen + deflated.length); const dv = new DataView(local.buffer);
+  dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0, true);
+  dv.setUint16(8, 8, true); dv.setUint16(10, 0, true); dv.setUint16(12, 0, true);
+  dv.setUint32(14, crc, true); dv.setUint32(18, deflated.length, true); dv.setUint32(22, deflated.length, true);
+  dv.setUint16(26, fnLen, true); dv.setUint16(28, 0, true);
+  local.set(filenameBytes, 30); local.set(deflated, 30 + fnLen);
+  const central = new Uint8Array(46 + fnLen); const cdv = new DataView(central.buffer);
+  cdv.setUint32(0, 0x02014b50, true); cdv.setUint16(4, 20, true); cdv.setUint16(6, 20, true);
+  cdv.setUint16(8, 0, true); cdv.setUint16(10, 8, true); cdv.setUint16(12, 0, true); cdv.setUint16(14, 0, true);
+  cdv.setUint32(16, crc, true); cdv.setUint32(20, deflated.length, true); cdv.setUint32(24, deflated.length, true);
+  cdv.setUint16(28, fnLen, true); cdv.setUint16(30, 0, true); cdv.setUint16(32, 0, true);
+  cdv.setUint16(34, 0, true); cdv.setUint16(36, 0, true); cdv.setUint32(38, 0, true); cdv.setUint32(42, 0, true);
+  central.set(filenameBytes, 46);
+  const eocd = new Uint8Array(22); const edv = new DataView(eocd.buffer);
+  edv.setUint32(0, 0x06054b50, true); edv.setUint16(4, 0, true); edv.setUint16(6, 0, true);
+  edv.setUint16(8, 1, true); edv.setUint16(10, 1, true);
+  edv.setUint32(12, central.length, true); edv.setUint32(16, local.length, true); edv.setUint16(20, 0, true);
+  const out = new Uint8Array(local.length + central.length + eocd.length);
+  out.set(local, 0); out.set(central, local.length); out.set(eocd, local.length + central.length);
+  return out;
+}
+let crcTable = null;
+function crc32(buf){
+  if(!crcTable){
+    crcTable = new Uint32Array(256);
+    for(let n = 0; n < 256; n++){
+      let c = n;
+      for(let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      crcTable[n] = c >>> 0;
+    }
+  }
+  let crc = 0xFFFFFFFF;
+  for(let i = 0; i < buf.length; i++) crc = crcTable[(crc ^ buf[i]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function exportGeoJSON(){
+  const data = getVisible();
+  if(!data.length){ toast('No properties'); return; }
+  const fc = {
+    type:'FeatureCollection',
+    features: data.filter(p => p.lat != null && p.lng != null).map(p => ({
+      type:'Feature', geometry:{ type:'Point', coordinates:[p.lng, p.lat] },
+      properties:{
+        name:p.name, developer:p.developer, type:p.type, resSub:p.resSub, comSub:p.comSub,
+        region:p.region, city:p.city, area:p.area, street:p.street, gps:p.gps,
+        bed:p.bed, bath:p.bath, wash:p.wash, floors:p.floors,
+        floorArea:p.floorArea, land:p.land, landSqm:p.landSqm,
+        txType:p.txType, txDate:p.txDate, term:p.term, termUnit:p.termUnit,
+        interest:p.interest, titleStatus:p.titleStatus, arms:p.arms,
+        amount:p.amount, amountUsd:p.amountUsd,
+        desc:p.desc, source:p.source, dataType:p.dataType,
+        dataSubtype:p.dataSubtype, purposeOfValuation:p.purposeOfValuation,
+        basisOfValue:p.basisOfValue, methodOfValuation:p.methodOfValuation,
+        marketRent:p.marketRent, valuationNotes:p.valuationNotes
+      }
+    }))
+  };
+  downloadBlob(JSON.stringify(fc, null, 2), 'ghana-properties.geojson', 'application/geo+json');
+  toast('GeoJSON downloaded');
+}
+function exportJSON(){
+  downloadBlob(JSON.stringify(props, null, 2), 'ghana-properties-backup.json', 'application/json');
+  toast('Backup downloaded');
+}
+
+/* =====================================================
+   SANITIZER + IMPORT
+   ===================================================== */
+function sanitizeImportedRecord(raw){
+  if(!raw || typeof raw !== 'object') return null;
+  const allowed = ['name','developer','type','resSub','comSub','region','city','area','street','gps','lat','lng','bed','bath','wash','floors','floorArea','land','landSqm','txType','txDate','term','termUnit','interest','titleStatus','arms','amount','amountUsd','desc','source','dataType','dataSubtype','purposeOfValuation','basisOfValue','methodOfValuation','marketRent','valuationNotes'];
+  const out = {};
+  for(const k of allowed){ if(raw[k] !== undefined) out[k] = raw[k]; }
+  out.name = String(out.name || '').slice(0, 120);
+  out.developer = String(out.developer || '').slice(0, 120);
+  out.region = String(out.region || '').slice(0, 60);
+  out.city = String(out.city || '').slice(0, 60);
+  out.area = String(out.area || '').slice(0, 80);
+  out.street = String(out.street || '').slice(0, 120);
+  out.gps = String(out.gps || '').slice(0, 12);
+  out.desc = String(out.desc || '').slice(0, 1000);
+  out.valuationNotes = String(out.valuationNotes || '').slice(0, 2000);
+  out.termUnit = (out.termUnit === 'months') ? 'months' : 'years';
+  out.txType = (out.txType === 'Rental') ? 'Rental' : 'Sale';
+  out.type = (out.type === 'Residential' || out.type === 'Commercial') ? out.type : '';
+  out.dataType = ['Actual Transaction','Asking Price','Valuation Opinion'].includes(out.dataType) ? out.dataType : '';
+  const num = (v, min, max) => { const n = Number(v); return (!isNaN(n) && n >= min && n <= max) ? n : null; };
+  out.lat = num(out.lat, -1.5, 11.5); out.lng = num(out.lng, -3.5, 1.5);
+  out.bed = num(out.bed, 0, 20); out.bath = num(out.bath, 0, 20); out.wash = num(out.wash, 0, 20); out.floors = num(out.floors, 0, 50);
+  out.floorArea = num(out.floorArea, 1, 100000); out.land = num(out.land, 0.01, 10000);
+  out.landSqm = (out.land != null) ? +(out.land * ACRE_TO_SQM).toFixed(2) : null;
+  out.term = num(out.term, 0, 999); out.amount = num(out.amount, 0, 100000000000);
+  out.amountUsd = num(out.amountUsd, 0, 100000000000); out.marketRent = num(out.marketRent, 0, 100000000000);
+  if(!out.name || !out.region || !out.area || !out.type) return null;
+  out.id = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+  out.createdAt = new Date().toISOString();
+  out.updatedAt = new Date().toISOString();
+  return out;
+}
+async function importJSON(){
+  if(!isAdmin){ toast('Admin required'); return; }
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json,application/json';
+  input.onchange = e => {
+    const file = e.target.files[0]; if(!file) return;
+    const r = new FileReader();
+    r.onload = async ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if(!Array.isArray(data)) throw new Error('Not an array');
+        const cleaned = data.map(sanitizeImportedRecord).filter(Boolean);
+        if(!cleaned.length){ toast('No valid properties'); return; }
+        if(!confirm(`Restore ${cleaned.length} properties?`)) return;
+        for(const rec of cleaned){
+          await window.FB.setDoc(window.FB.doc(window.FB.db, 'properties', rec.id), rec, { merge: true });
+        }
+        toast(`✓ Restored ${cleaned.length}`);
+      } catch(err){ toast('Restore failed: ' + err.message); }
+    };
+    r.readAsText(file);
+  };
+  input.click();
+}
+
+/* =====================================================
+   MAP SHARING + MISC
+   ===================================================== */
+function openMyMapsImport(){
+  toast('Download KML first, then create a new map and import');
+  setTimeout(() => window.open('https://www.google.com/maps/d/', '_blank', 'noopener'), 800);
+}
+function copyMap(){
+  const data = btoa(unescape(encodeURIComponent(JSON.stringify(props))));
+  const url = location.href.split('#')[0] + '#map=' + data;
+  if(navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(url).then(() => toast('Map link copied'), () => prompt('Copy this link:', url));
+  } else prompt('Copy this link:', url);
+}
+function embedMap(){
+  const base = location.href.split('#')[0];
+  const data = btoa(unescape(encodeURIComponent(JSON.stringify(props))));
+  const url = base + '#map=' + data;
+  const snippet = `<iframe src="${url}" width="100%" height="600" style="border:0;border-radius:12px" allowfullscreen loading="lazy"></iframe>`;
+  if(navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(snippet).then(() => toast('Embed code copied'), () => prompt('Copy embed code:', snippet));
+  } else prompt('Copy embed code:', snippet);
+}
+function printMap(){ window.print(); }
+async function clearAll(){
+  if(!isAdmin){ toast('Admin required'); return; }
+  if(!confirm('Delete ALL properties? Irreversible.')) return;
+  if(!confirm('Are you absolutely sure?')) return;
+  try {
+    const snap = await window.FB.getDocs(window.FB.collection(window.FB.db, 'properties'));
+    for(const d of snap.docs){
+      await window.FB.deleteDoc(window.FB.doc(window.FB.db, 'properties', d.id));
+    }
+    toast('All data cleared');
+  } catch(e){ toast('Clear failed: ' + e.message); }
+}
+function downloadBlob(data, filename, mime){
+  const blob = data instanceof Blob ? data : new Blob([data], { type: mime || 'application/octet-stream' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+function escapeHtml(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+/* =====================================================
+   AUTH LISTENER
+   ===================================================== */
+window.addEventListener('fb-ready', () => {
+  const { auth, onAuthStateChanged, db, doc, getDoc, setDoc, collection, onSnapshot, query, orderBy } = window.FB;
+
+  if(unsubProps) unsubProps();
+  const q = query(collection(db, 'properties'), orderBy('updatedAt', 'desc'));
+  unsubProps = onSnapshot(q, (snap) => {
+    props = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    refresh();
+    /* PART 2: refresh report requests subscription for new data */
+    if(typeof refreshReportSubscriptions === 'function') refreshReportSubscriptions();
+  }, (err) => {
+    console.warn('Snapshot error:', err);
+    toast('Could not load properties: ' + err.message);
+  });
+
+  onAuthStateChanged(auth, async (user) => {
+    currentUser = user || null;
+    isAdmin = false; isEditor = false;
+    if(user){
+      try {
+        const userRef = doc(db, 'users', user.uid);
+        const snap = await getDoc(userRef);
+        if(snap.exists()){
+          const role = snap.data().role;
+          isAdmin = role === 'admin';
+          isEditor = role === 'editor';
+        } else {
+          await setDoc(userRef, {
+            email: user.email || '',
+            displayName: user.displayName || '',
+            role: 'viewer',
+            createdAt: new Date().toISOString()
+          });
+        }
+      } catch(e){ console.warn('Role lookup failed:', e); }
+    }
+    updateAuthUI();
+    updatePermissions();
+    refresh();
+    /* PART 2: attach / detach report subscriptions based on role */
+    if(typeof refreshReportSubscriptions === 'function') refreshReportSubscriptions();
+    if(isAdmin && !seedAttempted){ setTimeout(() => seedFirestoreIfEmpty(), 600); }
+  });
+});
+
+/* =====================================================
+   SEED (first admin only)
+   ===================================================== */
+async function seedFirestoreIfEmpty(){
+  if(seedAttempted || !isAdmin) return;
+  seedAttempted = true;
+  try {
+    const snap = await window.FB.getDocs(window.FB.collection(window.FB.db, 'properties'));
+    if(!snap.empty) return;
+    const now = new Date().toISOString();
+    const seeds = [
+      { id:'seed_1', name:'Undeveloped Land in Ashalaja', developer:'Private Owner', type:'Residential', resSub:'', comSub:'', region:'Greater Accra', city:'Accra', area:'Ashalaja', street:'Ashalaja Road', gps:'', lat:5.6576954, lng:-0.3644445, bed:null, bath:null, wash:null, floors:null, floorArea:null, land:1.02, landSqm:4127.78, txType:'Sale', txDate:'2025-11-15', term:null, termUnit:'years', interest:'Freehold', titleStatus:'Unregistered', arms:'Yes', amount:152000, amountUsd:9880, desc:'Undeveloped land for residential development.', source:'Lands Commission', dataType:'Actual Transaction', dataSubtype:'', purposeOfValuation:'', basisOfValue:'', methodOfValuation:'', marketRent:null, valuationNotes:'', createdAt:now, updatedAt:now, updatedBy:'system' },
+      { id:'seed_2', name:'Sunset Villa', developer:'Gold Fields Estates Ltd', type:'Residential', resSub:'Detached', comSub:'', region:'Greater Accra', city:'Accra', area:'Kanda', street:'Kanda Highway', gps:'GA-123-4567', lat:5.587, lng:-0.178, bed:4, bath:3, wash:2, floors:2, floorArea:250, land:0.5, landSqm:2023.43, txType:'Rental', txDate:'2025-10-02', term:45, termUnit:'years', interest:'Leasehold', titleStatus:'Registered', arms:'Yes', amount:8500, amountUsd:552.5, desc:'4-bedroom detached house in Kanda.', source:'Real Estate Broker', dataType:'Asking Price', dataSubtype:'', purposeOfValuation:'', basisOfValue:'', methodOfValuation:'', marketRent:null, valuationNotes:'', createdAt:now, updatedAt:now, updatedBy:'system' },
+      { id:'seed_3', name:'Adum Office Complex', developer:'Ashanti Realty', type:'Commercial', resSub:'', comSub:'Office', region:'Ashanti', city:'Kumasi', area:'Adum', street:'Prempeh II Street', gps:'AK-456-7890', lat:6.688, lng:-1.624, bed:null, bath:null, wash:3, floors:3, floorArea:800, land:0.8, landSqm:3237.49, txType:'Sale', txDate:'2025-09-20', term:null, termUnit:'years', interest:'Freehold', titleStatus:'Registered', arms:'No', amount:2400000, amountUsd:156000, desc:'Commercial office complex in Adum.', source:'Valuation Firm', dataType:'Actual Transaction', dataSubtype:'', purposeOfValuation:'', basisOfValue:'', methodOfValuation:'', marketRent:null, valuationNotes:'', createdAt:now, updatedAt:now, updatedBy:'system' }
+    ];
+    for(const s of seeds){
+      await window.FB.setDoc(window.FB.doc(window.FB.db, 'properties', s.id), s, { merge: true });
+    }
+    toast('✓ Sample properties loaded (delete if not needed)');
+  } catch(e){ console.warn('Seed failed:', e); }
+}
+
+/* =====================================================
+   AUTH UI
+   ===================================================== */
+function updateAuthUI(){
+  const box = document.getElementById('authBox');
+  if(!box) return;
+  if(currentUser){
+    let badge = '';
+    if(isAdmin) badge = '<span class="badge admin">ADMIN</span>';
+    else if(isEditor) badge = '<span class="badge editor">EDITOR</span>';
+    else badge = '<span class="badge viewer">VIEWER</span>';
+    box.innerHTML = `
+      <div class="auth-email">${escapeHtml(currentUser.email || currentUser.displayName || 'user')} ${badge}</div>
+      <button class="auth-btn" onclick="doSignOut()">Sign out</button>
+    `;
+  } else {
+    box.innerHTML = `
+      <button class="auth-btn google" onclick="signInWithGoogle()">
+        <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Sign in with Google
+      </button>
+      <span class="auth-hint">Viewers can browse. Sign in to add/edit.</span>
+    `;
+  }
+}
+
+function updatePermissions(){
+  document.body.classList.remove('role-viewer', 'role-editor', 'role-admin');
+  document.body.classList.add('role-' + (isAdmin ? 'admin' : isEditor ? 'editor' : 'viewer'));
+  document.querySelectorAll('[data-requires-edit]').forEach(el => { el.style.display = canEdit() ? '' : 'none'; });
+  document.querySelectorAll('[data-requires-admin]').forEach(el => { el.style.display = isAdmin ? '' : 'none'; });
+  document.querySelectorAll('[data-requires-report-review]').forEach(el => {
+    el.style.display = (isAdmin || isEditor) ? '' : 'none';
+  });
+  document.querySelectorAll('[data-requires-viewer-only]').forEach(el => {
+    el.style.display = currentUser ? '' : 'none';
+  });
+}
+
+window.signInWithGoogle = function(){
+  if(!window.FB || !window.FB.auth){ toast('Firebase loading'); return; }
+  const provider = new window.FB.GoogleAuthProvider();
+  window.FB.signInWithPopup(window.FB.auth, provider)
+    .then((res) => toast('Welcome, ' + (res.user.displayName || res.user.email)))
+    .catch(err => {
+      const map = {
+        'auth/popup-closed-by-user': 'Sign-in cancelled',
+        'auth/popup-blocked': 'Popup blocked',
+        'auth/operation-not-allowed': '⚠️ Google provider not enabled',
+        'auth/unauthorized-domain': '⚠️ Domain not authorized',
+        'auth/api-key-not-valid': '⚠️ API key revoked'
+      };
+      toast(map[err.code] || ('Sign-in failed: ' + err.message));
+    });
+};
+window.doSignOut = function(){
+  window.FB.signOut(window.FB.auth).then(() => toast('Signed out'));
+};
+
+/* =====================================================
+   MANAGE USERS
+   ===================================================== */
+async function openManageUsers(){
+  if(!isAdmin){ toast('Admin required'); return; }
+  document.getElementById('manageUsersModal').classList.add('open');
+  await renderManageUsers();
+}
+function closeManageUsers(){ document.getElementById('manageUsersModal').classList.remove('open'); }
+
+async function renderManageUsers(){
+  const body = document.getElementById('manageUsersBody');
+  body.innerHTML = '<div style="padding:20px;text-align:center;color:#666">Loading users…</div>';
+  try {
+    const snap = await window.FB.getDocs(window.FB.collection(window.FB.db, 'users'));
+    const users = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+    if(!users.length){
+      body.innerHTML = '<div style="padding:20px;text-align:center;color:#666">No users yet</div>';
+      return;
+    }
+    users.sort((a, b) => (a.email || '').localeCompare(b.email || ''));
+    body.innerHTML = `
+      <div style="font-size:12px;color:#666;margin-bottom:12px">Promote or demote users. Role changes take effect on their next page load.</div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px">
+        <thead>
+          <tr style="background:#f5f7fa">
+            <th style="text-align:left;padding:8px;border-bottom:1px solid #e5e9ee">User</th>
+            <th style="text-align:left;padding:8px;border-bottom:1px solid #e5e9ee">Role</th>
+            <th style="text-align:right;padding:8px;border-bottom:1px solid #e5e9ee">Change to</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${users.map(u => `
+            <tr>
+              <td style="padding:8px;border-bottom:1px solid #f0f3f6">${escapeHtml(u.email || u.displayName || u.uid)}</td>
+              <td style="padding:8px;border-bottom:1px solid #f0f3f6">
+                <span class="badge ${u.role || 'viewer'}">${(u.role || 'viewer').toUpperCase()}</span>
+              </td>
+              <td style="padding:8px;border-bottom:1px solid #f0f3f6;text-align:right">
+                ${u.uid === currentUser.uid ? '<span style="color:#999;font-size:11px">(you)</span>' : `
+                  <select onchange="changeUserRole('${u.uid}', this.value)" style="font-size:11px;padding:3px 6px;border-radius:5px;border:1px solid #ccc">
+                    <option value="">—</option>
+                    <option value="viewer" ${u.role === 'viewer' ? 'disabled' : ''}>Viewer</option>
+                    <option value="editor" ${u.role === 'editor' ? 'disabled' : ''}>Editor</option>
+                    <option value="admin"  ${u.role === 'admin'  ? 'disabled' : ''}>Admin</option>
+                  </select>
+                `}
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  } catch(e){
+    body.innerHTML = '<div style="padding:20px;color:#c5221f">Error: ' + escapeHtml(e.message) + '</div>';
+  }
+}
+
+window.changeUserRole = async function(uid, newRole){
+  if(!newRole) return;
+  if(!isAdmin){ toast('Admin required'); return; }
+  if(!confirm(`Change this user's role to ${newRole}?`)) return;
+  try {
+    if(window.FB.functions && window.FB.httpsCallable){
+      const fn = window.FB.httpsCallable(window.FB.functions, 'setUserRole');
+      await fn({ uid, role: newRole });
+      toast(`Role changed to ${newRole}. User must refresh.`);
+    } else {
+      await window.FB.updateDoc(window.FB.doc(window.FB.db, 'users', uid), {
+        role: newRole,
+        updatedAt: new Date().toISOString(),
+        updatedBy: currentUser.uid
+      });
+      toast(`Role changed to ${newRole} (Firestore only — claim not updated)`);
+    }
+    await renderManageUsers();
+  } catch(e){
+    toast('Failed: ' + e.message);
+  }
+};
+
+/* >>> Piece 5 ends here. Script continues in Piece 6 with Part 2 report functions + boot + closing tags. <<< */
+/* =====================================================
+   PART 2: REPORTS — FULL IMPLEMENTATION
+   (Replaces the stub renderReportActionsForInspector from Piece 4)
    ===================================================== */
 
-/* Override old report action buttons (superseded by intake flow) */
-window.renderReportActionsForInspector = function(p){ return ''; };
+/* ---- Report state ---- */
+let myReportRequests = [];
+let allReportRequests = [];
+let unsubMyRequests = null;
+let unsubAllRequests = null;
+let currentRequestId = null;
+let pendingReportProperty = null;
+let currentReportDoc = null;
 
-/* ---- Number word helper ---- */
-const NUM_WORD_MAP = { one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20 };
-function parseNumWord(s){ s = String(s||'').trim().toLowerCase(); if(NUM_WORD_MAP[s]!==undefined) return NUM_WORD_MAP[s]; const n = parseFloat(s.replace(/[,\s]/g,'')); return isNaN(n) ? null : n; }
-
-/* ---- Amount with currency + multiplier ---- */
-function parseAmountFromText(text){
-  if(!text) return null;
-  const pats = [
-    /(?:GH[¢S₵]|GHS|US?\$|USD|\$)\s*([\d,]+(?:\.\d+)?)\s*(million|m|billion|bn|thousand|k)?/i,
-    /([\d,]+(?:\.\d+)?)\s*(million|m|billion|bn|thousand|k)?\s*(?:GHS|GH₵|GH¢|cedis|ghana\s+cedis|USD|US\s+dollars|dollars)/i
-  ];
-  for(const p of pats){
-    const m = text.match(p); if(!m) continue;
-    let v = parseFloat(m[1].replace(/,/g,'')); if(isNaN(v)) continue;
-    const u = (m[2]||'').toLowerCase();
-    if(u==='million'||u==='m') v*=1e6; else if(u==='billion'||u==='bn') v*=1e9; else if(u==='thousand'||u==='k') v*=1e3;
-    const currency = /\$|usd|dollar/i.test(m[0]) ? 'USD' : 'GHS';
-    return { amount:v, currency };
-  }
-  return null;
+/* ---- Default fields to censor on release ---- */
+function defaultCensoredFields(){
+  return ['developer', 'street', 'gps', 'lat', 'lng', 'desc', 'valuationNotes', 'source'];
 }
 
-/* ---- Room count ---- */
-function parseRoomCount(text, kw){
-  const nw = Object.keys(NUM_WORD_MAP).join('|');
-  const pats = [
-    new RegExp(`(\\d+(?:\\.\\d+)?|${nw})[\\s-]*(?:no\\.?\\s*)?${kw}s?\\b`,'i'),
-    new RegExp(`\\b${kw}s?[\\s:]*?(\\d+|${nw})\\b`,'i')
-  ];
-  for(const p of pats){
-    const m = text.match(p);
-    if(m){ const n = parseNumWord(m[1]); if(n!==null && n>=0 && n<=30) return Math.round(n); }
-  }
-  return null;
-}
+/* ---- Built-in PII patterns (always applied to text fields) ---- */
+const PII_PATTERNS = [
+  { label:'Phone',  re:/(?:\+?233|0)\s?\d{2}\s?\d{3}\s?\d{4}/g, replacement:'[REDACTED PHONE]' },
+  { label:'Phone2', re:/\b0\d{9}\b/g, replacement:'[REDACTED PHONE]' },
+  { label:'Email',  re:/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, replacement:'[REDACTED EMAIL]' }
+];
 
-/* ---- Location from GH_LOCS hierarchy ---- */
-function parseLocationFromText(text){
-  const t = text.toLowerCase();
-  let region=null, city=null, area=null, street=null;
-  const sm = text.match(/([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,4}\s+(?:Street|Road|Avenue|Close|Lane|Drive|Crescent|Way))/);
-  if(sm) street = sm[1].trim();
-  let best=null, bestLen=0;
-  for(const r in GH_LOCS) for(const c in GH_LOCS[r]) for(const a in GH_LOCS[r][c]){
-    const al = a.toLowerCase();
-    if(t.includes(al) && a.length > bestLen){ best = { region:r, city:c, area:a }; bestLen = a.length; }
-  }
-  if(best){ region = best.region; city = best.city; area = best.area; }
-  if(!area){
-    let bc=null, bcLen=0;
-    for(const r in GH_LOCS) for(const c in GH_LOCS[r]){
-      const cl = c.toLowerCase();
-      if(t.includes(cl) && c.length > bcLen){ bc = { region:r, city:c }; bcLen = c.length; }
-    }
-    if(bc){ region = bc.region; city = bc.city; }
-  }
-  if(!region){ for(const r in GH_LOCS) if(t.includes(r.toLowerCase())){ region = r; break; } }
-  return { region, city, area, street };
-}
-
-/* ---- Land size ---- */
-function parseLandSize(text){
-  const m = text.match(/([\d.,]+)\s*(acres?|hectares?|ha|sqm|sq\s*m|m2|m²|sqft|sq\s*ft|ft2|ft²|square\s+met(?:er|re)s?|square\s+feet)/i);
-  if(!m) return null;
-  const v = parseFloat(m[1].replace(/,/g,'')); if(isNaN(v)||v<=0) return null;
-  const u = m[2].toLowerCase();
-  if(u.startsWith('acre')) return v;
-  if(u.startsWith('hect')||u==='ha') return v*2.47105;
-  if(u.startsWith('sqm')||u.startsWith('sq m')||u==='m2'||u==='m²'||u.startsWith('square m')) return v/4046.86;
-  if(u.startsWith('sqft')||u.startsWith('sq ft')||u==='ft2'||u==='ft²'||u.startsWith('square f')) return v/43560;
-  return null;
-}
-
-/* ---- Floor area ---- */
-function parseFloorArea(text){
-  const pats = [
-    /(?:gross\s+floor|floor\s+area|built[\s-]?up|gfa|gia|nla|net\s+lettable|lettable)\s*(?:area)?[\s:]*(?:is|of|=)?\s*([\d,]+(?:\.\d+)?)\s*(?:sq\s*m|sqm|m2|m²|square\s+met(?:er|re)s?)/i,
-    /([\d,]+(?:\.\d+)?)\s*(?:sq\s*m|sqm|m2|m²|square\s+met(?:er|re)s?)\s*(?:floor|built|gross)/i
-  ];
-  for(const p of pats){
-    const m = text.match(p);
-    if(m){ const v = parseFloat(m[1].replace(/,/g,'')); if(!isNaN(v) && v>0 && v<1000000) return v; }
-  }
-  return null;
-}
-
-/* ---- Property type ---- */
-function parsePropertyType(text){
-  const t = text.toLowerCase();
-  const pats = [
-    { type:'Commercial', comSub:'Mall', re:/\b(shopping\s+mall|mall|shopping\s+centre?r?)\b/ },
-    { type:'Commercial', comSub:'Office', re:/\b(office\s+(?:building|block|complex|tower)|commercial\s+office|office\s+space)\b/ },
-    { type:'Commercial', comSub:'Warehouse', re:/\b(warehouse|industrial\s+building)\b/ },
-    { type:'Commercial', comSub:'Retail', re:/\b(retail\s+shop|shop|store|retail\s+outlet)\b/ },
-    { type:'Residential', resSub:'Semi-Detached', re:/\bsemi[\s-]?detached\b/ },
-    { type:'Residential', resSub:'Detached', re:/\b(detached\s+house|detached\s+dwelling|detached)\b/ },
-    { type:'Residential', resSub:'Townhouse', re:/\btown\s*house\b/ },
-    { type:'Residential', resSub:'Apartment', re:/\b(apartment|flat\s+building|block\s+of\s+flats)\b/ },
-    { type:'Residential', resSub:'House', re:/\b(bungalow|villa|family\s+house|dwelling\s+house|residential\s+building|residential\s+house)\b/ }
-  ];
-  for(const p of pats) if(p.re.test(t)) return { type:p.type, resSub:p.resSub||'', comSub:p.comSub||'' };
-  if(/\bhouse\b/.test(t)) return { type:'Residential', resSub:'House', comSub:'' };
-  if(/\b(land|plot|acreage)\b/.test(t)) return { type:'Residential', resSub:'', comSub:'' };
-  return null;
-}
-
-/* ---- Coordinates ---- */
-function parseCoords(text){
-  const m1 = text.match(/(\d+\.\d{3,})\s*°?\s*([NS])[,\s]+(\d+\.\d{3,})\s*°?\s*([EW])/);
-  if(m1){
-    let lat = parseFloat(m1[1]) * (m1[2]==='S'?-1:1);
-    let lng = parseFloat(m1[3]) * (m1[4]==='W'?-1:1);
-    if(lat>=4 && lat<=12 && lng>=-4 && lng<=2) return { lat, lng };
-  }
-  const m2 = text.match(/(\d+\.\d{3,})\s*[,\s]\s*(-?\d+\.\d{3,})/);
-  if(m2){
-    let lat = parseFloat(m2[1]), lng = parseFloat(m2[2]);
-    if(lat>=4 && lat<=12 && lng>=-4 && lng<=2) return { lat, lng };
-  }
-  return null;
-}
-
-/* ---- Main parser ---- */
-function parsePlainReport(text){
-  if(!text || typeof text !== 'string') return { fields:{}, hints:{} };
-  const fields = {}, hints = {};
-  const t = text.toLowerCase();
-
-  const pt = parsePropertyType(text);
-  if(pt){ fields.type = pt.type; if(pt.resSub) fields.resSub = pt.resSub; if(pt.comSub) fields.comSub = pt.comSub; hints.type = 'Matched property-type keyword'; }
-
-  const loc = parseLocationFromText(text);
-  if(loc.region){ fields.region = loc.region; hints.region = 'Matched region'; }
-  if(loc.city){ fields.city = loc.city; hints.city = 'Matched city'; }
-  if(loc.area){ fields.area = loc.area; hints.area = 'Matched area'; }
-  if(loc.street){ fields.street = loc.street; hints.street = 'Matched street'; }
-
-  const gpsM = text.match(/\b([A-Z]{2}-\d{3,4}-\d{4})\b/);
-  if(gpsM){ fields.gps = gpsM[1]; hints.gps = 'Matched Ghana Post GPS'; }
-
-  const coords = parseCoords(text);
-  if(coords){ fields.lat = coords.lat; fields.lng = coords.lng; hints.coords = `${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}`; }
-
-  const bed = parseRoomCount(text, 'bedroom');
-  if(bed!==null){ fields.bed = bed; hints.bed = `${bed} bedroom(s)`; }
-  const bath = parseRoomCount(text, 'bathroom');
-  if(bath!==null){ fields.bath = bath; hints.bath = `${bath} bathroom(s)`; }
-
-  const fm = text.match(/\b(?:(\d+)\s*)?(?:storey|storeys|storied|floors)\b/i);
-  if(fm && fm[1]){ fields.floors = parseInt(fm[1]); hints.floors = `${fm[1]} storey`; }
-  if(!fields.floors && /\bbungalow\b/i.test(t)){ fields.floors = 1; hints.floors = 'Bungalow = 1'; }
-
-  const land = parseLandSize(text);
-  if(land!==null){ fields.land = +land.toFixed(4); hints.land = `${fields.land} acre(s)`; }
-  const fa = parseFloorArea(text);
-  if(fa!==null){ fields.floorArea = +fa.toFixed(2); hints.floorArea = `${fa} sqm`; }
-
-  const amt = parseAmountFromText(text);
-  if(amt){
-    fields.amount = amt.amount; hints.amount = `${amt.currency} ${amt.amount.toLocaleString()}`;
-    if(amt.currency==='USD'){
-      fields.amountUsd = amt.amount;
-      if(typeof fxRates!=='undefined' && fxRates.USD) fields.amount = +(amt.amount / fxRates.USD).toFixed(2);
-    } else if(typeof fxRates!=='undefined' && fxRates.USD){
-      fields.amountUsd = +(amt.amount * fxRates.USD).toFixed(2);
-    }
-  }
-
-  if(/\b(for\s+sale|on\s+sale|selling|sale|sale\s+price)\b/i.test(t)) fields.txType = 'Sale';
-  else if(/\b(for\s+rent|rental|to\s+rent|for\s+lease|letting|renting)\b/i.test(t)) fields.txType = 'Rental';
-  else if(fields.amount) fields.txType = 'Sale';
-
-  if(/\bsub[\s-]?lease\b/i.test(t)) fields.interest = 'Sub-Lease';
-  else if(/\bleasehold\b/i.test(t)) fields.interest = 'Leasehold';
-  else if(/\bfreehold\b/i.test(t)) fields.interest = 'Freehold';
-  else if(/\btenancy\b/i.test(t)) fields.interest = 'Tenancy';
-
-  if(/\bregistered\b/i.test(t)) fields.titleStatus = 'Registered';
-  else if(/\bunregistered\b/i.test(t)) fields.titleStatus = 'Unregistered';
-
-  return { fields, hints };
-}
-
-/* ---- De-id for storage (self-contained) ---- */
-function deidentifyForStorage(text){
+/* ---- Censor text using PII patterns + admin-supplied words ---- */
+function censorText(text, extraRedactions){
   if(!text) return '';
   let s = String(text);
-  s = s.replace(/(?:\+?233|0)\s?\d{2}\s?\d{3}\s?\d{4}/g,'[PHONE]');
-  s = s.replace(/\b0\d{9}\b/g,'[PHONE]');
-  s = s.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g,'[EMAIL]');
-  s = s.replace(/\bGHA-?\d{9}-?\d\b/g,'[ID]');
-  s = s.replace(/\b[A-Z]{2}-\d{3,4}-\d{4}\b/g,'[DIGITAL ADDRESS]');
+  PII_PATTERNS.forEach(p => { s = s.replace(p.re, p.replacement); });
+  if(Array.isArray(extraRedactions)){
+    extraRedactions.forEach(word => {
+      const w = String(word || '').trim();
+      if(w.length < 2) return;
+      const escaped = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      s = s.replace(new RegExp(escaped, 'gi'), '[REDACTED]');
+    });
+  }
   return s;
 }
 
-/* ---- Coords resolution fallback ---- */
-function tryResolveCoords(fields){
-  if(fields.lat!=null && fields.lng!=null) return { lat:fields.lat, lng:fields.lng };
-  const { region, city, area, street } = fields;
-  if(region && city && area && GH_LOCS[region]?.[city]?.[area]){
-    const streets = GH_LOCS[region][city][area];
-    const coords = (street && streets[street]) || Object.values(streets)[0];
-    if(coords && coords[0]!=null) return { lat:coords[0], lng:coords[1] };
+/* ---- Inspector: report actions for valuation properties ---- */
+function renderReportActionsForInspector(p){
+  if(!p || p.dataType !== 'Valuation Opinion') return '';
+
+  // Editors and admins can preview the report directly
+  if(canEdit()){
+    return `<div class="insp-extra-actions">
+      <button class="view-report" onclick="openReportReviewByProperty('${p.id}')">📄 Preview Full Report</button>
+    </div>`;
   }
-  if(region && GH_LOCS[region]){
-    for(const c in GH_LOCS[region]) for(const a in GH_LOCS[region][c]){
-      const coords = Object.values(GH_LOCS[region][c][a])[0];
-      if(coords && coords[0]!=null) return { lat:coords[0], lng:coords[1] };
-    }
+
+  // Viewers: check their own requests
+  if(!currentUser) return '';
+
+  const mine = myReportRequests
+    .filter(r => r.propertyId === p.id)
+    .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+
+  const approved = mine.find(r => r.status === 'approved');
+  const pending = mine.find(r => r.status === 'pending');
+
+  if(approved){
+    return `<div class="insp-extra-actions">
+      <button class="view-report" onclick="viewReport('${approved.id}')">📄 View Approved Report</button>
+    </div>`;
   }
-  return null;
+  if(pending){
+    return `<div class="insp-extra-actions">
+      <span class="status-badge">⏳ Report Pending Approval</span>
+    </div>`;
+  }
+  return `<div class="insp-extra-actions">
+    <button class="request-report" onclick="openRequestReport('${p.id}')">📋 Request Valuation Report</button>
+  </div>`;
 }
 
-/* ---- State ---- */
-let myInboundReports = [];
-let allInboundReports = [];
-let unsubMyInbound = null;
-let unsubAllInbound = null;
-let currentInboundId = null;
-let currentInboundDoc = null;
-let inboundFieldState = {};
-let inboundUndoStack = [];
-let inboundRedoStack = [];
+/* ---- Refresh report subscriptions based on role ---- */
+function refreshReportSubscriptions(){
+  if(unsubMyRequests){ unsubMyRequests(); unsubMyRequests = null; }
+  if(unsubAllRequests){ unsubAllRequests(); unsubAllRequests = null; }
+  myReportRequests = [];
+  allReportRequests = [];
+  updatePendingReportsBadge();
 
-/* ---- Schema ---- */
-const INBOUND_FIELD_SCHEMA = [
-  { key:'name', label:'Property Name', type:'text' },
-  { key:'developer', label:'Developer', type:'text' },
-  { key:'type', label:'Type', type:'select', options:['Residential','Commercial'] },
-  { key:'resSub', label:'Residential Sub-Type', type:'select', options:['','Townhouse','House','Apartment','Detached','Semi-Detached'] },
-  { key:'comSub', label:'Commercial Sub-Type', type:'select', options:['','Office','Retail','Warehouse','Shops','Mall'] },
-  { key:'region', label:'Region', type:'select', options:[''].concat(REGIONS) },
-  { key:'city', label:'City / Town', type:'text' },
-  { key:'area', label:'Neighbourhood', type:'text' },
-  { key:'street', label:'Street', type:'text' },
-  { key:'gps', label:'Ghana Post GPS', type:'text' },
-  { key:'lat', label:'Latitude', type:'number' },
-  { key:'lng', label:'Longitude', type:'number' },
-  { key:'bed', label:'Bedrooms', type:'number' },
-  { key:'bath', label:'Bathrooms', type:'number' },
-  { key:'wash', label:'Washrooms', type:'number' },
-  { key:'floors', label:'Total Floors', type:'number' },
-  { key:'floorArea', label:'Floor Area (sqm)', type:'number' },
-  { key:'land', label:'Land Size (acre)', type:'number' },
-  { key:'txType', label:'Transaction Type', type:'select', options:['Sale','Rental'] },
-  { key:'amount', label:'Amount (GHS)', type:'number' },
-  { key:'amountUsd', label:'Amount (USD)', type:'number' },
-  { key:'interest', label:'Interest', type:'select', options:['','Freehold','Leasehold','Sub-Lease','Tenancy'] },
-  { key:'titleStatus', label:'Title Status', type:'select', options:['','Registered','Unregistered','In Progress','Disputed'] },
-  { key:'desc', label:'Description', type:'textarea' }
-];
-
-/* ---- Subscriptions ---- */
-function refreshInboundSubscriptions(){
-  if(unsubMyInbound){ unsubMyInbound(); unsubMyInbound = null; }
-  if(unsubAllInbound){ unsubAllInbound(); unsubAllInbound = null; }
-  myInboundReports = []; allInboundReports = [];
-  updateInboundBadge();
   if(!currentUser || !window.FB) return;
   const { db, collection, query, where, orderBy, onSnapshot } = window.FB;
+
   if(canEdit()){
-    const q = query(collection(db, 'inboundReports'), orderBy('submittedAt', 'desc'));
-    unsubAllInbound = onSnapshot(q, snap => {
-      allInboundReports = snap.docs.map(d => ({ id:d.id, ...d.data() }));
-      updateInboundBadge();
-      if(document.getElementById('reportInboxModal')?.classList.contains('open')) renderReportInbox();
-    }, err => console.warn('Inbound all error:', err));
+    // Editor/Admin: subscribe to ALL requests
+    const q = query(collection(db, 'reportRequests'), orderBy('createdAt', 'desc'));
+    unsubAllRequests = onSnapshot(q, snap => {
+      allReportRequests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      updatePendingReportsBadge();
+      if(document.getElementById('reportRequestsModal').classList.contains('open')){
+        renderReportRequestsList();
+      }
+    }, err => { console.warn('All requests snapshot error:', err); });
   } else {
-    const q = query(collection(db, 'inboundReports'), where('submittedBy', '==', currentUser.uid));
-    unsubMyInbound = onSnapshot(q, snap => {
-      myInboundReports = snap.docs.map(d => ({ id:d.id, ...d.data() }));
-      if(document.getElementById('myInboundReportsModal')?.classList.contains('open')) renderMyInboundReports();
-    }, err => console.warn('Inbound mine error:', err));
+    // Viewer: subscribe to THEIR OWN requests
+    const q = query(
+      collection(db, 'reportRequests'),
+      where('requesterUid', '==', currentUser.uid)
+    );
+    unsubMyRequests = onSnapshot(q, snap => {
+      myReportRequests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if(document.getElementById('myReportsModal').classList.contains('open')){
+        renderMyReportRequests();
+      }
+    }, err => { console.warn('My requests snapshot error:', err); });
   }
 }
-function updateInboundBadge(){
+
+function updatePendingReportsBadge(){
   if(!canEdit()) return;
-  const badge = document.getElementById('inboundCount');
+  const badge = document.getElementById('pendingReportsCount');
   if(!badge) return;
-  const pending = allInboundReports.filter(r => r.status === 'pending').length;
-  if(pending > 0){ badge.textContent = pending; badge.style.display = 'inline-block'; }
-  else badge.style.display = 'none';
+  const pendingCount = allReportRequests.filter(r => r.status === 'pending').length;
+  if(pendingCount > 0){
+    badge.textContent = pendingCount;
+    badge.style.display = 'inline-block';
+  } else {
+    badge.style.display = 'none';
+  }
 }
 
-/* ---- Submit ---- */
-function openSubmitReport(){
-  document.getElementById('srSubject').value = '';
-  document.getElementById('srText').value = '';
-  document.getElementById('srName').value = currentUser?.displayName || '';
-  document.getElementById('srContact').value = currentUser?.email || '';
-  document.getElementById('srCounter').textContent = '0 / 4000';
-  document.querySelectorAll('#submitReportModal .err').forEach(e => e.classList.remove('show'));
-  document.getElementById('submitReportModal').classList.add('open');
-}
-function closeSubmitReport(){ document.getElementById('submitReportModal').classList.remove('open'); }
-function updateSrCounter(){ document.getElementById('srCounter').textContent = `${document.getElementById('srText').value.length} / 4000`; }
+/* =====================================================
+   VIEWER: REQUEST REPORT
+   ===================================================== */
+function openRequestReport(propertyId){
+  if(!currentUser){ toast('Sign in to request a report'); return; }
+  if(!propertyId){ toast('Property not found'); return; }
+  const p = props.find(x => x.id === propertyId);
+  if(!p){ toast('Property not found'); return; }
 
-async function submitInboundReport(){
-  if(!currentUser){ toast('Sign in to submit a report'); return; }
-  const subject = document.getElementById('srSubject').value.trim();
-  const text = document.getElementById('srText').value.trim();
-  const name = document.getElementById('srName').value.trim();
-  const contact = document.getElementById('srContact').value.trim();
-  let ok = true;
-  if(!subject){ document.getElementById('errSrSubject').classList.add('show'); document.getElementById('srSubject').classList.add('invalid'); ok = false; } else { document.getElementById('errSrSubject').classList.remove('show'); document.getElementById('srSubject').classList.remove('invalid'); }
-  if(!text || text.length < 10){ document.getElementById('errSrText').classList.add('show'); document.getElementById('srText').classList.add('invalid'); ok = false; } else { document.getElementById('errSrText').classList.remove('show'); document.getElementById('srText').classList.remove('invalid'); }
-  if(!ok){ toast('Fill required fields'); return; }
-
-  const parsed = parsePlainReport(text);
-  const deidText = deidentifyForStorage(text);
-  const rec = {
-    subject, rawText:text, deidentifiedText:deidText,
-    parsedFields: parsed.fields, parsedHints: parsed.hints,
-    submitterName: name, submitterContact: contact,
-    submittedBy: currentUser.uid, submittedByEmail: currentUser.email || '',
-    status: 'pending', submittedAt: new Date().toISOString(),
-    reviewedBy:'', reviewedByEmail:'', reviewedAt:'', rejectionNote:'',
-    censoredFields: [], releasedProperty: null
-  };
-  try {
-    await window.FB.addDoc(window.FB.collection(window.FB.db, 'inboundReports'), rec);
-    toast('✓ Report submitted — admin will review it');
-    closeSubmitReport();
-  } catch(e){ console.error('Submit error:', e); toast('Submit failed: ' + e.message); }
-}
-
-/* ---- My Submissions ---- */
-function openMyInboundReports(){
-  document.getElementById('myInboundReportsModal').classList.add('open');
-  renderMyInboundReports();
-}
-function closeMyInboundReports(){ document.getElementById('myInboundReportsModal').classList.remove('open'); }
-
-function renderMyInboundReports(){
-  const body = document.getElementById('myInboundBody');
-  if(!myInboundReports.length){
-    body.innerHTML = '<div class="empty-state">No reports submitted yet.<br><span style="font-size:11px;color:#aaa">Use "Submit Report" from the menu.</span></div>';
+  // Check for existing pending/approved request
+  const existing = myReportRequests.find(r => r.propertyId === propertyId && (r.status === 'pending' || r.status === 'approved'));
+  if(existing){
+    if(existing.status === 'approved'){ viewReport(existing.id); return; }
+    toast('You already have a pending request for this property');
     return;
   }
-  const sorted = [...myInboundReports].sort((a,b) => (b.submittedAt||'').localeCompare(a.submittedAt||''));
-  body.innerHTML = sorted.map(r => {
-    const date = r.submittedAt ? new Date(r.submittedAt).toLocaleDateString() : '—';
-    const s = r.status || 'pending';
-    const lbl = { pending:'Pending', approved:'Approved', rejected:'Rejected' }[s] || 'Pending';
-    let action = '';
-    if(r.status === 'approved' && r.releasedProperty){
-      action = `<button style="padding:6px 12px;border:none;border-radius:6px;font-size:11.5px;font-weight:600;cursor:pointer;background:var(--green);color:#fff" onclick="viewReleasedInbound('${r.id}')">👁 View Published</button>`;
-    } else if(r.status === 'rejected' && r.rejectionNote){
-      action = `<span style="font-size:11px;color:var(--red)">Reason: ${escapeHtml(r.rejectionNote)}</span>`;
+
+  pendingReportProperty = p;
+  document.getElementById('requestReportProperty').innerHTML =
+    `<b>${escapeHtml(p.name || 'Untitled')}</b><br>` +
+    `${escapeHtml(p.type || '')}${(p.resSub || p.comSub) ? ' · ' + escapeHtml(p.resSub || p.comSub) : ''}` +
+    `${p.area ? ' · ' + escapeHtml(p.area) : ''}${p.region ? ', ' + escapeHtml(p.region) : ''}`;
+
+  document.getElementById('rrName').value = currentUser.displayName || '';
+  document.getElementById('rrContact').value = currentUser.email || '';
+  document.getElementById('rrReason').value = '';
+  document.querySelectorAll('#requestReportModal .err').forEach(e => e.classList.remove('show'));
+  document.getElementById('requestReportModal').classList.add('open');
+}
+
+function closeRequestReport(){
+  document.getElementById('requestReportModal').classList.remove('open');
+  pendingReportProperty = null;
+}
+
+async function submitReportRequest(){
+  if(!pendingReportProperty || !currentUser){ return; }
+  const name = document.getElementById('rrName').value.trim();
+  const contact = document.getElementById('rrContact').value.trim();
+  const reason = document.getElementById('rrReason').value.trim();
+
+  let ok = true;
+  [['rrName','errRrName',name],['rrContact','errRrContact',contact],['rrReason','errRrReason',reason]].forEach(([inputId, errId, val]) => {
+    const errEl = document.getElementById(errId);
+    if(!val){
+      errEl.classList.add('show');
+      document.getElementById(inputId).classList.add('invalid');
+      ok = false;
     } else {
-      action = `<span style="font-size:11px;color:#888">Awaiting review</span>`;
+      errEl.classList.remove('show');
+      document.getElementById(inputId).classList.remove('invalid');
     }
-    return `<div class="inbound-card">
-      <div class="ic-head"><div><div class="ic-title">${escapeHtml(r.subject||'Untitled')}</div><div class="ic-meta">Submitted ${date}</div></div><span class="inbound-status ${s}">${lbl}</span></div>
-      <div class="ic-preview">${escapeHtml(r.deidentifiedText||r.rawText||'').slice(0,200)}</div>
-      <div style="margin-top:10px">${action}</div>
-    </div>`;
-  }).join('');
-}
-function viewReleasedInbound(id){
-  const req = myInboundReports.find(r => r.id === id);
-  if(!req || !req.releasedProperty){ toast('Not available'); return; }
-  const prop = props.find(p => p.id === req.releasedProperty.propertyId);
-  if(prop){ closeMyInboundReports(); openInspector(prop.id); }
-  else toast('Property not on map yet');
-}
-
-/* ---- Inbox ---- */
-function openReportInbox(){
-  if(!canEdit()){ toast('Editor or admin required'); return; }
-  document.getElementById('reportInboxModal').classList.add('open');
-  renderReportInbox();
-}
-function closeReportInbox(){ document.getElementById('reportInboxModal').classList.remove('open'); }
-
-function renderReportInbox(){
-  const body = document.getElementById('reportInboxBody');
-  if(!allInboundReports.length){ body.innerHTML = '<div class="empty-state">No reports in the inbox yet.</div>'; return; }
-  const groups = { pending:[], approved:[], rejected:[] };
-  allInboundReports.forEach(r => { (groups[r.status] || groups.pending).push(r); });
-  const labels = { pending:'⏳ Pending', approved:'✅ Approved', rejected:'❌ Rejected' };
-  body.innerHTML = ['pending','approved','rejected'].map(s => {
-    if(!groups[s].length) return '';
-    return `<div style="margin-bottom:16px">
-      <h4 style="font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#666;margin:0 0 8px">${labels[s]} (${groups[s].length})</h4>
-      ${groups[s].map(r => {
-        const date = r.submittedAt ? new Date(r.submittedAt).toLocaleDateString() : '—';
-        return `<div class="inbound-card" onclick="openInboundReview('${r.id}')">
-          <div class="ic-head"><div><div class="ic-title">${escapeHtml(r.subject||'Untitled')}</div><div class="ic-meta">From ${escapeHtml(r.submittedByEmail||r.submitterName||'unknown')} · ${date}</div></div><span class="inbound-status ${s}">${s}</span></div>
-          <div class="ic-preview">${escapeHtml(r.deidentifiedText||r.rawText||'').slice(0,200)}</div>
-        </div>`;
-      }).join('')}
-    </div>`;
-  }).join('');
-}
-
-/* ---- Review ---- */
-function openInboundReview(id){
-  if(!canEdit()){ toast('Editor or admin required'); return; }
-  const req = allInboundReports.find(r => r.id === id);
-  if(!req){ toast('Not found'); return; }
-  currentInboundId = id; currentInboundDoc = req;
-  inboundFieldState = {};
-  const pf = req.parsedFields || {};
-  const cSet = new Set(req.censoredFields || []);
-  INBOUND_FIELD_SCHEMA.forEach(f => {
-    let val = pf[f.key];
-    if(f.key === 'name' && !val) val = req.subject || '';
-    if(f.key === 'type' && !val) val = '';
-    if(f.key === 'txType' && !val) val = 'Sale';
-    inboundFieldState[f.key] = { value: val==null?'':String(val), censored: cSet.has(f.key) };
   });
-  if(!inboundFieldState.lat.value && !inboundFieldState.lng.value){
-    const coords = tryResolveCoords({
-      region: inboundFieldState.region.value,
-      city: inboundFieldState.city.value,
-      area: inboundFieldState.area.value,
-      street: inboundFieldState.street.value
-    });
-    if(coords){
-      inboundFieldState.lat.value = coords.lat.toFixed(6);
-      inboundFieldState.lng.value = coords.lng.toFixed(6);
-    }
+  if(!ok){ toast('Please fill all fields'); return; }
+
+  const p = pendingReportProperty;
+  const requestDoc = {
+    propertyId: p.id,
+    propertySnapshot: JSON.parse(JSON.stringify(p)),
+    requesterUid: currentUser.uid,
+    requesterEmail: currentUser.email || '',
+    requesterName: name,
+    requesterContact: contact,
+    reason,
+    status: 'pending',
+    createdAt: new Date().toISOString(),
+    reviewedAt: null,
+    reviewedBy: null,
+    reviewedByEmail: '',
+    rejectionNote: '',
+    censoredFields: [],
+    extraRedactions: [],
+    releasedSnapshot: null
+  };
+
+  try {
+    await window.FB.addDoc(window.FB.collection(window.FB.db, 'reportRequests'), requestDoc);
+    toast('✓ Request sent — you will be notified when approved');
+    closeRequestReport();
+    closeInspector();
+  } catch(e){
+    console.error('Request submit error:', e);
+    toast('Failed: ' + e.message);
   }
-  inboundUndoStack = []; inboundRedoStack = [];
-  renderInboundReview();
-  document.getElementById('inboundReviewModal').classList.add('open');
-  closeReportInbox();
-}
-function closeInboundReview(){
-  document.getElementById('inboundReviewModal').classList.remove('open');
-  currentInboundId = null; currentInboundDoc = null;
 }
 
-function pushInboundUndo(){
-  inboundUndoStack.push(JSON.stringify(inboundFieldState));
-  if(inboundUndoStack.length > 50) inboundUndoStack.shift();
-  inboundRedoStack = [];
+/* =====================================================
+   VIEWER: MY REPORT REQUESTS
+   ===================================================== */
+function openMyReportRequests(){
+  if(!currentUser){ toast('Sign in first'); return; }
+  document.getElementById('myReportsModal').classList.add('open');
+  renderMyReportRequests();
 }
-function undoInboundEdit(){
-  if(!inboundUndoStack.length){ toast('Nothing to undo'); return; }
-  inboundRedoStack.push(JSON.stringify(inboundFieldState));
-  inboundFieldState = JSON.parse(inboundUndoStack.pop());
-  renderInboundReview();
-}
-function redoInboundEdit(){
-  if(!inboundRedoStack.length){ toast('Nothing to redo'); return; }
-  inboundUndoStack.push(JSON.stringify(inboundFieldState));
-  inboundFieldState = JSON.parse(inboundRedoStack.pop());
-  renderInboundReview();
-}
+function closeMyReportRequests(){ document.getElementById('myReportsModal').classList.remove('open'); }
 
-function renderInboundReview(){
-  const req = currentInboundDoc;
-  if(!req) return;
-  document.getElementById('inboundReviewTitle').textContent = 'Review: ' + (req.subject || 'Report');
-  const date = req.submittedAt ? new Date(req.submittedAt).toLocaleString() : '—';
-  const meta = `
-    <div class="inbound-meta-box">
-      <b>From:</b> ${escapeHtml(req.submitterName||'—')} · ${escapeHtml(req.submittedByEmail||'—')}<br>
-      <b>Contact:</b> ${escapeHtml(req.submitterContact||'—')}<br>
-      <b>Submitted:</b> ${date} · <b>Status:</b> <span class="inbound-status ${req.status}">${req.status}</span>
-    </div>
-    <div style="font-size:11px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Original (de-identified)</div>
-    <div class="inbound-raw">${escapeHtml(req.deidentifiedText||req.rawText||'')}</div>
-    <div style="font-size:11px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.5px;margin:12px 0 6px">Parsed Fields — edit / censor</div>
-  `;
-  const fieldsHTML = INBOUND_FIELD_SCHEMA.map(f => {
-    const st = inboundFieldState[f.key] || { value:'', censored:false };
-    let input;
-    if(f.type === 'select'){
-      input = `<select onchange="updateInboundField('${f.key}', this.value)">${f.options.map(o => `<option value="${escapeHtml(o)}" ${o===st.value?'selected':''}>${escapeHtml(o||'—')}</option>`).join('')}</select>`;
-    } else if(f.type === 'number'){
-      input = `<input type="number" step="any" value="${escapeHtml(st.value)}" onchange="updateInboundField('${f.key}', this.value)">`;
+function renderMyReportRequests(){
+  const body = document.getElementById('myReportsBody');
+  if(!myReportRequests.length){
+    body.innerHTML = '<div class="empty-state">No report requests yet.<br><span style="font-size:11px;color:#aaa">Open a valuation-opinion property on the map and click "Request Valuation Report".</span></div>';
+    return;
+  }
+  const sorted = [...myReportRequests].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  body.innerHTML = sorted.map(r => {
+    const prop = r.propertySnapshot || {};
+    const statusClass = r.status || 'pending';
+    const statusLabel = { pending:'Pending', approved:'Approved', rejected:'Rejected' }[statusClass] || 'Pending';
+    const statusBadge = `<span class="report-status ${statusClass}">${statusLabel}</span>`;
+    const date = r.createdAt ? new Date(r.createdAt).toLocaleDateString() : '—';
+    let actionBtns = '';
+    if(r.status === 'approved'){
+      actionBtns = `<button class="view" onclick="viewReport('${r.id}')">📄 View / Print</button>`;
+    } else if(r.status === 'rejected' && r.rejectionNote){
+      actionBtns = `<span style="font-size:11px;color:var(--red)">Reason: ${escapeHtml(r.rejectionNote)}</span>`;
     } else {
-      input = `<input type="text" value="${escapeHtml(st.value)}" onchange="updateInboundField('${f.key}', this.value)" maxlength="200">`;
+      actionBtns = `<span style="font-size:11px;color:#888">Awaiting admin review</span>`;
     }
-    const cLabel = f.key === 'name' ? 'Public' : 'Hide';
-    return `<div class="inbound-field ${st.censored?'censored':''}">
-      <label>${escapeHtml(f.label)}</label>
-      ${input}
-      <label class="censor-toggle" title="Hide from public"><input type="checkbox" ${st.censored?'checked':''} onchange="toggleInboundCensor('${f.key}', this.checked)">${cLabel}</label>
+    return `<div class="report-card">
+      <div class="rc-head">
+        <div>
+          <div class="rc-title">${escapeHtml(prop.name || 'Property')}</div>
+          <div class="rc-meta">${escapeHtml(prop.area || '')}${prop.region ? ', ' + escapeHtml(prop.region) : ''} · Requested ${date}</div>
+        </div>
+        ${statusBadge}
+      </div>
+      <div class="rc-body"><b>Reason:</b> ${escapeHtml(r.reason || '—')}</div>
+      <div class="rc-actions">${actionBtns}</div>
     </div>`;
   }).join('');
-  document.getElementById('inboundReviewBody').innerHTML = meta + fieldsHTML;
 }
 
-function updateInboundField(key, val){
-  pushInboundUndo();
-  inboundFieldState[key] = inboundFieldState[key] || { value:'', censored:false };
-  inboundFieldState[key].value = val;
+/* =====================================================
+   EDITOR/ADMIN: REPORT REQUESTS PANEL
+   ===================================================== */
+function openReportRequests(){
+  if(!canEdit()){ toast('Editor or admin required'); return; }
+  document.getElementById('reportRequestsModal').classList.add('open');
+  renderReportRequestsList();
 }
-function toggleInboundCensor(key, checked){
-  pushInboundUndo();
-  inboundFieldState[key] = inboundFieldState[key] || { value:'', censored:false };
-  inboundFieldState[key].censored = checked;
-  renderInboundReview();
+function closeReportRequests(){ document.getElementById('reportRequestsModal').classList.remove('open'); }
+
+async function loadReportRequests(){
+  if(!canEdit()) return;
+  try {
+    const snap = await window.FB.getDocs(window.FB.collection(window.FB.db, 'reportRequests'));
+    allReportRequests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderReportRequestsList();
+    updatePendingReportsBadge();
+    toast('Refreshed');
+  } catch(e){ toast('Load failed: ' + e.message); }
 }
 
-/* ---- Approve → publish to map ---- */
-async function approveInboundAsProperty(){
-  if(!canEdit() || !currentInboundId) return;
-  if(!currentInboundDoc) return;
-  const get = k => inboundFieldState[k]?.value?.trim() || '';
-  const isCensored = k => inboundFieldState[k]?.censored || false;
-  const name = get('name'), region = get('region'), area = get('area'), type = get('type');
-  if(!name || !region || !area || !type){ toast('Name, Region, Area and Type are required'); return; }
-  const lat = get('lat') ? Number(get('lat')) : null;
-  const lng = get('lng') ? Number(get('lng')) : null;
-  if(lat == null || lng == null){ toast('Latitude and Longitude required'); return; }
-  const land = get('land') ? Number(get('land')) : null;
-  const landSqm = land != null ? +(land * ACRE_TO_SQM).toFixed(2) : null;
-  const censoredList = INBOUND_FIELD_SCHEMA.filter(f => isCensored(f.key)).map(f => f.key);
-  const rec = {
-    id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
-    name, developer: isCensored('developer') ? '' : get('developer'),
-    type, resSub: type==='Residential' ? get('resSub') : '', comSub: type==='Commercial' ? get('comSub') : '',
-    region, city: get('city'), area,
-    street: isCensored('street') ? '' : get('street'),
-    gps: isCensored('gps') ? '' : get('gps'),
-    lat, lng,
-    bed: get('bed') ? Number(get('bed')) : null,
-    bath: get('bath') ? Number(get('bath')) : null,
-    wash: get('wash') ? Number(get('wash')) : null,
-    floors: get('floors') ? Number(get('floors')) : null,
-    floorArea: get('floorArea') ? Number(get('floorArea')) : null,
-    land, landSqm,
-    txType: get('txType') || 'Sale',
-    txDate: new Date().toISOString().slice(0,10),
-    term: null, termUnit: 'years',
-    interest: get('interest'), titleStatus: get('titleStatus'), arms: '',
-    amount: get('amount') ? Number(get('amount')) : null,
-    amountUsd: get('amountUsd') ? Number(get('amountUsd')) : null,
-    desc: isCensored('desc') ? '' : get('desc'),
-    source: 'ValuData Intake',
-    dataType: 'Asking Price',
-    dataSubtype:'', purposeOfValuation:'', basisOfValue:'', methodOfValuation:'',
-    marketRent: null, valuationNotes: '',
+function renderReportRequestsList(){
+  const body = document.getElementById('reportRequestsBody');
+  if(!allReportRequests.length){
+    body.innerHTML = '<div class="empty-state">No report requests yet.</div>';
+    return;
+  }
+  const groups = { pending: [], approved: [], rejected: [] };
+  allReportRequests.forEach(r => { (groups[r.status] || groups.pending).push(r); });
+  const order = ['pending', 'approved', 'rejected'];
+  const labels = { pending:'⏳ Pending Review', approved:'✅ Approved', rejected:'❌ Rejected' };
+
+  body.innerHTML = order.map(status => {
+    if(!groups[status].length) return '';
+    const cards = groups[status].map(r => {
+      const prop = r.propertySnapshot || {};
+      const date = r.createdAt ? new Date(r.createdAt).toLocaleDateString() : '—';
+      return `<div class="report-card">
+        <div class="rc-head">
+          <div>
+            <div class="rc-title">${escapeHtml(prop.name || 'Property')}</div>
+            <div class="rc-meta">
+              ${escapeHtml(prop.area || '')}${prop.region ? ', ' + escapeHtml(prop.region) : ''}
+              · Requested by <b>${escapeHtml(r.requesterName || r.requesterEmail || 'unknown')}</b> on ${date}
+            </div>
+          </div>
+          <span class="report-status ${status}">${status}</span>
+        </div>
+        <div class="rc-body">
+          <b>Reason:</b> ${escapeHtml(r.reason || '—')}<br>
+          <b>Contact:</b> ${escapeHtml(r.requesterContact || '—')}
+          ${r.rejectionNote ? `<br><b style="color:var(--red)">Rejection:</b> ${escapeHtml(r.rejectionNote)}` : ''}
+        </div>
+        <div class="rc-actions">
+          <button class="view" onclick="openReportReview('${r.id}')">${status === 'pending' ? 'Review' : 'View'}</button>
+        </div>
+      </div>`;
+    }).join('');
+    return `<div style="margin-bottom:16px">
+      <h4 style="font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#666;margin:0 0 8px">${labels[status]} (${groups[status].length})</h4>
+      ${cards}
+    </div>`;
+  }).join('');
+}
+
+/* =====================================================
+   EDITOR/ADMIN: REVIEW MODAL
+   ===================================================== */
+function openReportReview(requestId){
+  if(!canEdit()){ toast('Editor or admin required'); return; }
+  const req = allReportRequests.find(r => r.id === requestId);
+  if(!req){ toast('Request not found'); return; }
+  currentRequestId = requestId;
+  document.getElementById('reportReviewTitle').textContent = (req.status === 'pending' ? 'Review: ' : 'View: ') + (req.propertySnapshot?.name || 'Report Request');
+  renderReportReviewBody(req);
+  document.getElementById('reportReviewModal').classList.add('open');
+  closeReportRequests();
+}
+function closeReportReview(){ document.getElementById('reportReviewModal').classList.remove('open'); currentRequestId = null; }
+
+function openReportReviewByProperty(propertyId){
+  // Editor preview: build a synthetic request from the property directly
+  if(!canEdit()){ toast('Editor or admin required'); return; }
+  const p = props.find(x => x.id === propertyId);
+  if(!p){ toast('Property not found'); return; }
+  currentReportDoc = {
+    propertySnapshot: JSON.parse(JSON.stringify(p)),
+    requesterName: 'Editor Preview',
+    requesterEmail: currentUser?.email || '',
+    requesterContact: currentUser?.email || '',
+    reason: 'Editor preview (no request)',
+    status: 'approved',
     createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    updatedBy: currentUser?.email || '',
-    fromInboundReport: currentInboundId,
-    censoredFields: censoredList
+    reviewedAt: new Date().toISOString(),
+    censoredFields: [],
+    extraRedactions: [],
+    releasedSnapshot: null
   };
-  try {
-    await window.FB.setDoc(window.FB.doc(window.FB.db, 'properties', rec.id), rec, { merge: true });
-    await window.FB.updateDoc(window.FB.doc(window.FB.db, 'inboundReports', currentInboundId), {
-      status: 'approved',
-      reviewedBy: currentUser.uid, reviewedByEmail: currentUser.email || '',
-      reviewedAt: new Date().toISOString(),
-      censoredFields: censoredList,
-      releasedProperty: { propertyId: rec.id, name: rec.name }
-    });
-    toast('✅ Published to map');
-    closeInboundReview();
-  } catch(e){ console.error('Approve error:', e); toast('Approve failed: ' + e.message); }
+  document.getElementById('reportViewTitle').textContent = 'Preview: ' + (p.name || 'Property');
+  document.getElementById('reportViewBody').innerHTML = buildReportHTML(currentReportDoc, true);
+  document.getElementById('reportViewModal').classList.add('open');
 }
 
-/* ---- Reject ---- */
-async function rejectInboundReport(){
-  if(!canEdit() || !currentInboundId) return;
-  const note = prompt('Reason for rejection (shown to viewer):','');
-  if(note === null) return;
+function renderReportReviewBody(req){
+  const prop = req.propertySnapshot || {};
+  const censored = Array.isArray(req.censoredFields) && req.censoredFields.length
+    ? new Set(req.censoredFields)
+    : new Set(defaultCensoredFields());
+
+  const fieldList = [
+    ['name','Property Name'],
+    ['developer','Developer'],
+    ['type','Property Type'],
+    ['resSub','Residential Sub-Type'],
+    ['comSub','Commercial Sub-Type'],
+    ['region','Region'],
+    ['city','City / Town'],
+    ['area','Neighbourhood / Area'],
+    ['street','Street Name'],
+    ['gps','Ghana Post GPS'],
+    ['lat','Latitude'],
+    ['lng','Longitude'],
+    ['desc','Description'],
+    ['source','Source of Data'],
+    ['valuationNotes','Valuation Notes'],
+    ['amount','Amount (GHS)'],
+    ['amountUsd','Amount (USD)'],
+    ['marketRent','Market Rent (GHS)']
+  ];
+
+  const censorRows = fieldList.map(([key, label]) => {
+    const val = prop[key];
+    if(val == null || String(val).trim() === '') return '';
+    const displayVal = String(val).length > 80 ? String(val).slice(0, 80) + '…' : String(val);
+    const on = censored.has(key);
+    return `<div class="censor-row ${on ? 'on' : ''}" data-field="${key}">
+      <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleCensorField(this, '${key}')">
+      <div>
+        <label>${escapeHtml(label)}</label>
+        <div class="censor-val">${escapeHtml(displayVal)}</div>
+      </div>
+      <span style="font-size:10px;color:#888;align-self:center">${on ? 'HIDDEN' : 'visible'}</span>
+    </div>`;
+  }).filter(Boolean).join('');
+
+  document.getElementById('reportReviewBody').innerHTML = `
+    <div style="background:#f5f7fa;padding:10px 12px;border-radius:8px;margin-bottom:12px;font-size:12px;line-height:1.5">
+      <b>Property:</b> ${escapeHtml(prop.name || '—')}<br>
+      <b>Requester:</b> ${escapeHtml(req.requesterName || '—')} · ${escapeHtml(req.requesterContact || '—')}<br>
+      <b>Reason:</b> ${escapeHtml(req.reason || '—')}<br>
+      <b>Status:</b> <span class="report-status ${req.status}">${req.status}</span>
+    </div>
+
+    <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">
+      Fields to reveal in the released report
+    </div>
+    <div style="font-size:11px;color:#666;margin-bottom:10px">✓ Check a field to <b>hide</b> it. Unchecked fields will be visible in the released report. Text fields always pass through PII scrubbing (phones, emails) regardless.</div>
+
+    <div style="max-height:280px;overflow-y:auto;padding-right:4px;margin-bottom:12px">
+      ${censorRows || '<div style="color:#888;font-size:12px">No data fields on this property.</div>'}
+    </div>
+
+    <div class="field full">
+      <label style="font-size:11.5px">Extra names/words to redact (comma separated)</label>
+      <input id="extraRedactions" type="text" maxlength="500" placeholder="e.g. Kwame Mensah, Gold Fields Estates" value="${escapeHtml((req.extraRedactions || []).join(', '))}">
+      <div class="hint-line">Use this to hide specific names that aren't in the field list above</div>
+    </div>
+
+    ${req.status === 'pending' ? `
+      <div class="field full">
+        <label style="font-size:11.5px">Rejection note (only if rejecting)</label>
+        <input id="rejectionNote" type="text" maxlength="300" placeholder="e.g. Insufficient business justification" value="">
+      </div>
+    ` : `
+      <div style="font-size:11px;color:#666;padding:8px;background:#eef4fb;border-radius:6px">
+        Reviewed on ${req.reviewedAt ? new Date(req.reviewedAt).toLocaleString() : '—'} ${req.reviewedByEmail ? 'by ' + escapeHtml(req.reviewedByEmail) : ''}
+      </div>
+    `}
+  `;
+}
+
+function toggleCensorField(checkbox, key){
+  const row = checkbox.closest('.censor-row');
+  row.classList.toggle('on', checkbox.checked);
+  const indicator = row.querySelector('span:last-child');
+  if(indicator) indicator.textContent = checkbox.checked ? 'HIDDEN' : 'visible';
+}
+
+async function approveReportRequest(){
+  if(!canEdit() || !currentRequestId) return;
+  const req = allReportRequests.find(r => r.id === currentRequestId);
+  if(!req) return;
+
+  // Collect censored fields
+  const censoredFields = [];
+  document.querySelectorAll('#reportReviewBody .censor-row').forEach(row => {
+    if(row.querySelector('input[type=checkbox]').checked){
+      censoredFields.push(row.dataset.field);
+    }
+  });
+
+  // Collect extra redactions
+  const extraInput = document.getElementById('extraRedactions');
+  const extraRedactions = extraInput
+    ? extraInput.value.split(',').map(s => s.trim()).filter(Boolean)
+    : [];
+
+  // Build the released snapshot (property with censored fields replaced)
+  const prop = req.propertySnapshot || {};
+  const released = {};
+  Object.keys(prop).forEach(k => {
+    if(censoredFields.includes(k)){
+      released[k] = null;
+    } else if(typeof prop[k] === 'string' && ['desc','valuationNotes'].includes(k)){
+      released[k] = censorText(prop[k], extraRedactions);
+    } else {
+      released[k] = prop[k];
+    }
+  });
+
   try {
-    await window.FB.updateDoc(window.FB.doc(window.FB.db, 'inboundReports', currentInboundId), {
-      status: 'rejected',
-      reviewedBy: currentUser.uid, reviewedByEmail: currentUser.email || '',
+    await window.FB.updateDoc(window.FB.doc(window.FB.db, 'reportRequests', currentRequestId), {
+      status: 'approved',
       reviewedAt: new Date().toISOString(),
+      reviewedBy: currentUser.uid,
+      reviewedByEmail: currentUser.email || '',
+      censoredFields,
+      extraRedactions,
+      releasedSnapshot: released
+    });
+    toast('✅ Report approved & released');
+    closeReportReview();
+  } catch(e){
+    toast('Approve failed: ' + e.message);
+  }
+}
+
+async function rejectReportRequest(){
+  if(!canEdit() || !currentRequestId) return;
+  const note = document.getElementById('rejectionNote')?.value.trim() || '';
+  if(!confirm('Reject this request? The viewer will see your rejection note.')) return;
+
+  try {
+    await window.FB.updateDoc(window.FB.doc(window.FB.db, 'reportRequests', currentRequestId), {
+      status: 'rejected',
+      reviewedAt: new Date().toISOString(),
+      reviewedBy: currentUser.uid,
+      reviewedByEmail: currentUser.email || '',
       rejectionNote: note
     });
-    toast('❌ Rejected');
-    closeInboundReview();
-  } catch(e){ toast('Reject failed: ' + e.message); }
+    toast('❌ Request rejected');
+    closeReportReview();
+  } catch(e){
+    toast('Reject failed: ' + e.message);
+  }
 }
 
-/* ---- Bootstrap subscription on auth change ---- */
-window.addEventListener('fb-ready', () => {
-  setTimeout(() => {
-    if(typeof refreshInboundSubscriptions === 'function') refreshInboundSubscriptions();
-    if(window.FB && window.FB.onAuthStateChanged){
-      window.FB.onAuthStateChanged(window.FB.auth, () => {
-        setTimeout(() => refreshInboundSubscriptions(), 400);
-      });
+/* =====================================================
+   REPORT VIEW / PRINT / DOWNLOAD
+   ===================================================== */
+async function viewReport(requestId){
+  try {
+    let doc = myReportRequests.find(r => r.id === requestId);
+    if(!doc && canEdit()) doc = allReportRequests.find(r => r.id === requestId);
+    if(!doc){
+      const snap = await window.FB.getDoc(window.FB.doc(window.FB.db, 'reportRequests', requestId));
+      if(!snap.exists()){ toast('Report not found'); return; }
+      doc = { id: snap.id, ...snap.data() };
     }
-  }, 800);
-});
+    if(doc.status !== 'approved'){ toast('This report has not been approved yet'); return; }
+    currentReportDoc = doc;
+    document.getElementById('reportViewTitle').textContent = 'Valuation Report — ' + (doc.propertySnapshot?.name || 'Property');
+    document.getElementById('reportViewBody').innerHTML = buildReportHTML(doc, false);
+    document.getElementById('reportViewModal').classList.add('open');
+  } catch(e){
+    toast('Could not load report: ' + e.message);
+  }
+}
+function closeReportView(){
+  document.getElementById('reportViewModal').classList.remove('open');
+  currentReportDoc = null;
+}
+
+function buildReportHTML(req, isPreview){
+  const prop = req.releasedSnapshot || req.propertySnapshot || {};
+  const censored = new Set(req.censoredFields || []);
+  const extra = req.extraRedactions || [];
+
+  function fmtVal(key, value){
+    if(censored.has(key)) return '<span class="redacted">REDACTED</span>';
+    if(value == null || String(value).trim() === '') return '<span style="color:#aaa;font-style:italic">Not provided</span>';
+    const s = String(value);
+    return escapeHtml(censorText(s, extra));
+  }
+
+  const reportId = req.id ? req.id.slice(-8).toUpperCase() : (isPreview ? 'PREVIEW' : 'PENDING');
+  const requestDate = req.createdAt ? new Date(req.createdAt).toLocaleString() : '—';
+  const approvalDate = req.reviewedAt ? new Date(req.reviewedAt).toLocaleString() : '—';
+  const reviewedBy = req.reviewedByEmail || '—';
+
+  const rows = [];
+  const addRow = (label, key, value) => {
+    if(value == null && !censored.has(key)) return;
+    rows.push(`<tr><td class="k">${escapeHtml(label)}</td><td class="v">${fmtVal(key, value)}</td></tr>`);
+  };
+
+  // Section: Property Identification
+  addRow('Property Name', 'name', prop.name);
+  addRow('Property Type', 'type', prop.type);
+  addRow('Sub-Type', prop.type === 'Residential' ? 'resSub' : 'comSub', prop.type === 'Residential' ? prop.resSub : prop.comSub);
+  addRow('Region', 'region', prop.region);
+  addRow('City / Town', 'city', prop.city);
+  addRow('Neighbourhood / Area', 'area', prop.area);
+  addRow('Street Name', 'street', prop.street);
+  addRow('Ghana Post GPS', 'gps', prop.gps);
+
+  const propRows = rows.splice(0);
+
+  // Section: Physical Attributes
+  if(prop.type === 'Residential'){
+    addRow('Bedrooms', 'bed', prop.bed);
+    addRow('Bathrooms', 'bath', prop.bath);
+    addRow('Washrooms', 'wash', prop.wash);
+    addRow('Total Floors', 'floors', prop.floors);
+  } else if(prop.type === 'Commercial'){
+    addRow('Washrooms', 'wash', prop.wash);
+    addRow('Total Floors', 'floors', prop.floors);
+  }
+  addRow('Floor Area', 'floorArea', prop.floorArea ? prop.floorArea + ' sqm' : null);
+  addRow('Land Size', 'land', prop.land != null ? `${prop.land} acre${prop.landSqm ? ' (' + Number(prop.landSqm).toFixed(2) + ' sqm)' : ''}` : null);
+
+  const attrRows = rows.splice(0);
+
+  // Section: Transaction
+  addRow('Transaction Type', 'txType', prop.txType);
+  addRow('Date of Transaction', 'txDate', prop.txDate);
+  addRow('Interest', 'interest', prop.interest);
+  addRow('Title Status', 'titleStatus', prop.titleStatus);
+  addRow('Arms Length Transaction', 'arms', prop.arms);
+  addRow('Amount (GHS)', 'amount', prop.amount != null ? Number(prop.amount).toLocaleString() : null);
+  addRow('Amount (USD)', 'amountUsd', prop.amountUsd != null ? Number(prop.amountUsd).toLocaleString() : null);
+
+  const txRows = rows.splice(0);
+
+  // Section: Valuation Opinion
+  addRow('Valuation Category', 'dataSubtype', prop.dataSubtype);
+  addRow('Purpose of Valuation', 'purposeOfValuation', prop.purposeOfValuation);
+  addRow('Basis of Value', 'basisOfValue', prop.basisOfValue);
+  addRow('Method of Valuation', 'methodOfValuation', prop.methodOfValuation);
+  addRow('Market Rent (GHS)', 'marketRent', prop.marketRent != null ? Number(prop.marketRent).toLocaleString() : null);
+
+  const valRows = rows.splice(0);
+
+  // Section: Notes
+  addRow('Description', 'desc', prop.desc);
+  addRow('Valuation Notes', 'valuationNotes', prop.valuationNotes);
+
+  const noteRows = rows.splice(0);
+
+  // Section: Metadata
+  addRow('Source of Data', 'source', prop.source);
+  addRow('Data Type', 'dataType', prop.dataType);
+
+  const metaRows = rows.splice(0);
+
+  const buildTable = (rows) => rows.length ? `<table>${rows.join('')}</table>` : '<div style="color:#888;font-size:11px;padding:6px">No data</div>';
+
+  return `
+    <div class="report-doc">
+      <h1>Valuation Report</h1>
+      <div class="report-meta">
+        Report ID: <b>${escapeHtml(reportId)}</b> · Requested: ${escapeHtml(requestDate)}
+        ${!isPreview ? ` · Approved: ${escapeHtml(approvalDate)} · Reviewed by: ${escapeHtml(reviewedBy)}` : ' · <b style="color:var(--orange)">PREVIEW</b>'}
+      </div>
+
+      <h2>Property Identification</h2>
+      ${buildTable(propRows)}
+
+      <h2>Physical Attributes</h2>
+      ${buildTable(attrRows)}
+
+      <h2>Transaction Details</h2>
+      ${buildTable(txRows)}
+
+      ${valRows.length ? `<h2>Valuation Opinion</h2>${buildTable(valRows)}` : ''}
+
+      ${noteRows.length ? `<h2>Notes</h2>${buildTable(noteRows)}` : ''}
+
+      <h2>Report Metadata</h2>
+      ${buildTable(metaRows)}
+
+      <div class="footer">
+        ${!isPreview ? `Prepared for: <b>${escapeHtml(req.requesterName || '')}</b> · ${escapeHtml(req.requesterContact || '')}<br>` : ''}
+        ${censored.size > 0 ? `${censored.size} field(s) redacted at the request of the data owner. ` : ''}
+        This report is provided as-is and does not constitute legal, financial, or investment advice. Verify all information independently before acting on it.
+      </div>
+    </div>
+  `;
+}
+
+function printReport(){
+  if(!currentReportDoc){ toast('No report open'); return; }
+  window.print();
+}
+
+function downloadReportHTML(){
+  if(!currentReportDoc){ toast('No report open'); return; }
+  const html = `<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Valuation Report — ${escapeHtml(currentReportDoc.propertySnapshot?.name || 'Property')}</title>
+<style>
+body{font-family:'Segoe UI',Roboto,sans-serif;padding:30px;max-width:800px;margin:0 auto;color:#111;line-height:1.55}
+h1{font-size:22px;color:#0b2a4a;border-bottom:2px solid #0b2a4a;padding-bottom:8px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:#0b2a4a;margin:20px 0 8px;padding-bottom:4px;border-bottom:1px solid #e5e9ee}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:6px 4px;vertical-align:top;border-bottom:1px solid #f5f7fa}
+td.k{color:#666;font-weight:600;width:40%;white-space:nowrap}
+td.v{color:#111}
+.redacted{background:#fce8e6;color:#c5221f;padding:1px 6px;border-radius:4px;font-weight:700;font-size:12px}
+.report-meta{font-size:12px;color:#888;margin-bottom:16px}
+.footer{margin-top:30px;padding-top:12px;border-top:1px solid #e5e9ee;font-size:11px;color:#888;font-style:italic}
+</style></head><body>
+${buildReportHTML(currentReportDoc, false)}
+</body></html>`;
+  const blob = new Blob([html], { type:'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'valuation-report-' + (currentReportDoc.id || 'draft').slice(-8) + '.html';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+  toast('Report downloaded');
+}
+
+/* =====================================================
+   BOOT
+   ===================================================== */
+initMap();
+fetchFxRate(false);
+updatePermissions();
+</script>
+</body>
+</html>
