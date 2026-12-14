@@ -250,6 +250,39 @@ body.role-editor [data-requires-admin]{display:none!important}
 .vx-kpi{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .vx-kpi div{background:#f5f7fa;border-radius:8px;padding:8px 12px;font-size:11px;color:#555}
 .vx-kpi b{display:block;font-size:18px;color:var(--navy,#0b2545)}
+/* ===== Tooltips ===== */
+.tip-i{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:#dfe6ee;color:#123c63;font:700 9.5px/1 Georgia,serif;font-style:italic;cursor:help;position:relative;vertical-align:1px;margin-left:3px}
+[data-tip]{position:relative}
+[data-tip]:hover::after,[data-tip]:focus::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);background:#0b2a4a;color:#fff;font:400 11.5px/1.4 system-ui,sans-serif;font-style:normal;padding:7px 9px;border-radius:7px;width:max-content;max-width:240px;white-space:normal;z-index:20000;box-shadow:0 4px 14px rgba(0,0,0,.25);text-transform:none;letter-spacing:0;text-align:left;pointer-events:none}
+.tip-i:focus{outline:2px solid #123c63}
+.badge.contributor{background:#fff4e0;color:#8a5a00}
+/* ===== Data quality ===== */
+.dq-sec{border-top:1px solid #eef1f4;padding:10px 0}
+.dq-sec h4{margin:0 0 6px;font-size:13px;color:var(--navy);display:flex;align-items:center;gap:6px}
+.dq-sec ul{margin:0;padding-left:18px;font-size:12px;max-height:180px;overflow-y:auto}
+.dq-sec li{margin:3px 0}.dq-sec small{color:#666}
+.dq-n{font-size:10.5px;border-radius:9px;padding:1px 7px}.dq-n.bad{background:#fff4e0;color:#8a5a00}.dq-n.ok{background:#e6f4ea;color:#0d652d}
+.dq-ok{font-size:12px;color:#0d652d}.dq-more{font-size:11px;color:#888}
+.dq-sec .vx-btn{margin-top:6px}
+.dq-flags{background:#fff8e6;border:1px solid #f3d9a4;border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:3px}
+.dq-unit{font-size:12px;color:#555;margin-top:8px}
+/* ===== Market analysis ===== */
+.ma-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ma-filters select{padding:6px 8px;border:1px solid var(--line);border-radius:7px;font-size:12px}
+.ma-charts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+@media (max-width:700px){.ma-charts{grid-template-columns:1fr}}
+.ma-chart{border:1px solid #eef1f4;border-radius:10px;padding:8px}
+.ma-ct{font-size:12px;font-weight:700;color:#333;margin-bottom:4px}
+.ma-empty{font-size:12px;color:#888;padding:30px 0;text-align:center}
+.ma-pt:hover circle:last-of-type{r:6}
+.ma-table td.few{color:#9aa3ad}
+.ma-table small{color:#888}
+.ma-note{font-size:11px;color:#777;margin-top:8px}
+/* ===== History ===== */
+.hist-row{border-bottom:1px solid #eef1f4;padding:8px 0;font-size:12px}
+.hist-head{display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}.hist-head span{color:#777;margin-left:auto;font-size:11px}
+.hist-row ul{margin:4px 0 0;padding-left:18px;color:#333}
+.help-ol{font-size:12.5px;line-height:1.55;padding-left:20px}
 </style>
 </head>
 <body>
@@ -278,6 +311,11 @@ body.role-editor [data-requires-admin]{display:none!important}
         <button class="menu-item" onclick="closeMenu();printMap()"><span class="mi-icon">🖨</span><span class="mi-label">Print Map<span class="mi-hint">PDF or paper</span></span></button>
       </div>
       <div class="menu-section">
+        <h4>Market</h4>
+        <button class="menu-item" onclick="closeMenu();openAnalysis()"><span class="mi-icon">📈</span><span class="mi-label">Market Analysis<span class="mi-hint">Prices, rents and yields per sqm</span></span></button>
+        <button class="menu-item" onclick="closeMenu();openDataQuality()" data-requires-edit><span class="mi-icon">🧹</span><span class="mi-label">Data Quality<span class="mi-hint">Missing pins, duplicates, odd prices</span></span></button>
+      </div>
+      <div class="menu-section">
         <h4>Export</h4>
         <button class="menu-item primary" onclick="closeMenu();exportKML()"><span class="mi-icon">⬇</span><span class="mi-label">Export KML<span class="mi-hint">My Maps–ready</span></span></button>
         <button class="menu-item" onclick="closeMenu();exportCSV()"><span class="mi-icon">📊</span><span class="mi-label">Export Excel / CSV<span class="mi-hint">Excel & My Maps</span></span></button>
@@ -290,13 +328,15 @@ body.role-editor [data-requires-admin]{display:none!important}
       </div>
       <div class="menu-section">
         <h4>Reports</h4>
-        <button class="menu-item primary" onclick="closeMenu();vxOpen()"><span class="mi-icon">📤</span><span class="mi-label">Send Valuation Reports<span class="mi-hint">Extract market data from your reports</span></span></button>
+        <button class="menu-item primary" onclick="closeMenu();vxOpen()"><span class="mi-icon">📤</span><span class="mi-label">Send Valuation Reports<span class="mi-hint">Extract market data from your reports</span><span class="badge-count" id="vxSubsCount" style="display:none" title="Reports waiting for your approval">0</span></span></button>
         <button class="menu-item" onclick="closeMenu();openMyReportRequests()" data-requires-viewer-only><span class="mi-icon">📄</span><span class="mi-label">My Report Requests<span class="mi-hint">Track your requests</span></span></button>
         <button class="menu-item" onclick="closeMenu();openReportRequests()" data-requires-report-review><span class="mi-icon">📋</span><span class="mi-label">Report Requests<span class="mi-hint">Review viewer requests</span><span class="badge-count" id="pendingReportsCount" style="display:none">0</span></span></button>
       </div>
       <div class="menu-section">
         <h4>Admin</h4>
         <button class="menu-item" onclick="closeMenu();openManageUsers()" data-requires-admin><span class="mi-icon">👥</span><span class="mi-label">Manage Users<span class="mi-hint">Promote/demote roles</span></span></button>
+        <button class="menu-item" onclick="closeMenu();openHistory()" data-requires-admin><span class="mi-icon">🕘</span><span class="mi-label">Change History<span class="mi-hint">Who changed what, and when</span></span></button>
+        <button class="menu-item" onclick="closeMenu();openBackupHelp()" data-requires-admin><span class="mi-icon">🛟</span><span class="mi-label">Automatic Backups<span class="mi-hint">Switch on daily backups</span></span></button>
         <button class="menu-item" onclick="closeMenu();importJSON()" data-requires-admin><span class="mi-icon">📥</span><span class="mi-label">Restore (JSON)<span class="mi-hint">Load backup to Firestore</span></span></button>
         <button class="menu-item danger" onclick="closeMenu();clearAll()" data-requires-admin><span class="mi-icon">🗑</span><span class="mi-label">Clear All Data<span class="mi-hint">Cannot be undone</span></span></button>
       </div>
@@ -395,7 +435,7 @@ body.role-editor [data-requires-admin]{display:none!important}
           <input id="eStreet" placeholder="e.g. Kanda Highway" autocomplete="off" oninput="suggestStreet(this)" onfocus="suggestStreet(this)" maxlength="120">
           <div class="sugg" id="suggStreet"></div>
         </div>
-        <div class="field"><label>Ghana Post GPS</label>
+        <div class="field"><label>Ghana Post GPS <button type="button" style="border:none;background:#e8f0fe;color:#1a4d8f;border-radius:6px;font-size:10px;font-weight:700;padding:1px 7px;margin-left:4px;cursor:pointer" onclick="editorPinFromGps()" title="Put the record on the map using its Ghana Post GPS code">📍 Get pin</button></label>
           <input id="eGps" placeholder="GA-123-4567" autocomplete="off" maxlength="12" oninput="formatGps(this)">
           <div class="hint-line" id="gpsHint">Format: AA-###-####</div>
         </div>
@@ -737,6 +777,20 @@ body.role-editor [data-requires-admin]{display:none!important}
     <div class="card-foot" id="vxPanelFoot"></div>
   </div>
 </div>
+<div class="overlay" id="dqModal" onclick="if(event.target===this)closeDataQuality()">
+  <div class="card" onclick="event.stopPropagation()" style="max-width:760px">
+    <div class="card-head"><div class="ttl">🧹 Data Quality</div><div class="actions"><button onclick="closeDataQuality()" title="Close">✕</button></div></div>
+    <div class="card-body" id="dqBody"></div>
+    <div class="card-foot"><button class="b-grey" onclick="closeDataQuality()">Close</button></div>
+  </div>
+</div>
+<div class="overlay" id="maModal" onclick="if(event.target===this)closeAnalysis()">
+  <div class="card" onclick="event.stopPropagation()" style="max-width:900px">
+    <div class="card-head"><div class="ttl">📈 Market Analysis</div><div class="actions"><button onclick="closeAnalysis()" title="Close">✕</button></div></div>
+    <div class="card-body" id="maBody"></div>
+    <div class="card-foot"><button class="b-grey" onclick="exportAnalysisCSV()" title="Download the area table as a spreadsheet">⬇ Download table (CSV)</button><button class="b-grey" onclick="closeAnalysis()">Close</button></div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 <script type="module">
@@ -799,6 +853,8 @@ let suppressAmountSync = false;
 let currentUser = null;
 let isAdmin = false;
 let isEditor = false;
+let isContributor = false;     // granted and removed by an admin in Manage Users
+let myContributorCode = '';
 let unsubProps = null;
 let seedAttempted = false;
 let saving = false;
@@ -1838,7 +1894,7 @@ function exportJSON(){
    ===================================================== */
 function sanitizeImportedRecord(raw){
   if(!raw || typeof raw !== 'object') return null;
-  const allowed = ['name','developer','type','resSub','comSub','region','city','area','street','gps','lat','lng','bed','bath','wash','floors','floorArea','land','landSqm','txType','txDate','term','termUnit','interest','titleStatus','arms','amount','amountUsd','desc','source','dataType','dataSubtype','purposeOfValuation','basisOfValue','methodOfValuation','marketRent','valuationNotes','reportFingerprint','contributorCode','extractedFromReport'];
+  const allowed = ['name','developer','type','resSub','comSub','region','city','area','street','gps','lat','lng','bed','bath','wash','floors','floorArea','land','landSqm','txType','txDate','term','termUnit','interest','titleStatus','arms','amount','amountUsd','desc','source','dataType','dataSubtype','purposeOfValuation','basisOfValue','methodOfValuation','marketRent','valuationNotes','reportFingerprint','contributorCode','extractedFromReport','positionNote'];
   const out = {};
   for(const k of allowed){ if(raw[k] !== undefined) out[k] = raw[k]; }
   out.name = String(out.name || '').slice(0, 120);
@@ -1854,7 +1910,7 @@ function sanitizeImportedRecord(raw){
   out.txType = (out.txType === 'Rental') ? 'Rental' : 'Sale';
   out.type = (out.type === 'Residential' || out.type === 'Commercial') ? out.type : '';
   out.dataType = ['Actual Transaction','Asking Price','Valuation Opinion'].includes(out.dataType) ? out.dataType : '';
-  const num = (v, min, max) => { const n = Number(v); return (!isNaN(n) && n >= min && n <= max) ? n : null; };
+  const num = (v, min, max) => { if(v == null || v === '') return null; const n = Number(v); return (!isNaN(n) && n >= min && n <= max) ? n : null; };
   out.lat = num(out.lat, -1.5, 11.5); out.lng = num(out.lng, -3.5, 1.5);
   out.bed = num(out.bed, 0, 20); out.bath = num(out.bath, 0, 20); out.wash = num(out.wash, 0, 20); out.floors = num(out.floors, 0, 50);
   out.floorArea = num(out.floorArea, 1, 100000); out.land = num(out.land, 0.01, 10000);
@@ -1966,7 +2022,7 @@ window.addEventListener('fb-ready', () => {
 
   onAuthStateChanged(auth, async (user) => {
     currentUser = user || null;
-    isAdmin = false; isEditor = false;
+    isAdmin = false; isEditor = false; isContributor = false; myContributorCode = '';
     if(user){
       try {
         const userRef = doc(db, 'users', user.uid);
@@ -1975,6 +2031,8 @@ window.addEventListener('fb-ready', () => {
           const role = snap.data().role;
           isAdmin = role === 'admin';
           isEditor = role === 'editor';
+          isContributor = role === 'contributor';
+          myContributorCode = snap.data().contributorCode || '';
         } else {
           await setDoc(userRef, {
             email: user.email || '',
@@ -2026,6 +2084,7 @@ function updateAuthUI(){
     let badge = '';
     if(isAdmin) badge = '<span class="badge admin">ADMIN</span>';
     else if(isEditor) badge = '<span class="badge editor">EDITOR</span>';
+    else if(isContributor) badge = '<span class="badge contributor">CONTRIBUTOR</span>';
     else badge = '<span class="badge viewer">VIEWER</span>';
     box.innerHTML = `
       <div class="auth-email">${escapeHtml(currentUser.email || currentUser.displayName || 'user')} ${badge}</div>
@@ -2097,7 +2156,7 @@ async function renderManageUsers(){
     }
     users.sort((a, b) => (a.email || '').localeCompare(b.email || ''));
     body.innerHTML = `
-      <div style="font-size:12px;color:#666;margin-bottom:12px">Promote or demote users. Role changes take effect on their next page load.</div>
+      <div style="font-size:12px;color:#666;margin-bottom:12px">Promote or demote users. Role changes take effect on their next page load. <b>Contributors</b> can send valuation reports and see Market Analysis. Give each one a contributor code. To take the privilege away, change them back to Viewer.</div>
       <table style="width:100%;border-collapse:collapse;font-size:12px">
         <thead>
           <tr style="background:#f5f7fa">
@@ -2112,12 +2171,14 @@ async function renderManageUsers(){
               <td style="padding:8px;border-bottom:1px solid #f0f3f6">${escapeHtml(u.email || u.displayName || u.uid)}</td>
               <td style="padding:8px;border-bottom:1px solid #f0f3f6">
                 <span class="badge ${u.role || 'viewer'}">${(u.role || 'viewer').toUpperCase()}</span>
+                ${u.role === 'contributor' ? `<div style="margin-top:4px"><input placeholder="Contributor code" title="Code that marks this contributor's records without naming them" value="${escapeHtml(u.contributorCode || '')}" maxlength="20" style="font-size:11px;padding:3px 6px;border:1px solid #ccc;border-radius:5px;width:120px" onchange="setContributorCode('${u.uid}', this.value)"></div>` : ''}
               </td>
               <td style="padding:8px;border-bottom:1px solid #f0f3f6;text-align:right">
                 ${u.uid === currentUser.uid ? '<span style="color:#999;font-size:11px">(you)</span>' : `
                   <select onchange="changeUserRole('${u.uid}', this.value)" style="font-size:11px;padding:3px 6px;border-radius:5px;border:1px solid #ccc">
                     <option value="">—</option>
                     <option value="viewer" ${u.role === 'viewer' ? 'disabled' : ''}>Viewer</option>
+                    <option value="contributor" ${u.role === 'contributor' ? 'disabled' : ''}>Contributor</option>
                     <option value="editor" ${u.role === 'editor' ? 'disabled' : ''}>Editor</option>
                     <option value="admin"  ${u.role === 'admin'  ? 'disabled' : ''}>Admin</option>
                   </select>
@@ -2138,9 +2199,15 @@ window.changeUserRole = async function(uid, newRole){
   if(!isAdmin){ toast('Admin required'); return; }
   if(!confirm(`Change this user's role to ${newRole}?`)) return;
   try {
+    let viaFunction = false;
     if(window.FB.functions && window.FB.httpsCallable){
-      const fn = window.FB.httpsCallable(window.FB.functions, 'setUserRole');
-      await fn({ uid, role: newRole });
+      try {
+        const fn = window.FB.httpsCallable(window.FB.functions, 'setUserRole');
+        await fn({ uid, role: newRole });
+        viaFunction = true;
+      } catch(err){ console.warn('setUserRole function unavailable, saving the role directly:', err.message); }
+    }
+    if(viaFunction){
       toast(`Role changed to ${newRole}. User must refresh.`);
     } else {
       await window.FB.updateDoc(window.FB.doc(window.FB.db, 'users', uid), {
@@ -2355,6 +2422,7 @@ async function submitReportRequest(){
     reviewedByEmail: '',
     rejectionNote: '',
     censoredFields: [],
+    censorFields: { requesterName: true, requesterContact: true, reason: true },   // required by the Firestore rules
     extraRedactions: [],
     releasedSnapshot: null
   };
@@ -3407,7 +3475,7 @@ updatePermissions();
     o.marketRent = r.market_rent;
     o.txType = o.basisOfValue === "Market Rent" || o.basisOfValue === "Rental Value" || (!r.market_value && r.market_rent) ? "Rental" : (r.market_value || o.basisOfValue ? "Sale" : "");
     if (r.currency === "USD") { o.amountUsd = r.market_value; o.amount = null; } else { o.amount = r.market_value; o.amountUsd = null; }
-    if (o.txType === "Rental" && !o.amount && r.market_rent) o.amount = r.market_rent;
+    if (o.txType === "Rental" && !o.amount && r.market_rent) o.amount = round(r.market_rent / 12, 2);   // map rentals are per month
     o.desc = r.brief_description ? deidentify(r.brief_description, ctx.extraTerms).trim() : "";
     o.forcedSale = r.forced_sale_value; o.allMethods = r.valuation_method; o.currency = r.currency;
     return o;
@@ -3736,8 +3804,11 @@ async function vxOpen(){
     ? '⚠️ <b>Sign in first.</b> You can read reports now, but you need to be signed in to send them.'
     : canEdit()
       ? 'Read your valuation reports, check what was found, and add them to the market data map. Each correction you make teaches the system, so it gets more accurate over time.'
-      : 'Read your valuation reports and check what was found. Records you send go to an editor for approval before they appear on the map.';
+      : isContributor
+        ? `You are a contributor${myContributorCode ? ' (code <b>' + escapeHtml(myContributorCode) + '</b>)' : ''}. Read your valuation reports and check what was found. Records you send go to an editor for approval. In return you can see the figures under <b>Market Analysis</b>.`
+        : 'Read your valuation reports and check what was found. Records you send go to an editor for approval before they appear on the map.';
   if(!vxSettings.contributor_code && canEdit()) setTimeout(vxOpenSettings, 300);
+  applyTips();
   await vxPullModel();
   await vxRefresh();
 }
@@ -3842,7 +3913,7 @@ const VX_FIELDS = [
   ['txDate', 'Valuation date', 'date'],
   ['term', 'Unexpired term (years)', 'number'],
   ['interest', 'Interest', 'select', { opts: () => VXE.OPTIONS.interest }],
-  ['amount', 'Value (GHS)', 'number'], ['amountUsd', 'Value (USD)', 'number'],
+  ['amount', 'Value (GHS)', 'number', { hint: 'For rentals: rent per month' }], ['amountUsd', 'Value (USD)', 'number'],
   ['purposeOfValuation', 'Purpose of valuation', 'select', { opts: () => VXE.OPTIONS.purposeOfValuation }],
   ['basisOfValue', 'Basis of value', 'select', { opts: () => VXE.OPTIONS.basisOfValue }],
   ['methodOfValuation', 'Method of valuation', 'select', { opts: () => VXE.OPTIONS.methodOfValuation }],
@@ -3961,7 +4032,7 @@ function vxBuildRecord(v, fp){
     dataSubtype: v.basisOfValue ? 'Basis' : v.purposeOfValuation ? 'Purpose' : v.methodOfValuation ? 'Method' : 'Basis',
     purposeOfValuation: v.purposeOfValuation || '', basisOfValue: v.basisOfValue || '', methodOfValuation: v.methodOfValuation || '',
     marketRent: num(v.marketRent, 0, 1e11), valuationNotes: (v.valuationNotes || '').slice(0, 2000),
-    reportFingerprint: fp || '', contributorCode: vxSettings.contributor_code || '', extractedFromReport: true,
+    reportFingerprint: fp || '', contributorCode: (isContributor && myContributorCode) || vxSettings.contributor_code || '', extractedFromReport: true,
     createdAt: now, updatedAt: now, updatedBy: currentUser ? currentUser.email : ''
   };
   return { rec };
@@ -3991,6 +4062,14 @@ async function vxReviewDone(action){
   const rec = built.rec;
   const pv = item.pred.values;
   v.posExact = (pv.posNote || '').startsWith('From') || v.lat !== pv.lat || v.lng !== pv.lng;
+  if(rec.gps && !v.posExact){   // a pin from the GPS code beats the area centre
+    const r = await gpsToLatLng(rec.gps);
+    if(r){ rec.lat = r.lat; rec.lng = r.lng; rec.positionNote = r.note; v.lat = r.lat; v.lng = r.lng; v.posExact = r.how === 'exact'; }
+  } else if(!v.posExact && pv.posNote) rec.positionNote = pv.posNote;
+  const fixedArea = checkArea(rec.area, rec.region);
+  if(fixedArea === null) return;
+  rec.area = fixedArea; v.area = fixedArea;
+  if(!qualityCheck(rec)) return;
   try {
     if(canEdit()){
       await window.FB.setDoc(window.FB.doc(window.FB.db, 'properties', rec.id), vxClean(rec), { merge: true });
@@ -4119,6 +4198,519 @@ function vxClosePanel(){ document.getElementById('vxPanel').classList.remove('op
   ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
   drop.addEventListener('drop', e => vxAddFiles([...e.dataTransfer.files]));
 })();
+
+</script>
+<script>
+
+/* =====================================================
+   DATABASE IMPROVEMENTS
+   1. Pins from Ghana Post GPS codes
+   2. Data quality: area list, duplicates, unusual prices
+   3. Market analysis (contributors, editors, admins)
+   4. Change history
+   5. Contributor privilege (set by admin in Manage Users)
+   6. Tooltips
+   ===================================================== */
+
+/* ---------- 1. Ghana Post GPS → map position ---------- */
+// First letter of a GhanaPost code = region (codes predate the 2019 regions)
+const GP_REGION_LETTER = { A: ['Ashanti'], B: ['Bono', 'Bono East', 'Ahafo'], C: ['Central'], E: ['Eastern'], G: ['Greater Accra'],
+  N: ['Northern', 'Savannah', 'North East'], U: ['Upper East'], X: ['Upper West'], V: ['Volta', 'Oti'], W: ['Western', 'Western North'] };
+const GP_LOOKUP_URL = 'https://ghanapostgps.sperixlabs.org/get-location';   // community service; may be unavailable
+const LS_GP = 'gp_cache_v1';
+let gpCache = {}; try { gpCache = JSON.parse(localStorage.getItem(LS_GP)) || {}; } catch(e){}
+const gpNorm = c => String(c || '').toUpperCase().replace(/\s+/g, '').trim();
+const inGhana = (lat, lng) => lat >= 4.5 && lat <= 11.3 && lng >= -3.4 && lng <= 1.3;
+async function gpsOnline(code){
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 7000);
+  try {
+    const r = await fetch(GP_LOOKUP_URL, { method: 'POST', body: new URLSearchParams({ address: code }), signal: ctl.signal });
+    const j = await r.json();
+    const row = j && j.found && j.data && j.data.Table && j.data.Table[0];
+    if(row){ const lat = Number(row.CenterLatitude), lng = Number(row.CenterLongitude); if(inGhana(lat, lng)) return { lat: +lat.toFixed(6), lng: +lng.toFixed(6), how: 'exact', note: 'From the Ghana Post GPS code' }; }
+  } catch(e){ /* offline, blocked or not found: fall back below */ } finally { clearTimeout(t); }
+  return null;
+}
+function gpsEstimate(code){
+  const avg = list => list.length ? { lat: +(list.reduce((s, p) => s + p.lat, 0) / list.length).toFixed(5), lng: +(list.reduce((s, p) => s + p.lng, 0) / list.length).toFixed(5) } : null;
+  const pinned = props.filter(p => p.lat != null && p.lng != null && p.gps);
+  const district = code.slice(0, 6);   // e.g. GA-183
+  let e = avg(pinned.filter(p => gpNorm(p.gps).startsWith(district)));
+  if(e) return Object.assign(e, { how: 'estimate', note: `Estimated from other records in GPS area ${district}` });
+  e = avg(pinned.filter(p => gpNorm(p.gps).slice(0, 2) === code.slice(0, 2)));
+  if(e) return Object.assign(e, { how: 'estimate', note: `Estimated from other records with code ${code.slice(0, 2)}` });
+  const reg = (GP_REGION_LETTER[code[0]] || [])[0];
+  const cities = reg && GH_LOCS[reg];
+  if(cities){ const area = Object.values(Object.values(cities)[0])[0]; const pt = Object.values(area)[0]; return { lat: pt[0], lng: pt[1], how: 'region', note: `Rough: centre of ${reg} region` }; }
+  return null;
+}
+async function gpsToLatLng(code){
+  code = gpNorm(code);
+  if(!/^[A-Z]{2}-\d{3,4}-\d{3,4}$/.test(code)) return null;
+  if(gpCache[code]) return gpCache[code];
+  const r = await gpsOnline(code);
+  if(r){ gpCache[code] = r; try { localStorage.setItem(LS_GP, JSON.stringify(gpCache)); } catch(e){} return r; }
+  return gpsEstimate(code);
+}
+function gpsRegionMismatch(gps, region){
+  const code = gpNorm(gps); if(!code || !region) return false;
+  const regs = GP_REGION_LETTER[code[0]]; return !!regs && !regs.includes(region);
+}
+async function editorPinFromGps(){
+  const code = document.getElementById('eGps').value;
+  const hint = document.getElementById('gpsHint');
+  if(!code){ toast('Type the Ghana Post GPS code first'); return; }
+  hint.textContent = 'Looking up…';
+  const r = await gpsToLatLng(code);
+  if(!r){ hint.textContent = 'Could not find a position for this code'; return; }
+  document.getElementById('eLat').value = r.lat; document.getElementById('eLng').value = r.lng;
+  hint.textContent = '📍 ' + r.note; hint.className = 'hint-line' + (r.how === 'exact' ? ' ok' : '');
+}
+// Area centre from the built-in list, the records, and what the extractor has learned
+function areaCentre(area, region){
+  const k = (area || '').toLowerCase().trim(); if(!k) return null;
+  const pts = props.filter(p => p.lat != null && (p.area || '').toLowerCase().trim() === k && (!region || p.region === region));
+  if(pts.length) return { lat: +(pts.reduce((s, p) => s + p.lat, 0) / pts.length).toFixed(5), lng: +(pts.reduce((s, p) => s + p.lng, 0) / pts.length).toFixed(5), note: 'Centre of other ' + area + ' records' };
+  for(const [reg, cities] of Object.entries(GH_LOCS)) for(const areas of Object.values(cities)) for(const [a, streets] of Object.entries(areas))
+    if(a.toLowerCase() === k && (!region || reg === region)){ const pt = Object.values(streets)[0]; return { lat: pt[0], lng: pt[1], note: 'Centre of ' + a }; }
+  return null;
+}
+async function pinMissingPositions(){
+  if(!canEdit()){ toast('Editor or admin required'); return; }
+  const todo = props.filter(p => p.lat == null || p.lng == null);
+  if(!todo.length){ toast('Every record already has a pin'); return; }
+  if(!confirm(`${todo.length} record(s) have no map position. Find positions from their GPS codes or areas now?`)) return;
+  let done = 0, failed = 0;
+  for(const p of todo){
+    let r = p.gps ? await gpsToLatLng(p.gps) : null;
+    if(!r) r = areaCentre(p.area, p.region);
+    if(!r){ failed++; continue; }
+    try {
+      await window.FB.updateDoc(window.FB.doc(window.FB.db, 'properties', p.id), { lat: r.lat, lng: r.lng, positionNote: r.note, updatedAt: new Date().toISOString(), updatedBy: currentUser ? currentUser.email : '' });
+      done++;
+    } catch(e){ failed++; }
+  }
+  toast(`📍 Pinned ${done} record(s)` + (failed ? `, ${failed} still need a position` : ''));
+  if(document.getElementById('dqModal').classList.contains('open')) openDataQuality();
+}
+
+/* ---------- 2. Data quality ---------- */
+const lev = (a, b) => {   // edit distance, for "did you mean"
+  a = a.toLowerCase(); b = b.toLowerCase();
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for(let j = 1; j <= b.length; j++) d[0][j] = j;
+  for(let i = 1; i <= a.length; i++) for(let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+};
+const areaKey = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+function knownAreas(){
+  const m = new Map();   // key → { name, region, n }
+  for(const [reg, cities] of Object.entries(GH_LOCS)) for(const areas of Object.values(cities)) for(const a of Object.keys(areas)) m.set(areaKey(a), { name: a, region: reg, n: 100 });
+  try { for(const [reg, cities] of Object.entries(getLocs())) for(const areas of Object.values(cities || {})) for(const a of Object.keys(areas || {})) if(!m.has(areaKey(a))) m.set(areaKey(a), { name: a, region: reg, n: 50 }); } catch(e){}
+  for(const p of props){ const k = areaKey(p.area); if(!k) continue; const e = m.get(k); if(e) e.n++; else m.set(k, { name: p.area, region: p.region, n: 1 }); }
+  return m;
+}
+// Returns the area name to use, or null if the person cancelled
+function checkArea(area, region){
+  const k = areaKey(area); if(!k) return area;
+  const m = knownAreas();
+  if(m.has(k)) return m.get(k).name;   // same name, standard spelling
+  let best = null;
+  for(const [key, e] of m){ if(region && e.region && e.region !== region) continue; const d = lev(k, key); if(d <= (k.length > 6 ? 2 : 1) && (!best || d < best[0])) best = [d, e.name]; }
+  if(best){
+    if(confirm(`"${area}" looks like the known area "${best[1]}". Use "${best[1]}"?\n\nOK = use ${best[1]}   ·   Cancel = keep "${area}" as a new area`)) return best[1];
+  }
+  const tidy = area.trim().replace(/\s+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  return confirm(`"${tidy}" is a new area that is not on the list yet. Add it?`) ? tidy : null;
+}
+// Price per square metre (or per acre for land without buildings), per year for rents
+function unitPrice(p){
+  if(p.amount == null || p.amount <= 0) return null;
+  const annual = p.txType === 'Rental' ? p.amount * 12 : p.amount;   // rental amounts are per month
+  if(p.floorArea > 0) return { v: annual / p.floorArea, unit: p.txType === 'Rental' ? 'GHS/sqm/yr' : 'GHS/sqm', kind: p.txType + '|sqm' };
+  if(p.land > 0 && p.txType === 'Sale') return { v: p.amount / p.land, unit: 'GHS/acre', kind: 'Sale|acre' };
+  return null;
+}
+const median = xs => { if(!xs.length) return null; const s = [...xs].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+function outlierInfo(p, pool){
+  const u = unitPrice(p); if(!u) return null;
+  pool = pool || props;
+  const same = q => q.id !== p.id && unitPrice(q) && unitPrice(q).kind === u.kind;
+  let peers = pool.filter(q => same(q) && areaKey(q.area) === areaKey(p.area)), where = p.area;
+  if(peers.length < 4){ peers = pool.filter(q => same(q) && q.region === p.region); where = p.region; }
+  if(peers.length < 4) return null;
+  const med = median(peers.map(q => unitPrice(q).v));
+  const ratio = u.v / med;
+  if(ratio > 2.5 || ratio < 0.4) return { ratio, med, v: u.v, unit: u.unit, where, n: peers.length,
+    text: `${Math.round(u.v).toLocaleString()} ${u.unit} is ${ratio > 1 ? ratio.toFixed(1) + '× above' : (1 / ratio).toFixed(1) + '× below'} the ${where} median of ${Math.round(med).toLocaleString()} (${peers.length} records)` };
+  return null;
+}
+function findDuplicates(rec, pool){
+  pool = (pool || props).filter(q => q.id !== rec.id);
+  const days = (a, b) => (a && b) ? Math.abs(new Date(a) - new Date(b)) / 864e5 : 999;
+  const close = (a, b, tol) => a != null && b != null && Math.abs(a - b) <= Math.max(1, Math.abs(b) * tol);
+  return pool.filter(q =>
+    (rec.reportFingerprint && q.reportFingerprint === rec.reportFingerprint) ||
+    (rec.gps && q.gps && gpNorm(q.gps) === gpNorm(rec.gps) && q.txType === rec.txType && days(q.txDate, rec.txDate) <= 31) ||
+    (areaKey(q.area) === areaKey(rec.area) && q.type === rec.type && q.txType === rec.txType && close(q.amount, rec.amount, 0.02) &&
+      days(q.txDate, rec.txDate) <= 31 && (rec.floorArea == null || close(q.floorArea, rec.floorArea, 0.05))));
+}
+// Runs before any save. Returns false if the person stopped the save.
+function qualityCheck(rec){
+  const dups = findDuplicates(rec);
+  if(dups.length && !confirm(`⚠️ This looks like a record that is already on the map:\n\n${dups.slice(0, 3).map(d => '• ' + d.name + ' (' + (d.area || '') + ', ' + (d.txDate || 'no date') + ')').join('\n')}\n\nSave it anyway?`)) return false;
+  const o = outlierInfo(rec);
+  if(o && !confirm(`⚠️ Unusual price: ${o.text}.\n\nCheck the amount, floor area and land size. Save anyway?`)) return false;
+  if(gpsRegionMismatch(rec.gps, rec.region) && !confirm(`⚠️ The GPS code ${rec.gps} belongs to ${GP_REGION_LETTER[gpNorm(rec.gps)[0]].join(' / ')}, but the region says ${rec.region}. Save anyway?`)) return false;
+  return true;
+}
+// Wrap the map editor's save with the checks
+const _origSaveEditor = saveEditor;
+saveEditor = async function(){
+  const g = id => document.getElementById(id);
+  if(g('eArea').value.trim()){
+    const fixed = checkArea(g('eArea').value, g('eRegion').value.trim());
+    if(fixed === null) return;
+    g('eArea').value = fixed;
+  }
+  if(g('eGps').value.trim() && !g('eLat').value.trim()){
+    const r = await gpsToLatLng(g('eGps').value);
+    if(r){ g('eLat').value = r.lat; g('eLng').value = r.lng; toast('📍 ' + r.note); }
+  }
+  const num = id => g(id).value.trim() === '' ? null : Number(g(id).value);
+  const editId = g('editor').dataset.editId;
+  const draft = { id: editId || '_new', area: g('eArea').value.trim(), region: g('eRegion').value.trim(), type: currentType, txType: g('eTxType').value,
+    txDate: g('eTxDate').value, gps: g('eGps').value.trim(), amount: num('eAmount'), floorArea: num('eFloorArea'),
+    land: num(currentType === 'Commercial' ? 'cLand' : 'rLand') };
+  if(!qualityCheck(draft)) return;
+  return _origSaveEditor();
+};
+function onTxTypeChangeAmountHint(){
+  const t = document.getElementById('eTxType').value;
+  const lbl = document.querySelector('#eAmount').closest('.field').querySelector('label');
+  let s = lbl.querySelector('.per'); if(!s){ s = document.createElement('span'); s.className = 'per'; s.style.cssText = 'font-weight:400;color:#888;font-size:10px;margin-left:4px'; lbl.insertBefore(s, lbl.querySelector('.required-star')); }
+  s.textContent = t === 'Rental' ? '(rent per month)' : '(price)';
+}
+document.getElementById('eTxType').addEventListener('change', onTxTypeChangeAmountHint);
+const _origOpenEdit = openEdit;
+openEdit = function(p, pin){ _origOpenEdit(p, pin); if(document.getElementById('editor').classList.contains('open')) onTxTypeChangeAmountHint(); };
+
+function openDataQuality(){
+  const missingPos = props.filter(p => p.lat == null || p.lng == null);
+  const outl = props.map(p => [p, outlierInfo(p)]).filter(x => x[1]);
+  const seen = new Set(), dupGroups = [];
+  for(const p of props){ if(seen.has(p.id)) continue; const d = findDuplicates(p); if(d.length){ const g = [p, ...d]; g.forEach(x => seen.add(x.id)); dupGroups.push(g); } }
+  const mism = props.filter(p => gpsRegionMismatch(p.gps, p.region));
+  const areas = knownAreas(), odd = [];
+  for(const p of props){ const k = areaKey(p.area); for(const [key, e] of areas){ if(key !== k && e.n > (areas.get(k)?.n || 0) && lev(k, key) <= (k.length > 6 ? 2 : 1)){ odd.push([p, e.name]); break; } } }
+  const link = p => `<a href="#" onclick="event.preventDefault();closeDataQuality();openInspector('${p.id}')">${escapeHtml(p.name || p.id)}</a>`;
+  const sec = (title, tip, items, fmt, action) => `<div class="dq-sec"><h4>${title} <span class="dq-n ${items.length ? 'bad' : 'ok'}">${items.length}</span> <span class="tip-i" tabindex="0" data-tip="${escapeHtml(tip)}">i</span></h4>
+    ${items.length ? `<ul>${items.slice(0, 50).map(fmt).join('')}</ul>${items.length > 50 ? `<div class="dq-more">…and ${items.length - 50} more</div>` : ''}` : '<div class="dq-ok">✓ None</div>'}${action || ''}</div>`;
+  document.getElementById('dqBody').innerHTML = `
+    <div class="vx-kpi"><div><b>${props.length}</b>records</div><div><b>${props.length - missingPos.length}</b>with a pin</div><div><b>${outl.length}</b>unusual prices</div><div><b>${dupGroups.length}</b>possible duplicates</div></div>
+    ${sec('📍 No map position', 'Records without latitude and longitude do not show on the map.', missingPos, p => `<li>${link(p)} <small>${escapeHtml(p.gps || 'no GPS code')}</small></li>`,
+      canEdit() && missingPos.length ? '<button class="vx-btn b-green" onclick="pinMissingPositions()">📍 Find positions for all</button>' : '')}
+    ${sec('💰 Unusual prices', 'Price per square metre (or per acre for land) more than 2.5 times above or below the median for the same area or region.', outl, ([p, o]) => `<li>${link(p)} <small>${escapeHtml(o.text)}</small></li>`)}
+    ${sec('👯 Possible duplicates', 'Same report, same GPS code and date, or same area, type, amount and date.', dupGroups, g => `<li>${g.map(link).join(' ↔ ')}</li>`)}
+    ${sec('🔤 Area spellings', 'Areas spelled almost the same as a more common area. Edit the record to use the standard name.', odd, ([p, n]) => `<li>${link(p)} <small>"${escapeHtml(p.area)}" may be "${escapeHtml(n)}"</small></li>`)}
+    ${sec('🧭 GPS code and region disagree', 'The first letter of a Ghana Post GPS code shows the region.', mism, p => `<li>${link(p)} <small>${escapeHtml(p.gps)} vs ${escapeHtml(p.region)}</small></li>`)}`;
+  document.getElementById('dqModal').classList.add('open');
+}
+function closeDataQuality(){ document.getElementById('dqModal').classList.remove('open'); }
+
+/* ---------- 3. Market analysis ---------- */
+function canSeeFigures(){ return isAdmin || isEditor || isContributor; }
+let maState = { region: '', type: '', dataType: '', period: 'all' };
+function openAnalysis(){
+  if(!canSeeFigures()){
+    document.getElementById('maBody').innerHTML = `<div class="vx-intro">📈 <b>Market figures are for contributors.</b><br>Contributors share valuation reports through <b>Send Valuation Reports</b> and in return see median prices, rents and yields for every area. Ask the administrator to make you a contributor.</div>`;
+    document.getElementById('maModal').classList.add('open'); return;
+  }
+  renderAnalysis(); document.getElementById('maModal').classList.add('open');
+}
+function closeAnalysis(){ document.getElementById('maModal').classList.remove('open'); }
+function maFiltered(){
+  const cutoff = { all: null, '12m': 365, '3y': 1095 }[maState.period];
+  return props.filter(p => (!maState.region || p.region === maState.region) && (!maState.type || p.type === maState.type) &&
+    (!maState.dataType || p.dataType === maState.dataType) && (!cutoff || (p.txDate && (Date.now() - new Date(p.txDate)) / 864e5 <= cutoff)));
+}
+const fmt0 = v => v == null ? '–' : Math.round(v).toLocaleString();
+function maRows(list){
+  const groups = new Map();
+  for(const p of list){ const k = (p.area || '—') + '|' + (p.region || ''); if(!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
+  const rows = [];
+  for(const [k, ps] of groups){
+    const [area, region] = k.split('|');
+    const sale = ps.filter(p => p.txType === 'Sale' && unitPrice(p)?.kind === 'Sale|sqm').map(p => unitPrice(p).v);
+    const rent = ps.filter(p => p.txType === 'Rental' && unitPrice(p)?.kind === 'Rental|sqm').map(p => unitPrice(p).v);
+    const land = ps.filter(p => unitPrice(p)?.kind === 'Sale|acre').map(p => unitPrice(p).v);
+    const ms = median(sale), mr = median(rent);
+    rows.push({ area, region, n: ps.length, saleN: sale.length, sale: ms, rentN: rent.length, rent: mr, landN: land.length, land: median(land), yld: ms && mr ? mr / ms : null });
+  }
+  return rows.sort((a, b) => b.n - a.n);
+}
+function maTrend(list, kind){
+  const by = new Map();
+  for(const p of list){ const u = unitPrice(p); if(!u || u.kind !== kind || !p.txDate) continue; const y = p.txDate.slice(0, 4); if(!by.has(y)) by.set(y, []); by.get(y).push(u.v); }
+  return [...by.entries()].sort().map(([y, v]) => ({ x: y, y: median(v), n: v.length }));
+}
+function maChart(points, color, unit, title){
+  if(points.length < 2) return `<div class="ma-chart"><div class="ma-ct">${title}</div><div class="ma-empty">Needs records from at least two years.</div></div>`;
+  const W = 340, H = 170, L = 52, R = 12, T = 12, B = 26;
+  const ys = points.map(p => p.y), max = Math.max(...ys) * 1.1;
+  const x = i => L + (W - L - R) * (points.length === 1 ? 0.5 : i / (points.length - 1)), y = v => H - B - (H - T - B) * (v / max);
+  const ticks = [0, max / 2, max].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#e8ecf0"/><text x="${L - 6}" y="${y(v) + 3}" text-anchor="end" font-size="9.5" fill="#6b7480">${v >= 1e6 ? (v / 1e6).toFixed(1) + 'm' : v >= 1e3 ? Math.round(v / 1e3) + 'k' : Math.round(v)}</text>`).join('');
+  const path = points.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.y).toFixed(1)).join(' ');
+  const dots = points.map((p, i) => `<g class="ma-pt"><circle cx="${x(i)}" cy="${y(p.y)}" r="12" fill="transparent"/><circle cx="${x(i)}" cy="${y(p.y)}" r="4" fill="${color}" stroke="#fff" stroke-width="2"/><title>${p.x}: median ${fmt0(p.y)} ${unit} (${p.n} record${p.n === 1 ? '' : 's'})</title></g>
+    <text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="9.5" fill="#6b7480">${p.x}</text>`).join('');
+  return `<div class="ma-chart"><div class="ma-ct">${title}</div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${escapeHtml(title)}">${ticks}<path d="${path}" fill="none" stroke="${color}" stroke-width="2"/>${dots}</svg></div>`;
+}
+function renderAnalysis(){
+  const list = maFiltered();
+  const rows = maRows(list);
+  const allSale = list.map(unitPrice).filter(u => u && u.kind === 'Sale|sqm').map(u => u.v);
+  const allRent = list.map(unitPrice).filter(u => u && u.kind === 'Rental|sqm').map(u => u.v);
+  const ms = median(allSale), mr = median(allRent);
+  const sel = (key, opts, label) => `<select onchange="maState.${key}=this.value;renderAnalysis()" title="${label}"><option value="">${label}: all</option>${opts.map(o => `<option${maState[key] === o ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
+  document.getElementById('maBody').innerHTML = `
+    <div class="ma-filters">${sel('region', REGIONS, 'Region')}${sel('type', ['Residential', 'Commercial'], 'Type')}${sel('dataType', ['Actual Transaction', 'Asking Price', 'Valuation Opinion'], 'Data')}
+      <select onchange="maState.period=this.value;renderAnalysis()" title="Time period"><option value="all"${maState.period === 'all' ? ' selected' : ''}>All dates</option><option value="12m"${maState.period === '12m' ? ' selected' : ''}>Last 12 months</option><option value="3y"${maState.period === '3y' ? ' selected' : ''}>Last 3 years</option></select></div>
+    <div class="vx-kpi">
+      <div data-tip="Records that match the filters."><b>${list.length}</b>records</div>
+      <div data-tip="Middle value of sale price divided by floor area."><b>${fmt0(ms)}</b>median sale GHS per sqm</div>
+      <div data-tip="Middle value of yearly rent (monthly × 12) divided by floor area."><b>${fmt0(mr)}</b>median rent GHS per sqm per year</div>
+      <div data-tip="Median yearly rent per sqm ÷ median sale price per sqm. A rough gross yield, before costs."><b>${ms && mr ? (mr / ms * 100).toFixed(1) + '%' : '–'}</b>gross rental yield</div>
+    </div>
+    <div class="ma-charts">${maChart(maTrend(list, 'Sale|sqm'), '#0d652d', 'GHS/sqm', 'Median sale price per sqm, by year')}${maChart(maTrend(list, 'Rental|sqm'), '#1a4d8f', 'GHS/sqm/yr', 'Median rent per sqm per year, by year')}</div>
+    <table class="vx-table ma-table"><thead><tr><th>Area</th><th>Region</th><th data-tip="All records in this area">Records</th><th data-tip="Median sale price ÷ floor area">Sale GHS/sqm</th><th data-tip="Median yearly rent ÷ floor area">Rent GHS/sqm/yr</th><th data-tip="Rent per sqm ÷ sale price per sqm">Yield</th><th data-tip="Median price per acre for land sales without floor area">Land GHS/acre</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${escapeHtml(r.area)}</td><td>${escapeHtml(r.region)}</td><td>${r.n}</td>
+      <td class="${r.saleN && r.saleN < 3 ? 'few' : ''}">${fmt0(r.sale)}${r.saleN ? ` <small>(${r.saleN})</small>` : ''}</td>
+      <td class="${r.rentN && r.rentN < 3 ? 'few' : ''}">${fmt0(r.rent)}${r.rentN ? ` <small>(${r.rentN})</small>` : ''}</td>
+      <td>${r.yld ? (r.yld * 100).toFixed(1) + '%' : '–'}</td><td class="${r.landN && r.landN < 3 ? 'few' : ''}">${fmt0(r.land)}${r.landN ? ` <small>(${r.landN})</small>` : ''}</td></tr>`).join('') || '<tr><td colspan="7">No records match.</td></tr>'}
+    </tbody></table>
+    <div class="ma-note">Numbers in brackets are how many records each median uses. Grey figures rest on fewer than 3 records. Rental amounts are treated as rent per month.</div>`;
+}
+function exportAnalysisCSV(){
+  const rows = maRows(maFiltered());
+  const head = ['Area', 'Region', 'Records', 'Median sale GHS/sqm', 'Sale records', 'Median rent GHS/sqm/yr', 'Rent records', 'Gross yield %', 'Median land GHS/acre', 'Land records'];
+  const csv = [head].concat(rows.map(r => [r.area, r.region, r.n, r.sale && Math.round(r.sale), r.saleN, r.rent && Math.round(r.rent), r.rentN, r.yld && (r.yld * 100).toFixed(2), r.land && Math.round(r.land), r.landN]))
+    .map(r => r.map(v => { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',')).join('\r\n');
+  downloadBlob('﻿' + csv, 'market-analysis.csv', 'text/csv');
+}
+
+/* ---------- 4. Change history ---------- */
+const HIST_SKIP = new Set(['updatedAt', 'createdAt', 'updatedBy', 'id']);
+function refPath(ref){ return ref && (ref.path || (ref.col ? ref.col + '/' + ref.id : '')); }
+function diffRecords(before, after){
+  const ch = {};
+  const keys = new Set([...Object.keys(before || {}), ...Object.keys(after || {})]);
+  for(const k of keys){
+    if(HIST_SKIP.has(k)) continue;
+    const a = before ? before[k] : undefined, b = after ? after[k] : undefined;
+    if(after && !(k in after)) continue;   // merge writes leave other fields as they were
+    const na = a === undefined || a === '' ? null : a, nb = b === undefined || b === '' ? null : b;
+    if(JSON.stringify(na) !== JSON.stringify(nb)) ch[k] = { from: na, to: nb };
+  }
+  return ch;
+}
+async function logHistory(id, action, before, after){
+  try {
+    const changes = action === 'delete' ? {} : diffRecords(before, after);
+    if(action === 'update' && !Object.keys(changes).length) return;
+    await window.FB._addDocRaw(window.FB.collection(window.FB.db, 'propertyHistory'), JSON.parse(JSON.stringify({
+      propertyId: id, propertyName: (after && after.name) || (before && before.name) || '', action, changes,
+      by: currentUser ? (currentUser.email || currentUser.uid) : 'unknown', byUid: currentUser ? currentUser.uid : '', at: new Date().toISOString()
+    })));
+  } catch(e){ console.warn('History not saved:', e.message); }
+}
+window.addEventListener('fb-ready', () => {
+  const FB = window.FB;
+  if(FB._wrapped) return; FB._wrapped = true;
+  const setDoc0 = FB.setDoc, updateDoc0 = FB.updateDoc, deleteDoc0 = FB.deleteDoc;
+  FB._addDocRaw = FB.addDoc;
+  const isProp = ref => (refPath(ref) || '').startsWith('properties/');
+  const idOf = ref => refPath(ref).split('/')[1];
+  FB.setDoc = async (ref, data, opts) => {
+    const before = isProp(ref) ? props.find(p => p.id === idOf(ref)) : null;
+    const r = await setDoc0(ref, data, opts);
+    if(isProp(ref)) logHistory(idOf(ref), before ? 'update' : 'create', before ? JSON.parse(JSON.stringify(before)) : null, data);
+    return r;
+  };
+  FB.updateDoc = async (ref, data) => {
+    const before = isProp(ref) ? props.find(p => p.id === idOf(ref)) : null;
+    const r = await updateDoc0(ref, data);
+    if(isProp(ref)) logHistory(idOf(ref), 'update', before ? JSON.parse(JSON.stringify(before)) : null, data);
+    return r;
+  };
+  FB.deleteDoc = async ref => {
+    const before = isProp(ref) ? props.find(p => p.id === idOf(ref)) : null;
+    const r = await deleteDoc0(ref);
+    if(isProp(ref)) logHistory(idOf(ref), 'delete', before ? JSON.parse(JSON.stringify(before)) : null, null);
+    return r;
+  };
+});
+const HIST_LABELS = { name: 'Name', developer: 'Developer', type: 'Type', resSub: 'Sub-type', comSub: 'Sub-type', region: 'Region', city: 'City', area: 'Area', street: 'Street', gps: 'GPS code',
+  lat: 'Latitude', lng: 'Longitude', bed: 'Bedrooms', bath: 'Bathrooms', wash: 'Washrooms', floors: 'Floors', floorArea: 'Floor area', land: 'Land (acres)', landSqm: 'Land (sqm)',
+  txType: 'Transaction', txDate: 'Date', term: 'Term', interest: 'Interest', titleStatus: 'Title', arms: "Arm's length", amount: 'Amount GHS', amountUsd: 'Amount USD', desc: 'Description',
+  source: 'Source', dataType: 'Data type', purposeOfValuation: 'Purpose', basisOfValue: 'Basis', methodOfValuation: 'Method', marketRent: 'Market rent', valuationNotes: 'Notes' };
+function histHtml(rows, showName){
+  if(!rows.length) return '<p>No changes recorded yet. Changes are recorded from now on.</p>';
+  const v = x => x == null ? '<i>empty</i>' : escapeHtml(typeof x === 'number' ? x.toLocaleString() : String(x)).slice(0, 120);
+  return rows.map(h => {
+    const ch = Object.entries(h.changes || {}).filter(([k]) => !['positionNote', 'reportFingerprint', 'extractedFromReport', 'contributorCode', 'dataSubtype', 'termUnit'].includes(k) || h.action === 'update');
+    return `<div class="hist-row"><div class="hist-head"><b>${{ create: '➕ Added', update: '✏️ Changed', delete: '🗑 Deleted' }[h.action] || h.action}</b>${showName ? ' · ' + escapeHtml(h.propertyName || h.propertyId) : ''}
+      <span>${escapeHtml(h.by)} · ${escapeHtml((h.at || '').replace('T', ' ').slice(0, 16))}</span></div>
+      ${h.action === 'update' ? `<ul>${ch.map(([k, c]) => `<li>${escapeHtml(HIST_LABELS[k] || k)}: ${v(c.from)} → ${v(c.to)}</li>`).join('')}</ul>` : ''}</div>`;
+  }).join('');
+}
+async function openHistory(propertyId){
+  if(!canEdit()){ toast('Editor or admin required'); return; }
+  const { getDocs, collection, query, where, db } = window.FB;
+  let rows = [];
+  try {
+    const q = propertyId ? query(collection(db, 'propertyHistory'), where('propertyId', '==', propertyId)) : collection(db, 'propertyHistory');
+    rows = (await getDocs(q)).docs.map(d => d.data()).sort((a, b) => (b.at || '').localeCompare(a.at || '')).slice(0, 200);
+  } catch(e){ toast('Could not load history: ' + e.message); return; }
+  const p = propertyId && props.find(x => x.id === propertyId);
+  vxShowPanel(propertyId ? '🕘 History: ' + (p ? p.name : propertyId) : '🕘 Latest changes (all records)', histHtml(rows, !propertyId));
+}
+function openBackupHelp(){
+  vxShowPanel('💾 Automatic backups', `
+    <p style="font-size:12.5px">Firestore can back up the whole database by itself every day or week. This needs the Firebase <b>Blaze</b> (pay as you go) plan. Backups are kept for up to 14 weeks.</p>
+    <ol class="help-ol">
+      <li>Open the <a href="https://console.cloud.google.com/firestore/databases?project=property-databhub-gh" target="_blank" rel="noopener">Firestore databases page in Google Cloud console</a> and sign in with the account that owns the Firebase project.</li>
+      <li>In the row for the <b>(default)</b> database, under <b>Scheduled backups</b>, click <b>Edit settings</b> (or <b>View backups</b>, then <b>Edit</b>).</li>
+      <li>Choose <b>Daily</b> (or <b>Weekly</b> and a day).</li>
+      <li>Set how long to keep each backup, for example <b>14 weeks</b>, and click <b>Save</b>.</li>
+      <li>To restore later, open the same page, choose <b>View backups</b>, pick a date and restore it into a new database.</li>
+    </ol>
+    <p style="font-size:12px;color:#555">You can also download a copy at any time with <b>Backup (JSON)</b> in the menu. The change history keeps a record of who changed what, so single mistakes can be put right without a full restore.</p>`);
+}
+
+/* ---------- inspector additions: quality flags and history ---------- */
+const _origOpenInspector = openInspector;
+openInspector = function(id){
+  _origOpenInspector(id);
+  const p = props.find(x => x.id === id); if(!p) return;
+  const flags = [];
+  const o = outlierInfo(p); if(o) flags.push('💰 Unusual price: ' + o.text);
+  const d = findDuplicates(p); if(d.length) flags.push('👯 Possible duplicate of ' + d.slice(0, 2).map(x => x.name).join(', '));
+  if(p.lat == null) flags.push('📍 No map position');
+  if(gpsRegionMismatch(p.gps, p.region)) flags.push('🧭 GPS code does not match the region');
+  if(p.positionNote) flags.push('ℹ️ ' + p.positionNote);
+  const body = document.getElementById('inspBody');
+  if(flags.length && canEdit()) body.insertAdjacentHTML('afterbegin', `<div class="dq-flags">${flags.map(f => `<div>${escapeHtml(f)}</div>`).join('')}</div>`);
+  const u = unitPrice(p);
+  if(u && canSeeFigures()) body.insertAdjacentHTML('beforeend', `<div class="dq-unit">≈ ${fmt0(u.v)} ${u.unit}</div>`);
+};
+(function addInspectorHistoryButton(){
+  const actions = document.querySelector('#inspector .card-head .actions');
+  const b = document.createElement('button'); b.textContent = '🕘'; b.title = 'Change history: who changed this record and when'; b.setAttribute('data-requires-edit', '');
+  b.onclick = () => openHistory(currentId);
+  actions.insertBefore(b, actions.lastElementChild);
+})();
+
+/* ---------- 5. Contributors ---------- */
+const _origUpdatePermissions = updatePermissions;
+updatePermissions = function(){
+  _origUpdatePermissions();
+  if(isContributor){ document.body.classList.remove('role-viewer'); document.body.classList.add('role-contributor'); }
+};
+async function setContributorCode(uid, code){
+  if(!isAdmin){ toast('Admin required'); return; }
+  code = String(code || '').trim().toUpperCase().slice(0, 20);
+  try { await window.FB.updateDoc(window.FB.doc(window.FB.db, 'users', uid), { contributorCode: code, updatedAt: new Date().toISOString(), updatedBy: currentUser.uid }); toast(code ? 'Contributor code saved' : 'Contributor code removed'); }
+  catch(e){ toast('Failed: ' + e.message); }
+}
+
+/* ---------- 6. Tooltips ---------- */
+const TIPS = {
+  '#searchBox': 'Search by property name, developer, area, GPS code or description.',
+  '#layerTx': 'Show or hide the market data pins (green = sale, blue = rental).',
+  '#layerRegion': 'Colour summary of records by region. Click a region to filter the map.',
+  '#basemapToggle': 'Switch between the street map and satellite photos.',
+  '#toggleSidebar': 'Show or hide the side panel.',
+  '#menuBtn': 'All tools: add, export, reports, analysis and admin.',
+  '#eName': 'A short name for the record. Avoid owner or client names.',
+  '#eDev': 'The developer or estate, if known.',
+  '#eRegion': 'One of Ghana\'s 16 regions.',
+  '#eCity': 'City or town, e.g. Accra or Kumasi.',
+  '#eArea': 'Neighbourhood. Pick from the list so the same area is always spelled the same way.',
+  '#eStreet': 'Street or landmark (optional).',
+  '#eGps': 'Ghana Post digital address, e.g. GA-183-4513. Use "Get pin" to place the record on the map.',
+  '#eLat': 'Latitude in decimal degrees. Filled automatically from the GPS code or the map pin.',
+  '#eLng': 'Longitude in decimal degrees. Filled automatically from the GPS code or the map pin.',
+  '#eFloorArea': 'Total built floor area in square metres. Used to work out price per sqm.',
+  '#rLand': 'Land size in acres (1 acre = 4,046.86 sqm).', '#cLand': 'Land size in acres (1 acre = 4,046.86 sqm).',
+  '#eBed': 'Number of bedrooms.', '#eBath': 'Number of bathrooms.', '#eWash': 'Number of washrooms or toilets.', '#eFloors': 'Number of floors, counting the ground floor.',
+  '#eTxType': 'Sale = a price for buying. Rental = rent per month.',
+  '#eTxDate': 'Date of the sale, letting, listing or valuation.',
+  '#eTerm': 'Years (or months) left on the lease.',
+  '#eInterest': 'Freehold, leasehold, sub-lease or tenancy.',
+  '#eTitleStatus': 'Whether the title is registered with the Lands Commission.',
+  '#eArms': 'Yes if buyer and seller were unrelated and acted freely. Related-party deals can distort prices.',
+  '#eAmount': 'Price in Ghana cedis. For rentals, the rent per month.',
+  '#eAmountUsd': 'Price in US dollars. Converted automatically at today\'s rate.',
+  '#eDesc': 'Short description of the property. No personal details.',
+  '#eSource': 'Where the figure came from.',
+  '#eDataType': 'Actual Transaction = a completed deal. Asking Price = a listing. Valuation Opinion = a valuer\'s figure.',
+  '#eValuationSubtype': 'Which valuation detail to record.',
+  '#eMarketRent': 'Market rent from the valuation, in GHS.',
+  '#eValuationNotes': 'Assumptions, comparables used and other notes.',
+  '#vxEach': 'Ticked: you check each report as it is read. Unticked: everything is read first and waits under Review pending.',
+  '#vxDrop': 'Drop PDF, Word (.docx) or text reports here.',
+  '#vxPendingBtn': 'Reports already read that still need checking.',
+  '#vxApproveBtn': 'Records sent by viewers and contributors, waiting for your approval.',
+  '#vxMineBtn': 'Records you sent and whether they were approved.'
+};
+function applyTips(root){
+  for(const [sel, tip] of Object.entries(TIPS)){
+    const el = (root || document).querySelector(sel); if(!el || el.dataset.tipDone) continue;
+    el.dataset.tipDone = '1';
+    const label = el.closest('.field') && el.closest('.field').querySelector('label');
+    if(label && !label.querySelector('.tip-i')) label.insertAdjacentHTML('beforeend', ` <span class="tip-i" tabindex="0" data-tip="${escapeHtml(tip)}">i</span>`);
+    else el.title = tip;
+  }
+  // menu items: their hint text becomes a fuller tooltip
+  document.querySelectorAll('.menu-item').forEach(b => { if(!b.title){ const t = b.querySelector('.mi-label'); if(t) b.title = t.textContent.replace(/\s+/g, ' ').trim(); } });
+  document.querySelectorAll('.card-head .actions button, .card-foot button, .fab, .vx-actions button').forEach(b => { if(!b.title) b.title = b.textContent.trim(); });
+}
+const MENU_TIPS = {
+  'Add Property': 'Add a new record by hand.', 'Send Valuation Reports': 'Read valuation reports, check the data found, and add it to the map. The system learns from your corrections.',
+  'Market Analysis': 'Median prices and rents per sqm, yields and trends by area.', 'Data Quality': 'Find records with no pin, unusual prices, duplicates or misspelled areas.',
+  'Change History': 'Every change to any record: who, when, and what changed.', 'Automatic Backups': 'How to switch on daily Firestore backups.',
+  'Export KML': 'Download pins for Google My Maps or Google Earth.', 'Export Excel / CSV': 'Download all records as a spreadsheet.',
+  'Manage Users': 'Change roles: viewer, contributor, editor or admin. Set contributor codes.', 'Restore (JSON)': 'Load a backup file into the database.',
+  'Clear All Data': 'Delete every record. Cannot be undone.', 'Backup (JSON)': 'Download every record as one file.'
+};
+function applyMenuTips(){
+  document.querySelectorAll('.menu-item').forEach(b => { const t = b.querySelector('.mi-label'); const name = t && t.childNodes[0] ? t.childNodes[0].textContent.trim() : ''; if(MENU_TIPS[name]) b.title = MENU_TIPS[name]; });
+}
+applyTips(); applyMenuTips();
+new MutationObserver(() => applyTips()).observe(document.getElementById('vxModal'), { attributes: true });
+
+/* ---------- Admins and editors are told when a report is waiting ---------- */
+let unsubPendingSubs = null, lastPendingSubs = -1;
+function watchPendingSubmissions(){
+  if(unsubPendingSubs){ unsubPendingSubs(); unsubPendingSubs = null; }
+  lastPendingSubs = -1;
+  const badge = document.getElementById('vxSubsCount');
+  if(badge) badge.style.display = 'none';
+  if(!window.FB || !canEdit()) return;
+  const { onSnapshot, query, collection, where, db } = window.FB;
+  unsubPendingSubs = onSnapshot(query(collection(db, 'reportSubmissions'), where('status', '==', 'pending')), snap => {
+    const n = snap.size != null ? snap.size : snap.docs.length;
+    if(badge){ badge.textContent = n; badge.style.display = n ? '' : 'none'; }
+    const ab = document.getElementById('vxApproveBtn');
+    if(ab){ ab.style.display = n ? '' : 'none'; ab.textContent = `Approve submissions (${n})`; }
+    if(lastPendingSubs >= 0 && n > lastPendingSubs) toast(`📥 New valuation report waiting for approval (${n} in total)`);
+    else if(lastPendingSubs < 0 && n) toast(`📥 ${n} valuation report${n === 1 ? '' : 's'} waiting for approval. Open Send Valuation Reports.`);
+    lastPendingSubs = n;
+  }, err => console.warn('Cannot watch submissions:', err.message));
+}
+const _origUpdatePermissions2 = updatePermissions;
+updatePermissions = function(){ _origUpdatePermissions2(); watchPendingSubmissions(); };
 
 </script>
 </body>
