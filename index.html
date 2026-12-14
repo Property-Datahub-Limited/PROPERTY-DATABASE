@@ -439,15 +439,18 @@ body.role-editor [data-requires-admin]{display:none!important}
           <input id="eGps" placeholder="GA-123-4567" autocomplete="off" maxlength="12" oninput="formatGps(this)">
           <div class="hint-line" id="gpsHint">Format: AA-###-####</div>
         </div>
-        <div class="field"><label>Latitude</label><input id="eLat" type="number" step="0.000001" min="-1.5" max="11.5" placeholder="5.6037"><div class="err" id="errLat">Must be -1.5 to 11.5</div></div>
-        <div class="field"><label>Longitude</label><input id="eLng" type="number" step="0.000001" min="-3.5" max="1.5" placeholder="-0.1870"><div class="err" id="errLng">Must be -3.5 to 1.5</div></div>
+        <div class="field"><label>Latitude</label><input id="eLat" type="number" step="0.000001" min="4.5" max="11.3" placeholder="5.6037"><div class="err" id="errLat">Must be inside Ghana (4.5 to 11.3)</div></div>
+        <div class="field"><label>Longitude</label><input id="eLng" type="number" step="0.000001" min="-3.4" max="1.4" placeholder="-0.1870"><div class="err" id="errLng">Must be inside Ghana (-3.4 to 1.4)</div></div>
 
         <div class="section-title">Property Classification</div>
         <div class="wiz-step active" id="wizStep1">
           <div class="wiz-header"><div class="wiz-badge">1</div><div><div class="wiz-title">Select Property Type</div><div class="wiz-sub">Choose one category</div></div></div>
           <div class="radio-card">
             <label id="rcRes" onclick="pickType('Residential')"><input type="radio" name="ptype" value="Residential" onchange="pickType('Residential')"><div><div class="rc-title">🏠 RESIDENTIAL</div><div class="rc-desc">Homes, apartments, townhouses</div></div></label>
-            <label id="rcCom" onclick="pickType('Commercial')"><input type="radio" name="ptype" value="Commercial" onchange="pickType('Commercial')"><div><div class="rc-title">🏢 COMMERCIAL</div><div class="rc-desc">Offices, retail, warehouses</div></div></label>
+            <label id="rcCom" onclick="pickType('Commercial')"><input type="radio" name="ptype" value="Commercial" onchange="pickType('Commercial')"><div><div class="rc-title">🏢 COMMERCIAL</div><div class="rc-desc">Offices, shops, malls</div></div></label>
+            <label id="rcInd" onclick="pickType('Industrial')"><input type="radio" name="ptype" value="Industrial" onchange="pickType('Industrial')"><div><div class="rc-title">🏭 INDUSTRIAL</div><div class="rc-desc">Warehouses, factories, workshops</div></div></label>
+            <label id="rcMix" onclick="pickType('Mixed Use')"><input type="radio" name="ptype" value="Mixed Use" onchange="pickType('Mixed Use')"><div><div class="rc-title">🏬 MIXED USE</div><div class="rc-desc">Homes and businesses in one building</div></div></label>
+            <label id="rcLand" onclick="pickType('Land')"><input type="radio" name="ptype" value="Land" onchange="pickType('Land')"><div><div class="rc-title">🟫 LAND</div><div class="rc-desc">Plots and farmland with no building</div></div></label>
           </div>
           <div class="wiz-nav"><button class="b-green" id="wiz1Next" onclick="wizNext(1)" disabled>Next ></button></div>
         </div>
@@ -505,7 +508,10 @@ body.role-editor [data-requires-admin]{display:none!important}
         <div class="field"><label>Transaction Type</label>
           <select id="eTxType" onchange="onTxTypeChange()"><option>Sale</option><option>Rental</option></select>
         </div>
-        <div class="field"><label>Date of Transaction</label><input id="eTxDate" type="date" min="1990-01-01" max="2099-12-31"></div>
+        <div class="field" id="rentPeriodWrap" style="display:none"><label>Rent Period <span class="required-star">*</span></label>
+          <select id="eRentPeriod"><option value="">— select —</option><option value="month">Per month</option><option value="year">Per year</option></select>
+        </div>
+        <div class="field"><label>Date of Transaction <span class="required-star">*</span></label><input id="eTxDate" type="date" min="1990-01-01" max="2099-12-31"></div>
         <div class="field"><label>Unexpired Term</label>
           <div class="unit-row"><input id="eTerm" type="number" min="0" max="999" step="1" placeholder="e.g. 45"><select id="eTermUnit"><option value="years" selected>years</option><option value="months">months</option></select></div>
         </div>
@@ -521,6 +527,13 @@ body.role-editor [data-requires-admin]{display:none!important}
 
         <div class="section-title">Pricing</div>
         <div class="full"><div class="fx-banner"><span>💱 FX: <span class="rate" id="fxRate">loading…</span></span><button type="button" class="refresh" onclick="fetchFxRate(true)">Refresh</button></div></div>
+        <div class="field"><label>Amount Agreed In</label>
+          <select id="eCurrency" onchange="fxSync()"><option value="GHS">Ghana cedis (GHS)</option><option value="USD">US dollars (USD)</option></select>
+        </div>
+        <div class="field"><label>Rate on Deal Date (GHS per USD)</label>
+          <input id="eFxRate" type="number" min="0.01" max="1000" step="0.0001" placeholder="e.g. 15.40" oninput="fxSync()">
+          <div class="hint-line" id="fxHint"></div>
+        </div>
         <div class="field"><label>Amount (GHS) <span class="required-star" id="amountStar" style="display:none">*</span></label>
           <input id="eAmount" type="number" min="0" max="100000000000" step="0.01" placeholder="e.g. 152000" oninput="onAmountInput('ghs')">
           <div class="err" id="errAmount">Required for Sale</div>
@@ -531,11 +544,14 @@ body.role-editor [data-requires-admin]{display:none!important}
 
         <div class="section-title">Metadata</div>
         <div class="field full"><label>Brief Description</label><textarea id="eDesc" rows="2" maxlength="1000" placeholder="Max 1000 chars"></textarea></div>
-        <div class="field"><label>Source of Data</label>
+        <div class="field"><label>Source of Data <span class="required-star">*</span></label>
           <select id="eSource"><option value="">— select —</option><option>Lands Commission</option><option>Valuation Firm</option><option>Valuer</option><option>Real Estate Broker</option><option>Listing Portal</option></select>
         </div>
-        <div class="field"><label>Data Type</label>
+        <div class="field"><label>Data Type <span class="required-star">*</span></label>
           <select id="eDataType" onchange="onDataTypeChange()"><option value="">— select —</option><option>Actual Transaction</option><option>Asking Price</option><option>Valuation Opinion</option></select>
+        </div>
+        <div class="field"><label>Verification</label>
+          <select id="eVerification"><option value="">Not verified</option><option>Verified: deed or Lands Commission record</option><option>Verified: sale or tenancy agreement seen</option><option>Verified: confirmed by buyer, seller or agent</option><option>Verified: valuation report</option></select>
         </div>
 
         <div class="section-title" id="valuationSectionTitle" style="display:none">Valuation Opinion Details</div>
@@ -3283,9 +3299,12 @@ updatePermissions();
        • a gazetteer of areas → city, region and map position
      ===================================================================== */
   const OPTIONS = {
-    type: ["Residential", "Commercial"],
+    type: ["Residential", "Commercial", "Industrial", "Mixed Use", "Land"],
     resSub: ["Townhouse", "House", "Apartment", "Detached", "Semi-Detached"],
     comSub: ["Office", "Retail", "Warehouse", "Shops", "Mall"],
+    indSub: ["Warehouse", "Factory", "Workshop", "Industrial Yard"],
+    mixSub: ["Residential & Commercial", "Office & Retail", "Other Mixed Use"],
+    landSub: ["Residential Plot", "Commercial Plot", "Industrial Plot", "Agricultural Land", "Mixed-Use Plot"],
     region: ["Greater Accra", "Ashanti", "Western", "Central", "Eastern", "Volta", "Northern", "Upper East", "Upper West",
       "Bono", "Bono East", "Ahafo", "Western North", "Oti", "Savannah", "North East"],
     txType: ["Sale", "Rental"],
@@ -3295,13 +3314,15 @@ updatePermissions();
     basisOfValue: ["Market Rent", "Market Value", "Rental Value", "Equitable Value", "Investment Value", "Liquidation Value"],
     methodOfValuation: ["Market Comparison", "Depreciated Replacement Cost (DRC)", "Investment Method", "Profit Method", "Residual Method"],
   };
-  OPTIONS.subType = OPTIONS.resSub.concat(OPTIONS.comSub);
+  OPTIONS.subType = [...new Set(OPTIONS.resSub.concat(OPTIONS.comSub, OPTIONS.indSub, OPTIONS.mixSub, OPTIONS.landSub))];
+  OPTIONS.subFor = t => ({ Residential: OPTIONS.resSub, Commercial: OPTIONS.comSub, Industrial: OPTIONS.indSub, "Mixed Use": OPTIONS.mixSub, Land: OPTIONS.landSub })[t] || OPTIONS.subType;
+  OPTIONS.rentPeriod = ["month", "year"];
 
   // Fields the learner handles, and what kind of value each holds
   const LFIELDS = {
     type: "cat", subType: "cat", region: "cat", city: "text", area: "text", gps: "code",
     bed: "int", bath: "int", wash: "int", floors: "int", floorArea: "sqm", land: "acres",
-    txType: "cat", txDate: "date", term: "int", interest: "cat", amount: "money", amountUsd: "money",
+    txType: "cat", rentPeriod: "cat", txDate: "date", term: "int", interest: "cat", amount: "money", amountUsd: "money",
     purposeOfValuation: "cat", basisOfValue: "cat", methodOfValuation: "cat", marketRent: "money",
   };
   const NB_FIELDS = ["type", "subType", "region", "txType", "interest", "purposeOfValuation", "basisOfValue", "methodOfValuation"];
@@ -3336,6 +3357,7 @@ updatePermissions();
       "Wills & Probate": ["probate", "estate administration", "letters of administration", "will"],
       "Taxation": ["tax", "stamp duty", "capital gains", "rating"],
       "Sales & Letting": ["sale", "sell", "disposal", "purchase", "letting", "to let", "rental", "rent", "renewal", "surrender", "acquisition"] },
+    rentPeriod: { month: ["per month", "monthly", "p.m", "a month"], year: ["per annum", "per year", "annual", "yearly", "p.a"] },
     txType: { Rental: ["market rent", "rental value", "annual rent", "letting", "rental"], Sale: ["market value", "sale", "capital value"] },
   };
 
@@ -3445,10 +3467,15 @@ updatePermissions();
     const pt = r.property_type;
     o.subType = ({ "Detached House": /semi[\s\-]?detached/.test(low) ? "Semi-Detached" : (/\bdetached|bungalow|villa\b/.test(low) ? "Detached" : "House"),
       "Townhouse": /semi[\s\-]?detached/.test(low) ? "Semi-Detached" : "Townhouse", "Apartment / Flats": "Apartment", "Office": "Office",
-      "Retail / Shop": /shopping mall|\bmall\b/.test(low) ? "Mall" : /\bshops\b/.test(low) ? "Shops" : "Retail", "Warehouse / Industrial": "Warehouse" })[pt] || "";
-    o.type = OPTIONS.resSub.includes(o.subType) ? "Residential" : OPTIONS.comSub.includes(o.subType) ? "Commercial"
-      : r.property_use === "Commercial" || r.property_use === "Industrial" || ["Hotel / Hospitality", "Fuel Station", "Mixed Use", "School / Education", "Healthcare"].includes(pt) ? "Commercial"
-      : pt ? "Residential" : "";
+      "Retail / Shop": /shopping mall|\bmall\b/.test(low) ? "Mall" : /\bshops\b/.test(low) ? "Shops" : "Retail",
+      "Warehouse / Industrial": /\bfactory\b/.test(low) ? "Factory" : /\bworkshop\b/.test(low) ? "Workshop" : "Warehouse",
+      "Mixed Use": /\boffice/.test(low) && /\bretail|\bshop/.test(low) ? "Office & Retail" : "Residential & Commercial",
+      "Vacant Land": ({ Commercial: "Commercial Plot", Industrial: "Industrial Plot", Agricultural: "Agricultural Land", Mixed: "Mixed-Use Plot" })[r.property_use] || "Residential Plot",
+      "Agricultural": "Agricultural Land" })[pt] || "";
+    o.type = pt === "Vacant Land" || pt === "Agricultural" ? "Land" : pt === "Warehouse / Industrial" ? "Industrial" : pt === "Mixed Use" ? "Mixed Use"
+      : OPTIONS.resSub.includes(o.subType) ? "Residential" : OPTIONS.comSub.includes(o.subType) ? "Commercial"
+      : r.property_use === "Commercial" || ["Hotel / Hospitality", "Fuel Station", "School / Education", "Healthcare"].includes(pt) ? "Commercial"
+      : r.property_use === "Industrial" ? "Industrial" : pt ? "Residential" : "";
     o.propertyKind = pt;  // the detailed type, kept for the description
     const loc = findLineValue(raw, ["location", "situation", "property address", "address of property", "site address", "address"]);
     const hit = findArea(ctx.gaz || [], deidentify(loc, ctx.extraTerms), r.neighbourhood_area, deid);
@@ -3475,7 +3502,9 @@ updatePermissions();
     o.marketRent = r.market_rent;
     o.txType = o.basisOfValue === "Market Rent" || o.basisOfValue === "Rental Value" || (!r.market_value && r.market_rent) ? "Rental" : (r.market_value || o.basisOfValue ? "Sale" : "");
     if (r.currency === "USD") { o.amountUsd = r.market_value; o.amount = null; } else { o.amount = r.market_value; o.amountUsd = null; }
-    if (o.txType === "Rental" && !o.amount && r.market_rent) o.amount = round(r.market_rent / 12, 2);   // map rentals are per month
+    o.rentPeriod = "";
+    if (o.txType === "Rental" && !o.amount && r.market_rent) { o.amount = r.market_rent; o.rentPeriod = "year"; }   // reports state rent per year
+    else if (o.txType === "Rental") { const w = low.match(/per (month|annum|year)|monthly|p\.?\s?m\.?\b|p\.?\s?a\.?\b/); o.rentPeriod = w ? (/month|monthly|p\.?\s?m/.test(w[0]) ? "month" : "year") : ""; }
     o.desc = r.brief_description ? deidentify(r.brief_description, ctx.extraTerms).trim() : "";
     o.forcedSale = r.forced_sale_value; o.allMethods = r.valuation_method; o.currency = r.currency;
     return o;
@@ -3556,8 +3585,10 @@ updatePermissions();
       else { values[f] = kind === "text" || kind === "cat" || kind === "date" || kind === "code" ? "" : null; }
     }
     // keep type and sub-type consistent
-    if (OPTIONS.resSub.includes(values.subType)) values.type = "Residential";
-    else if (OPTIONS.comSub.includes(values.subType)) values.type = "Commercial";
+    if (values.subType && !OPTIONS.subFor(values.type).includes(values.subType)) {
+      const t = ["Residential", "Commercial", "Industrial", "Mixed Use", "Land"].find(t => OPTIONS.subFor(t).includes(values.subType));
+      if (t) values.type = t;
+    }
     return { values, cands, chosen, conf, evidence, rule };
   }
 
@@ -3900,7 +3931,7 @@ async function vxReviewOne(id){ const q = vxQueue.find(x => x.id === id); if(q){
 const VX_FIELDS = [
   ['name', 'Record name', 'text', { full: true, hint: 'Filled in for you. No owner or client names.' }],
   ['type', 'Type', 'select', { opts: () => VXE.OPTIONS.type, req: true }],
-  ['subType', 'Sub-type', 'select', { opts: v => v.type === 'Commercial' ? VXE.OPTIONS.comSub : v.type === 'Residential' ? VXE.OPTIONS.resSub : VXE.OPTIONS.subType }],
+  ['subType', 'Sub-type', 'select', { opts: v => VXE.OPTIONS.subFor(v.type) }],
   ['region', 'Region', 'select', { opts: () => REGIONS, req: true }],
   ['city', 'City / Town', 'text'],
   ['area', 'Area / Neighbourhood', 'text', { req: true }],
@@ -3910,10 +3941,12 @@ const VX_FIELDS = [
   ['bed', 'Bedrooms', 'number'], ['bath', 'Bathrooms', 'number'], ['wash', 'Washrooms', 'number'], ['floors', 'Floors', 'number'],
   ['floorArea', 'Floor area (sqm)', 'number'], ['land', 'Land size (acres)', 'number'],
   ['txType', 'Transaction type', 'select', { opts: () => VXE.OPTIONS.txType }],
+  ['rentPeriod', 'Rent period (rentals)', 'select', { opts: () => ['month', 'year'], hint: 'month = rent per month, year = rent per year' }],
   ['txDate', 'Valuation date', 'date'],
   ['term', 'Unexpired term (years)', 'number'],
   ['interest', 'Interest', 'select', { opts: () => VXE.OPTIONS.interest }],
-  ['amount', 'Value (GHS)', 'number', { hint: 'For rentals: rent per month' }], ['amountUsd', 'Value (USD)', 'number'],
+  ['amount', 'Value (GHS)', 'number', { hint: 'For rentals: the rent for the period above' }], ['amountUsd', 'Value (USD)', 'number'],
+  ['fxRate', 'Rate on valuation date (GHS per USD)', 'number', { hint: 'Needed to convert between cedis and dollars' }],
   ['purposeOfValuation', 'Purpose of valuation', 'select', { opts: () => VXE.OPTIONS.purposeOfValuation }],
   ['basisOfValue', 'Basis of value', 'select', { opts: () => VXE.OPTIONS.basisOfValue }],
   ['methodOfValuation', 'Method of valuation', 'select', { opts: () => VXE.OPTIONS.methodOfValuation }],
@@ -3958,7 +3991,7 @@ function vxRenderForm(v, pred){
     const mark = () => i.classList.toggle('missing', !String(i.value).trim()); mark(); i.addEventListener('input', mark); i.addEventListener('change', mark);
   });
   document.getElementById('vx_type').addEventListener('change', () => {   // sub-type list follows the type
-    const cur = vxFormValues(); vxRenderForm(Object.assign({}, v, cur, { subType: VXE.OPTIONS[cur.type === 'Commercial' ? 'comSub' : 'resSub'].includes(cur.subType) ? cur.subType : '' }), pred);
+    const cur = vxFormValues(); vxRenderForm(Object.assign({}, v, cur, { subType: VXE.OPTIONS.subFor(cur.type).includes(cur.subType) ? cur.subType : '' }), pred);
   });
 }
 function vxFormValues(){
@@ -4006,26 +4039,32 @@ function vxBuildRecord(v, fp){
   if(!v.type) errs.push('Type is required');
   if(!v.region) errs.push('Region is required');
   if(!v.area) errs.push('Area is required');
-  if(v.lat != null && num(v.lat, -1.5, 11.5) == null) errs.push('Latitude must be between -1.5 and 11.5');
-  if(v.lng != null && num(v.lng, -3.5, 1.5) == null) errs.push('Longitude must be between -3.5 and 1.5');
-  if(v.gps && !/^[A-Z]{2}-\d{3,4}-\d{4}$/.test(v.gps)) errs.push('Ghana Post GPS should look like GA-123-4567');
-  if(errs.length) return { errs };
+  if(v.lat != null && num(v.lat, GH_BOUNDS.latMin, GH_BOUNDS.latMax) == null) errs.push('Latitude must be inside Ghana');
+  if(v.lng != null && num(v.lng, GH_BOUNDS.lngMin, GH_BOUNDS.lngMax) == null) errs.push('Longitude must be inside Ghana');
+  if(v.gps && !/^[A-Z]{2}-\d{3,4}-\d{3,4}$/.test(v.gps)) errs.push('Ghana Post GPS should look like GA-123-4567');
+  if(v.txType === 'Rental' && !v.rentPeriod) errs.push('Choose whether the rent is per month or per year');
+  if(!v.txDate) errs.push('Valuation date is required');
+  if(v.subType && !VXE.OPTIONS.subFor(v.type).includes(v.subType)) errs.push('Sub-type does not belong to the type');
   let amount = num(v.amount, 0, 1e11), amountUsd = num(v.amountUsd, 0, 1e11);
-  const usdRate = (typeof fxRates !== 'undefined' && fxRates.USD) || 0;
-  if(amount == null && amountUsd != null && usdRate) amount = +(amountUsd / usdRate).toFixed(2);
-  if(amountUsd == null && amount != null && usdRate) amountUsd = +(amount * usdRate).toFixed(2);
+  if(amount == null && amountUsd == null) errs.push('Enter the value in GHS or USD');
+  if(errs.length) return { errs };
+  const rate = num(v.fxRate, 0.01, 1000);   // GHS per USD on the valuation date
+  const currency = amount == null && amountUsd != null ? 'USD' : 'GHS';
+  if(currency === 'USD' && rate) amount = +(amountUsd * rate).toFixed(2);
+  if(currency === 'GHS' && amountUsd == null && rate) amountUsd = +(amount / rate).toFixed(2);
   const land = num(v.land, 0.0001, 10000);
   const now = new Date().toISOString();
   const rec = {
     id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
     name: (v.name || vxDefaultName(v)).slice(0, 120), developer: '', type: v.type,
-    resSub: v.type === 'Residential' && VXE.OPTIONS.resSub.includes(v.subType) ? v.subType : '',
-    comSub: v.type === 'Commercial' && VXE.OPTIONS.comSub.includes(v.subType) ? v.subType : '',
+    resSub: v.type === 'Residential' ? v.subType || '' : '',
+    comSub: v.type !== 'Residential' ? v.subType || '' : '',
     region: v.region, city: v.city || '', area: v.area, street: '', gps: v.gps || '',
     lat: num(v.lat, -1.5, 11.5), lng: num(v.lng, -3.5, 1.5),
     bed: num(v.bed, 0, 20), bath: num(v.bath, 0, 20), wash: num(v.wash, 0, 20), floors: num(v.floors, 0, 50),
-    floorArea: num(v.floorArea, 1, 100000), land, landSqm: land != null ? +(land * ACRE_TO_SQM).toFixed(2) : null,
-    txType: v.txType === 'Rental' ? 'Rental' : 'Sale', txDate: v.txDate || '',
+    floorArea: v.type === 'Land' ? null : num(v.floorArea, 1, 100000), land, landSqm: land != null ? +(land * ACRE_TO_SQM).toFixed(2) : null,
+    txType: v.txType === 'Rental' ? 'Rental' : 'Sale', rentPeriod: v.txType === 'Rental' ? v.rentPeriod : '', txDate: v.txDate || '',
+    currency, fxRate: rate, verification: 'Not verified', verified: false,
     term: num(v.term, 0, 999), termUnit: 'years', interest: v.interest || '', titleStatus: '', arms: '',
     amount, amountUsd, desc: (v.desc || '').slice(0, 1000),
     source: 'Valuation Firm', dataType: 'Valuation Opinion',
@@ -4203,6 +4242,376 @@ function vxClosePanel(){ document.getElementById('vxPanel').classList.remove('op
 <script>
 
 /* =====================================================
+   DATA FIXES FROM THE AVM DATA REVIEW (Nov 2026)
+   1 rent period · 2 required source/data type + verification
+   4 prices typed as text · 5 original currency + deal-date rate
+   6 Ghana-only coordinates · 8 Land / Industrial / Mixed Use types
+   9 required date · 10 CSV numbers
+   (3 and 7 are checks in Data Quality further down)
+   ===================================================== */
+const GH_BOUNDS = { latMin: 4.5, latMax: 11.3, lngMin: -3.4, lngMax: 1.4 };
+const TYPE_SUBS = {
+  Residential: ['Townhouse', 'House', 'Apartment', 'Detached', 'Semi-Detached'],
+  Commercial: ['Office', 'Retail', 'Warehouse', 'Shops', 'Mall'],
+  Industrial: ['Warehouse', 'Factory', 'Workshop', 'Industrial Yard'],
+  'Mixed Use': ['Residential & Commercial', 'Office & Retail', 'Other Mixed Use'],
+  Land: ['Residential Plot', 'Commercial Plot', 'Industrial Plot', 'Agricultural Land', 'Mixed-Use Plot']
+};
+const ALL_TYPES = Object.keys(TYPE_SUBS);
+const TYPE_CARDS = { Residential: 'rcRes', Commercial: 'rcCom', Industrial: 'rcInd', 'Mixed Use': 'rcMix', Land: 'rcLand' };
+const subOf = p => p.type === 'Residential' ? p.resSub : p.comSub;
+const RENT_PERIOD_LABEL = { month: 'per month', year: 'per year' };
+
+/* ---------- 4. read numbers and prices written as text ---------- */
+function parseLooseNumber(v){
+  if(v == null || v === '') return null;
+  if(typeof v === 'number') return isFinite(v) ? v : null;
+  const s = String(v).replace(/ /g, ' ').trim();
+  const m = /(-?\d{1,3}(?:[,\s]\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?)\s*(k|m|mn|million|bn|billion)?\b/i.exec(s);
+  if(!m) return null;
+  let n = Number(m[1].replace(/[,\s]/g, ''));
+  const mult = (m[2] || '').toLowerCase();
+  if(mult === 'k') n *= 1e3; else if(['m', 'mn', 'million'].includes(mult)) n *= 1e6; else if(['bn', 'billion'].includes(mult)) n *= 1e9;
+  return isFinite(n) ? n : null;
+}
+const looksUsd = v => typeof v === 'string' && /US\s?\$|USD|\$|dollar/i.test(v) && !/GH\s?[S¢₵C]|GHS|cedi|₵|¢/i.test(v);
+function normRentPeriod(v){
+  const s = String(v || '').toLowerCase();
+  if(/month|monthly|\bp\.?\s?m\b|\/\s?mo/.test(s)) return 'month';
+  if(/year|annum|annual|yearly|\bp\.?\s?a\b|\/\s?yr/.test(s)) return 'year';
+  return '';
+}
+
+/* ---------- 8. property types in the form ---------- */
+function showStep(n){
+  currentStep = n;
+  document.querySelectorAll('.wiz-step').forEach(el => el.classList.remove('active'));
+  if(n === 1){ document.getElementById('wizStep1').classList.add('active'); return; }
+  const res = currentType === 'Residential';
+  if(n === 2){ document.getElementById(res ? 'wizStep2Res' : 'wizStep2Com').classList.add('active'); return; }
+  if(n === 3) document.getElementById(res ? 'wizStep3Res' : 'wizStep3Com').classList.add('active');
+}
+function pickType(t){
+  const changed = currentType !== t;
+  currentType = t;
+  document.querySelectorAll('input[name=ptype]').forEach(r => { r.checked = r.value === t; });
+  for(const [type, id] of Object.entries(TYPE_CARDS)){ const el = document.getElementById(id); if(el) el.classList.toggle('selected', type === t); }
+  document.getElementById('wiz1Next').disabled = false;
+  const res = t === 'Residential', land = t === 'Land';
+  document.getElementById('resLandWrapper').style.display = res ? 'flex' : 'none';
+  if(!res){   // one sub-type list and one details step serve every non-residential type
+    const sel = document.getElementById('eComSub'), keep = sel.value;
+    sel.innerHTML = '<option value="">— select —</option>' + TYPE_SUBS[t].map(s => `<option>${escapeHtml(s)}</option>`).join('');
+    sel.value = changed ? '' : (TYPE_SUBS[t].includes(keep) ? keep : '');
+    const s2 = document.getElementById('wizStep2Com');
+    s2.querySelector('.wiz-title').textContent = `${t} — Choose Sub-Type`;
+    s2.querySelector('label').firstChild.textContent = `${t} Sub-Type `;
+    document.querySelector('#wizStep3Com .wiz-title').textContent = land ? 'Land Details' : `${t} Details`;
+    ['cWash', 'cFloors'].forEach(id => { document.getElementById(id).closest('.field').style.display = land ? 'none' : ''; });
+  }
+  // land has no floor area
+  const fa = document.getElementById('eFloorArea').closest('.field');
+  fa.style.display = land ? 'none' : '';
+  if(fa.previousElementSibling && fa.previousElementSibling.classList.contains('section-title')) fa.previousElementSibling.style.display = land ? 'none' : '';
+}
+function onSubTypePick(){
+  const res = document.getElementById('eResSub').value, com = document.getElementById('eComSub').value;
+  if(currentType === 'Residential'){
+    document.getElementById('wiz2NextRes').disabled = !res;
+    document.getElementById('resDetailsSub').textContent = res ? `Residential ${res}` : '—';
+    document.getElementById('errResSub').classList.remove('show');
+  } else {
+    document.getElementById('wiz2NextCom').disabled = !com;
+    document.getElementById('comDetailsSub').textContent = com ? `${currentType} · ${com}` : '—';
+    document.getElementById('errComSub').classList.remove('show');
+  }
+}
+function wizNext(step){
+  if(step === 1){ if(!currentType){ toast('Select a property type'); return; } showStep(2); return; }
+  if(step === 2){
+    if(currentType === 'Residential' && !document.getElementById('eResSub').value){ document.getElementById('errResSub').classList.add('show'); return; }
+    if(currentType !== 'Residential' && !document.getElementById('eComSub').value){ document.getElementById('errComSub').classList.add('show'); return; }
+    showStep(3);
+  }
+}
+
+/* ---------- 1. rent period, 5. currency and deal-date rate ---------- */
+function onTxTypeChange(){
+  const rental = document.getElementById('eTxType').value === 'Rental';
+  document.getElementById('amountStar').style.display = 'inline';
+  document.getElementById('rentPeriodWrap').style.display = rental ? '' : 'none';
+}
+const dealRate = () => { const v = parseFloat(document.getElementById('eFxRate').value); return v > 0 ? v : null; };   // GHS per 1 USD
+function onAmountInput(which){
+  if(suppressAmountSync) return;
+  const cur = document.getElementById('eCurrency').value;
+  if(which === 'ghs' && cur !== 'GHS'){ document.getElementById('eCurrency').value = 'GHS'; }
+  if(which === 'usd' && cur !== 'USD'){ document.getElementById('eCurrency').value = 'USD'; }
+  fxSync();
+  const mr = document.getElementById('eMarketRent'), mrW = document.getElementById('marketRentWrapper');
+  if(mr && mrW && mrW.style.display !== 'none' && !mr.value && which === 'ghs'){
+    const ghs = parseFloat(document.getElementById('eAmount').value);
+    if(!isNaN(ghs) && ghs > 0){ mr.value = ghs; onMarketRentInput(); }
+  }
+}
+// The amount typed in its own currency is kept; the other is worked out with the rate on the deal date
+function fxSync(){
+  const cur = document.getElementById('eCurrency').value, rate = dealRate();
+  const g = document.getElementById('eAmount'), u = document.getElementById('eAmountUsd');
+  suppressAmountSync = true;
+  if(cur === 'USD'){ const usd = parseFloat(u.value); g.value = rate && usd > 0 ? (usd * rate).toFixed(2) : ''; }
+  else { const ghs = parseFloat(g.value); u.value = rate && ghs > 0 ? (ghs / rate).toFixed(2) : ''; }
+  g.readOnly = cur === 'USD'; u.readOnly = cur !== 'USD';
+  suppressAmountSync = false;
+  const hint = document.getElementById('fxHint');
+  const today = fxRates.USD ? (1 / fxRates.USD) : null;
+  hint.innerHTML = rate ? `Converted at ${rate.toFixed(4)} GHS per USD` : `Enter the rate on the deal date to convert.${today ? ` Today: ${today.toFixed(4)} <a href="#" onclick="event.preventDefault();useTodayRate()">use today's</a> (only for deals this week)` : ''}`;
+}
+function useTodayRate(){ if(fxRates.USD){ document.getElementById('eFxRate').value = (1 / fxRates.USD).toFixed(4); fxSync(); } }
+
+/* ---------- the form: fill and save ---------- */
+function fillExtraEditorFields(p){
+  const f = id => document.getElementById(id);
+  f('eRentPeriod').value = p?.rentPeriod || '';
+  f('eCurrency').value = p?.currency || (p && p.amount == null && p.amountUsd != null ? 'USD' : 'GHS');
+  f('eFxRate').value = p?.fxRate ?? '';
+  f('eVerification').value = p?.verification || '';
+  if(!p){   // a new record starts with no type chosen
+    Object.values(TYPE_CARDS).forEach(id => { const el = f(id); if(el) el.classList.remove('selected'); });
+    document.querySelectorAll('input[name=ptype]').forEach(r => { r.checked = false; });
+    const fa = f('eFloorArea').closest('.field'); fa.style.display = ''; if(fa.previousElementSibling) fa.previousElementSibling.style.display = '';
+    ['cWash', 'cFloors'].forEach(id => { f(id).closest('.field').style.display = ''; });
+  }
+  f('eLat').min = GH_BOUNDS.latMin; f('eLat').max = GH_BOUNDS.latMax; f('eLng').min = GH_BOUNDS.lngMin; f('eLng').max = GH_BOUNDS.lngMax;
+  if(p && p.type && p.type !== 'Residential' && p.type !== 'Commercial'){   // the old form only knew two types
+    pickType(p.type);
+    f('eComSub').value = p.comSub || ''; onSubTypePick();
+    f('cWash').value = p.wash ?? ''; f('cFloors').value = p.floors ?? ''; f('cLand').value = p.land ?? '';
+    showStep(p.comSub ? 3 : 2);
+  } else if(p && p.type) pickType(p.type);   // also sets the floor-area section
+  if(p && p.type === 'Commercial' && p.comSub){ f('eComSub').value = p.comSub; onSubTypePick(); showStep(3); }
+  onTxTypeChange();
+  // old records saved USD at the rate of the day they were typed in; keep the figures as they are
+  suppressAmountSync = true; f('eAmount').value = p?.amount ?? ''; f('eAmountUsd').value = p?.amountUsd ?? ''; suppressAmountSync = false;
+  f('eAmount').readOnly = f('eCurrency').value === 'USD'; f('eAmountUsd').readOnly = f('eCurrency').value !== 'USD';
+  document.getElementById('fxHint').textContent = p?.fxRate ? `Converted at ${Number(p.fxRate).toFixed(4)} GHS per USD` : (p ? '' : 'Enter the rate on the deal date to convert.');
+}
+const _baseOpenEdit = openEdit;
+openEdit = function(p, pin){
+  _baseOpenEdit(p, pin);
+  if(document.getElementById('editor').classList.contains('open')) fillExtraEditorFields(p);
+};
+
+async function saveEditor(){
+  if(saving) return;
+  if(!canEdit()){ toast('Editor or admin required'); return; }
+  const g = id => document.getElementById(id), f = id => g(id).value.trim();
+  const errs = [];
+  const bad = (id, errId, msg) => { if(id) g(id).classList.add('invalid'); if(errId && g(errId)) g(errId).classList.add('show'); errs.push(msg); };
+  document.querySelectorAll('#editor .err').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('#editor .invalid').forEach(e => e.classList.remove('invalid'));
+
+  if(!f('eName') || f('eName').length > 120) bad('eName', 'errName', 'Name required');
+  if(!f('eRegion')) bad('eRegion', 'errRegion', 'Region required');
+  if(!f('eArea')) bad('eArea', 'errArea', 'Area required');
+  if(!currentType || !ALL_TYPES.includes(currentType)) errs.push('Property type required');
+  const res = currentType === 'Residential', land = currentType === 'Land';
+  const resSub = f('eResSub'), comSub = f('eComSub');
+  if(res && !resSub) bad(null, 'errResSub', 'Residential sub-type required');
+  if(currentType && !res && !comSub) bad(null, 'errComSub', currentType + ' sub-type required');
+
+  let floorArea = null;
+  if(!land){
+    floorArea = numInRange(g('eFloorArea'), 1, 100000, 'Floor Area', errs);
+    if(floorArea === null) bad('eFloorArea', 'errFloorArea', 'Floor Area required for buildings');
+  }
+  let bed = null, bath = null, wash = null, floors = null, landAc = null;
+  if(res){
+    bed = intInRange(g('eBed'), 0, 20, 'Bedrooms', errs); bath = intInRange(g('eBath'), 0, 20, 'Bathrooms', errs);
+    wash = intInRange(g('eWash'), 0, 20, 'Washrooms', errs); floors = intInRange(g('eFloors'), 0, 50, 'Floors', errs);
+    landAc = numInRange(g('rLand'), 0.0001, 10000, 'Land Size', errs);
+    if(landAc === null && resSub !== 'Apartment') bad('rLand', 'errRLand', 'Land Size required (leave empty only for apartments)');
+  } else if(currentType){
+    if(!land){ wash = intInRange(g('cWash'), 0, 20, 'Washrooms', errs); floors = intInRange(g('cFloors'), 0, 50, 'Floors', errs); }
+    landAc = numInRange(g('cLand'), 0.0001, 10000, 'Land Size', errs);
+    if(landAc === null) bad('cLand', 'errCLand', 'Land Size required');
+  }
+
+  let lat = null, lng = null;
+  if(f('eLat') !== ''){ const v = Number(f('eLat')); if(isNaN(v) || v < GH_BOUNDS.latMin || v > GH_BOUNDS.latMax) bad('eLat', 'errLat', `Latitude must be inside Ghana (${GH_BOUNDS.latMin} to ${GH_BOUNDS.latMax})`); else lat = v; }
+  if(f('eLng') !== ''){ const v = Number(f('eLng')); if(isNaN(v) || v < GH_BOUNDS.lngMin || v > GH_BOUNDS.lngMax) bad('eLng', 'errLng', `Longitude must be inside Ghana (${GH_BOUNDS.lngMin} to ${GH_BOUNDS.lngMax})`); else lng = v; }
+  if((lat == null) !== (lng == null)) errs.push('Enter both latitude and longitude, or neither');
+  const gps = f('eGps').toUpperCase();
+  if(gps && !/^[A-Z]{2}-\d{3,4}-\d{3,4}$/.test(gps)) bad('eGps', null, 'GPS format invalid');
+
+  const txType = f('eTxType');
+  const rentPeriod = txType === 'Rental' ? f('eRentPeriod') : '';
+  if(txType === 'Rental' && !rentPeriod) bad('eRentPeriod', null, 'Say whether the rent is per month or per year');
+  const txDate = f('eTxDate');
+  if(!txDate) bad('eTxDate', null, 'Date of transaction required');
+  else if(new Date(txDate) > new Date(Date.now() + 864e5)) bad('eTxDate', null, 'Date of transaction is in the future');
+
+  const currency = f('eCurrency') === 'USD' ? 'USD' : 'GHS';
+  const amount = numInRange(g('eAmount'), 0, 1e11, 'Amount (GHS)', errs);
+  const amountUsd = numInRange(g('eAmountUsd'), 0, 1e11, 'Amount (USD)', errs);
+  const fxRate = f('eFxRate') === '' ? null : numInRange(g('eFxRate'), 0.01, 1000, 'Exchange rate', errs);
+  const entered = currency === 'USD' ? amountUsd : amount;
+  if(!entered) bad(currency === 'USD' ? 'eAmountUsd' : 'eAmount', 'errAmount', `Amount (${currency}) required`);
+
+  if(!f('eSource')) bad('eSource', null, 'Source of data required');
+  const dataType = f('eDataType');
+  if(!dataType) bad('eDataType', null, 'Data type required');
+  if(dataType === 'Valuation Opinion'){
+    if(!f('eValuationSubtype')) errs.push('Valuation category required');
+    if(f('eValuationSubtype') === 'Basis' && f('eBasisOfValue') === 'Market Rent' && !f('eMarketRent')) errs.push('Market Rent required');
+  }
+  if(errs.length){ toast('⚠️ ' + errs[0]); return; }
+
+  const editId = g('editor').dataset.editId;
+  const existing = editId ? props.find(p => p.id === editId) : null;
+  const verification = f('eVerification') || 'Not verified';
+  const rec = {
+    id: editId || ('p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+    name: f('eName'), developer: f('eDev'), type: currentType,
+    resSub: res ? resSub : '', comSub: res ? '' : comSub,
+    region: f('eRegion'), city: f('eCity'), area: f('eArea'), street: f('eStreet'), gps,
+    lat, lng, bed, bath, wash, floors, floorArea, land: landAc, landSqm: landAc != null ? +(landAc * ACRE_TO_SQM).toFixed(2) : null,
+    txType, rentPeriod, txDate,
+    term: intInRange(g('eTerm'), 0, 999, 'Unexpired Term', []) ?? null, termUnit: g('eTermUnit').value,
+    interest: f('eInterest'), titleStatus: f('eTitleStatus'), arms: f('eArms'),
+    currency, fxRate: fxRate ?? null,
+    amount: currency === 'GHS' ? amount : (fxRate && amountUsd ? +(amountUsd * fxRate).toFixed(2) : null),
+    amountUsd: currency === 'USD' ? amountUsd : (fxRate && amount ? +(amount / fxRate).toFixed(2) : (existing && existing.amount === amount && !existing.currency ? existing.amountUsd ?? null : null)),
+    desc: f('eDesc'), source: f('eSource'), dataType,
+    verification, verified: verification.startsWith('Verified'),
+    dataSubtype: dataType === 'Valuation Opinion' ? f('eValuationSubtype') : '',
+    purposeOfValuation: dataType === 'Valuation Opinion' ? f('ePurposeOfValuation') : '',
+    basisOfValue: dataType === 'Valuation Opinion' ? f('eBasisOfValue') : '',
+    methodOfValuation: dataType === 'Valuation Opinion' ? f('eMethodOfValuation') : '',
+    marketRent: dataType === 'Valuation Opinion' && f('eBasisOfValue') === 'Market Rent' && f('eMarketRent') ? Number(f('eMarketRent')) : null,
+    valuationNotes: dataType === 'Valuation Opinion' ? f('eValuationNotes') : '',
+    createdAt: existing?.createdAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    updatedBy: currentUser ? currentUser.email : ''
+  };
+  saving = true;
+  try {
+    await window.FB.setDoc(window.FB.doc(window.FB.db, 'properties', rec.id), rec, { merge: true });
+    closeEditor(); toast('✓ Property saved');
+  } catch(e){ console.error('Save error:', e); toast('Save failed: ' + e.message); }
+  finally { saving = false; }
+}
+
+/* ---------- record card ---------- */
+function openInspector(id){
+  const p = props.find(x => x.id === id); if(!p) return;
+  currentId = id;
+  document.getElementById('inspTitle').textContent = p.name || 'Property';
+  const money = v => v != null ? Number(v).toLocaleString() : null;
+  const rows = [
+    ['Property Name', p.name], ['Developer', p.developer], ['Property Type', p.type], ['Sub-Type', subOf(p)],
+    ['Property Region', p.region], ['City / Town', p.city], ['Neighbourhood', p.area],
+    ['Street Name', p.street], ['Ghana Post GPS', p.gps],
+    ['Longitude', p.lng != null ? Number(p.lng).toFixed(7) : null], ['Latitude', p.lat != null ? Number(p.lat).toFixed(7) : null]
+  ];
+  if(p.type === 'Residential') rows.push(['Bedrooms', p.bed], ['Bathrooms', p.bath], ['Washrooms', p.wash], ['Total Floors', p.floors]);
+  else if(p.type !== 'Land') rows.push(['Washrooms', p.wash], ['Total Floors', p.floors]);
+  if(p.type !== 'Land') rows.push(['Floor Area', fmtFloorArea(p)]);
+  rows.push(['Land Size', fmtLand(p)]);
+  rows.push(
+    ['Transaction Type', p.txType + (p.txType === 'Rental' ? (p.rentPeriod ? ` (rent ${RENT_PERIOD_LABEL[p.rentPeriod]})` : ' (rent period not recorded)') : '')],
+    ['Unexpired Term', fmtTerm(p)], ['Interest', p.interest],
+    ['Title Status', p.titleStatus], ['Date of Transaction', p.txDate], ['Arms Length Transaction', p.arms],
+    ['Amount (GHS)', money(p.amount)], ['Amount (USD)', money(p.amountUsd)],
+    ['Original Currency', p.currency ? p.currency + (p.fxRate ? ` · rate ${p.fxRate} GHS/USD` : '') : null],
+    ['Brief Description', p.desc], ['Source of Data', p.source], ['Data Type', p.dataType],
+    ['Verification', p.verification || 'Not verified']
+  );
+  if(p.dataType === 'Valuation Opinion') rows.push(
+    ['Valuation Category', p.dataSubtype || null], ['Purpose of Valuation', p.purposeOfValuation || null],
+    ['Basis of Value', p.basisOfValue || null], ['Method of Valuation', p.methodOfValuation || null],
+    ['Market Rent (GHS)', money(p.marketRent)], ['Valuation Notes', p.valuationNotes || null]);
+  let html = '<table class="kv">';
+  rows.forEach(([k, v]) => { const has = v != null && String(v).trim() !== ''; html += `<tr><td class="k">${escapeHtml(k)}</td><td class="v">${has ? escapeHtml(v) : '<span class="no-val">No value</span>'}</td></tr>`; });
+  html += '</table>';
+  if(p.dataType === 'Valuation Opinion') html += renderReportActionsForInspector(p);
+  if(p.lat != null && p.lng != null) html += `<div class="loc-bar"><div>📍 near ${escapeHtml(p.area || 'unknown')}, ${escapeHtml(p.region || '')}</div><div class="coords">${Number(p.lat).toFixed(6)}, ${Number(p.lng).toFixed(6)} <a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a></div></div>`;
+  document.getElementById('inspBody').innerHTML = html;
+  document.getElementById('inspector').classList.add('open');
+  updatePermissions();
+}
+
+/* ---------- 10. CSV export keeps numbers as numbers ---------- */
+function csvCell(v){
+  if(v == null) return '';
+  if(typeof v === 'number') return isFinite(v) ? String(v) : '';
+  let s = String(v);
+  if(/^-?\d+(\.\d+)?$/.test(s)) return s;                // plain numbers, including negative longitudes
+  if(/^[=+\-@\t\r]/.test(s)) s = "'" + s;                // stop spreadsheet formulas
+  if(/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+function exportCSV(){
+  const data = getVisible();
+  if(!data.length){ toast('No properties'); return; }
+  const headers = ['Property Name','Developer','Property Type','Sub-Type','Region','City','Neighbourhood','Street','Ghana Post GPS','Latitude','Longitude','Bedrooms','Bathrooms','Washrooms','Total Floors','Floor Area (sqm)','Land Size (acre)','Land Size (sqm)','Transaction Type','Rent Period','Unexpired Term','Term Unit','Interest','Title Status','Date of Transaction','Arms Length','Original Currency','FX Rate (GHS per USD)','Amount (GHS)','Amount (USD)','Description','Source of Data','Data Type','Verification','Valuation Category','Purpose of Valuation','Basis of Value','Method of Valuation','Market Rent (GHS)','Valuation Notes'];
+  const n = v => v == null || v === '' ? null : Number(v);
+  const rows = data.map(p => [
+    p.name, p.developer, p.type, subOf(p), p.region, p.city, p.area, p.street, p.gps,
+    p.lat != null ? +Number(p.lat).toFixed(7) : null, p.lng != null ? +Number(p.lng).toFixed(7) : null,
+    n(p.bed), n(p.bath), n(p.wash), n(p.floors), n(p.floorArea), n(p.land), n(p.landSqm), p.txType,
+    p.txType === 'Rental' ? (RENT_PERIOD_LABEL[p.rentPeriod] || '') : '', n(p.term), p.termUnit,
+    p.interest, p.titleStatus, p.txDate, p.arms, p.currency || '', n(p.fxRate), n(p.amount), n(p.amountUsd), p.desc, p.source, p.dataType, p.verification || 'Not verified',
+    p.dataSubtype, p.purposeOfValuation, p.basisOfValue, p.methodOfValuation, n(p.marketRent), p.valuationNotes
+  ]);
+  const csv = '﻿' + [headers, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n');
+  downloadBlob(csv, 'ghana-properties.csv', 'text/csv;charset=utf-8');
+  toast('CSV downloaded');
+}
+
+/* ---------- import: accept text prices, new types and fields ---------- */
+function sanitizeImportedRecord(raw){
+  if(!raw || typeof raw !== 'object') return null;
+  const allowed = ['name','developer','type','resSub','comSub','region','city','area','street','gps','lat','lng','bed','bath','wash','floors','floorArea','land','landSqm','txType','rentPeriod','txDate','term','termUnit','interest','titleStatus','arms','currency','fxRate','amount','amountUsd','desc','source','dataType','verification','dataSubtype','purposeOfValuation','basisOfValue','methodOfValuation','marketRent','valuationNotes','reportFingerprint','contributorCode','extractedFromReport','positionNote'];
+  const out = {};
+  for(const k of allowed){ if(raw[k] !== undefined) out[k] = raw[k]; }
+  const str = (v, n) => String(v ?? '').trim().slice(0, n);
+  out.name = str(out.name, 120); out.developer = str(out.developer, 120); out.region = str(out.region, 60); out.city = str(out.city, 60);
+  out.area = str(out.area, 80); out.street = str(out.street, 120); out.gps = str(out.gps, 13).toUpperCase();
+  out.desc = str(out.desc, 1000); out.valuationNotes = str(out.valuationNotes, 2000);
+  out.termUnit = out.termUnit === 'months' ? 'months' : 'years';
+  out.txType = /rent|let|lease/i.test(String(out.txType || '')) ? 'Rental' : 'Sale';
+  out.rentPeriod = out.txType === 'Rental' ? normRentPeriod(out.rentPeriod || raw.rentPeriod || (typeof raw.amount === 'string' ? raw.amount : '')) : '';
+  const t = String(out.type || '').trim().toLowerCase();
+  out.type = ALL_TYPES.find(x => x.toLowerCase() === t) || (t === 'mixed' || t === 'mixed-use' ? 'Mixed Use' : '');
+  out.dataType = ['Actual Transaction','Asking Price','Valuation Opinion'].includes(out.dataType) ? out.dataType : '';
+  out.verification = String(out.verification || '').startsWith('Verified') ? str(out.verification, 80) : 'Not verified';
+  out.verified = out.verification.startsWith('Verified');
+  const num = (v, min, max) => { const n = parseLooseNumber(v); return (n != null && n >= min && n <= max) ? n : null; };
+  out.lat = num(out.lat, GH_BOUNDS.latMin, GH_BOUNDS.latMax); out.lng = num(out.lng, GH_BOUNDS.lngMin, GH_BOUNDS.lngMax);
+  if(out.lat == null || out.lng == null){ out.lat = null; out.lng = null; }
+  out.bed = num(out.bed, 0, 20); out.bath = num(out.bath, 0, 20); out.wash = num(out.wash, 0, 20); out.floors = num(out.floors, 0, 50);
+  out.floorArea = num(out.floorArea, 1, 100000); out.land = num(out.land, 0.0001, 10000);
+  out.landSqm = out.land != null ? +(out.land * ACRE_TO_SQM).toFixed(2) : null;
+  out.term = num(out.term, 0, 999);
+  // a price typed as "$12,000" in the GHS column is really dollars
+  const rawAmount = raw.amount, rawUsd = raw.amountUsd;
+  let amount = num(rawAmount, 0, 1e11), amountUsd = num(rawUsd, 0, 1e11);
+  if(looksUsd(rawAmount) && amountUsd == null){ amountUsd = amount; amount = null; }
+  out.currency = out.currency === 'USD' || out.currency === 'GHS' ? out.currency : (amount == null && amountUsd != null ? 'USD' : (amount != null ? 'GHS' : ''));
+  out.fxRate = num(out.fxRate, 0.01, 1000);
+  if(out.fxRate){ if(amount == null && amountUsd != null) amount = +(amountUsd * out.fxRate).toFixed(2); if(amountUsd == null && amount != null) amountUsd = +(amount / out.fxRate).toFixed(2); }
+  out.amount = amount; out.amountUsd = amountUsd; out.marketRent = num(out.marketRent, 0, 1e11);
+  if(!out.name || !out.region || !out.area || !out.type) return null;
+  out.id = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+  out.createdAt = new Date().toISOString(); out.updatedAt = new Date().toISOString();
+  return out;
+}
+
+</script>
+<script>
+
+/* =====================================================
    DATABASE IMPROVEMENTS
    1. Pins from Ghana Post GPS codes
    2. Data quality: area list, duplicates, unusual prices
@@ -4312,8 +4721,10 @@ function knownAreas(){
   return m;
 }
 // Returns the area name to use, or null if the person cancelled
+const acceptedNewAreas = new Map();   // new areas already agreed to in this visit
 function checkArea(area, region){
   const k = areaKey(area); if(!k) return area;
+  if(acceptedNewAreas.has(k)) return acceptedNewAreas.get(k);
   const m = knownAreas();
   if(m.has(k)) return m.get(k).name;   // same name, standard spelling
   let best = null;
@@ -4322,14 +4733,23 @@ function checkArea(area, region){
     if(confirm(`"${area}" looks like the known area "${best[1]}". Use "${best[1]}"?\n\nOK = use ${best[1]}   ·   Cancel = keep "${area}" as a new area`)) return best[1];
   }
   const tidy = area.trim().replace(/\s+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-  return confirm(`"${tidy}" is a new area that is not on the list yet. Add it?`) ? tidy : null;
+  if(!confirm(`"${tidy}" is a new area that is not on the list yet. Add it?`)) return null;
+  acceptedNewAreas.set(k, tidy); return tidy;
 }
 // Price per square metre (or per acre for land without buildings), per year for rents
+function ghsValue(p){   // the amount in cedis; a dollar-only record needs its deal-date rate
+  if(p.amount != null && p.amount > 0) return Number(p.amount);
+  if(p.amountUsd > 0 && p.fxRate > 0) return p.amountUsd * p.fxRate;
+  return null;
+}
 function unitPrice(p){
-  if(p.amount == null || p.amount <= 0) return null;
-  const annual = p.txType === 'Rental' ? p.amount * 12 : p.amount;   // rental amounts are per month
-  if(p.floorArea > 0) return { v: annual / p.floorArea, unit: p.txType === 'Rental' ? 'GHS/sqm/yr' : 'GHS/sqm', kind: p.txType + '|sqm' };
-  if(p.land > 0 && p.txType === 'Sale') return { v: p.amount / p.land, unit: 'GHS/acre', kind: 'Sale|acre' };
+  const a = ghsValue(p); if(a == null) return null;
+  let annual = a;
+  if(p.txType === 'Rental'){
+    if(p.rentPeriod === 'month') annual = a * 12; else if(p.rentPeriod !== 'year') return null;   // unknown period: not comparable
+  }
+  if(p.type !== 'Land' && p.floorArea > 0) return { v: annual / p.floorArea, unit: p.txType === 'Rental' ? 'GHS/sqm/yr' : 'GHS/sqm', kind: p.txType + '|sqm' };
+  if(p.land > 0 && p.txType === 'Sale' && (p.type === 'Land' || !p.floorArea)) return { v: a / p.land, unit: 'GHS/acre', kind: 'Sale|acre' };
   return null;
 }
 const median = xs => { if(!xs.length) return null; const s = [...xs].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
@@ -4362,6 +4782,8 @@ function qualityCheck(rec){
   if(dups.length && !confirm(`⚠️ This looks like a record that is already on the map:\n\n${dups.slice(0, 3).map(d => '• ' + d.name + ' (' + (d.area || '') + ', ' + (d.txDate || 'no date') + ')').join('\n')}\n\nSave it anyway?`)) return false;
   const o = outlierInfo(rec);
   if(o && !confirm(`⚠️ Unusual price: ${o.text}.\n\nCheck the amount, floor area and land size. Save anyway?`)) return false;
+  const c = conflicts(rec);
+  if(c.length && !confirm(`⚠️ Some details disagree:\n\n${c.map(x => '• ' + x).join('\n')}\n\nSave anyway?`)) return false;
   if(gpsRegionMismatch(rec.gps, rec.region) && !confirm(`⚠️ The GPS code ${rec.gps} belongs to ${GP_REGION_LETTER[gpNorm(rec.gps)[0]].join(' / ')}, but the region says ${rec.region}. Save anyway?`)) return false;
   return true;
 }
@@ -4382,7 +4804,11 @@ saveEditor = async function(){
   const editId = g('editor').dataset.editId;
   const draft = { id: editId || '_new', area: g('eArea').value.trim(), region: g('eRegion').value.trim(), type: currentType, txType: g('eTxType').value,
     txDate: g('eTxDate').value, gps: g('eGps').value.trim(), amount: num('eAmount'), floorArea: num('eFloorArea'),
-    land: num(currentType === 'Commercial' ? 'cLand' : 'rLand') };
+    land: num(currentType === 'Residential' ? 'rLand' : 'cLand'), rentPeriod: g('eRentPeriod').value, currency: g('eCurrency').value,
+    fxRate: num('eFxRate'), amountUsd: num('eAmountUsd'), desc: g('eDesc').value, bed: num('eBed'), floors: num(currentType === 'Residential' ? 'eFloors' : 'cFloors'),
+    lat: num('eLat'), lng: num('eLng') };
+  if(currentType === 'Land') draft.floorArea = null;
+  if(currentType !== 'Residential') draft.bed = null;
   if(!qualityCheck(draft)) return;
   return _origSaveEditor();
 };
@@ -4390,7 +4816,7 @@ function onTxTypeChangeAmountHint(){
   const t = document.getElementById('eTxType').value;
   const lbl = document.querySelector('#eAmount').closest('.field').querySelector('label');
   let s = lbl.querySelector('.per'); if(!s){ s = document.createElement('span'); s.className = 'per'; s.style.cssText = 'font-weight:400;color:#888;font-size:10px;margin-left:4px'; lbl.insertBefore(s, lbl.querySelector('.required-star')); }
-  s.textContent = t === 'Rental' ? '(rent per month)' : '(price)';
+  s.textContent = t === 'Rental' ? '(rent for the period chosen)' : '(price)';
 }
 document.getElementById('eTxType').addEventListener('change', onTxTypeChangeAmountHint);
 const _origOpenEdit = openEdit;
@@ -4402,6 +4828,12 @@ function openDataQuality(){
   const seen = new Set(), dupGroups = [];
   for(const p of props){ if(seen.has(p.id)) continue; const d = findDuplicates(p); if(d.length){ const g = [p, ...d]; g.forEach(x => seen.add(x.id)); dupGroups.push(g); } }
   const mism = props.filter(p => gpsRegionMismatch(p.gps, p.region));
+  const noFloor = props.filter(p => p.type && p.type !== 'Land' && !(p.floorArea > 0));
+  const noPeriod = props.filter(p => p.txType === 'Rental' && !p.rentPeriod);
+  const noSource = props.filter(p => !p.source || !p.dataType || !p.txDate);
+  const conf = props.map(p => [p, conflicts(p)]).filter(x => x[1].length);
+  const farPins = props.map(p => [p, pinProblem(p)]).filter(x => x[1]);
+  const usdNoRate = props.filter(p => p.currency === 'USD' && !p.fxRate);
   const areas = knownAreas(), odd = [];
   for(const p of props){ const k = areaKey(p.area); for(const [key, e] of areas){ if(key !== k && e.n > (areas.get(k)?.n || 0) && lev(k, key) <= (k.length > 6 ? 2 : 1)){ odd.push([p, e.name]); break; } } }
   const link = p => `<a href="#" onclick="event.preventDefault();closeDataQuality();openInspector('${p.id}')">${escapeHtml(p.name || p.id)}</a>`;
@@ -4414,6 +4846,13 @@ function openDataQuality(){
     ${sec('💰 Unusual prices', 'Price per square metre (or per acre for land) more than 2.5 times above or below the median for the same area or region.', outl, ([p, o]) => `<li>${link(p)} <small>${escapeHtml(o.text)}</small></li>`)}
     ${sec('👯 Possible duplicates', 'Same report, same GPS code and date, or same area, type, amount and date.', dupGroups, g => `<li>${g.map(link).join(' ↔ ')}</li>`)}
     ${sec('🔤 Area spellings', 'Areas spelled almost the same as a more common area. Edit the record to use the standard name.', odd, ([p, n]) => `<li>${link(p)} <small>"${escapeHtml(p.area)}" may be "${escapeHtml(n)}"</small></li>`)}
+    ${sec('🗺 Pins outside Ghana or far from their region', 'A pin should sit inside Ghana and near the other places of its region. Edit the record to correct the position.', farPins, ([p, t]) => `<li>${link(p)} <small>${escapeHtml(t)}</small></li>`)}
+    ${sec('📐 Buildings with no floor area', 'Price per square metre needs the floor area. Land records do not need one.', noFloor, p => `<li>${link(p)} <small>${escapeHtml(p.type + (subOf(p) ? ' · ' + subOf(p) : ''))}</small></li>`)}
+    ${sec('🗓 Rentals with no rent period', 'Without "per month" or "per year" rents cannot be compared, so they are left out of Market Analysis.', noPeriod, p => `<li>${link(p)} <small>GHS ${fmt0(p.amount)}</small></li>`,
+      canEdit() && noPeriod.length ? '<button class="vx-btn b-grey" onclick="setRentPeriodAll(\'month\')">Mark all as per month</button> <button class="vx-btn b-grey" onclick="setRentPeriodAll(\'year\')">Mark all as per year</button>' : '')}
+    ${sec('🏷 Missing source, data type or date', 'Without these it is not clear whether an amount was paid, asked or estimated, or when.', noSource, p => `<li>${link(p)} <small>${[!p.source && 'source', !p.dataType && 'data type', !p.txDate && 'date'].filter(Boolean).join(', ')} missing</small></li>`)}
+    ${sec('💱 Dollar amounts with no deal-date rate', 'Without the exchange rate on the deal date the cedi value is unknown.', usdNoRate, p => `<li>${link(p)} <small>USD ${fmt0(p.amountUsd)}</small></li>`)}
+    ${sec('⚖️ Details that disagree', 'For example the description says 3 bedrooms but the bedroom field says 4, or a house is filed as industrial.', conf, ([p, c]) => `<li>${link(p)} <small>${escapeHtml(c.join('; '))}</small></li>`)}
     ${sec('🧭 GPS code and region disagree', 'The first letter of a Ghana Post GPS code shows the region.', mism, p => `<li>${link(p)} <small>${escapeHtml(p.gps)} vs ${escapeHtml(p.region)}</small></li>`)}`;
   document.getElementById('dqModal').classList.add('open');
 }
@@ -4472,14 +4911,15 @@ function renderAnalysis(){
   const allSale = list.map(unitPrice).filter(u => u && u.kind === 'Sale|sqm').map(u => u.v);
   const allRent = list.map(unitPrice).filter(u => u && u.kind === 'Rental|sqm').map(u => u.v);
   const ms = median(allSale), mr = median(allRent);
+  const TYPES_FOR_FILTER = ['Residential', 'Commercial', 'Industrial', 'Mixed Use', 'Land'];
   const sel = (key, opts, label) => `<select onchange="maState.${key}=this.value;renderAnalysis()" title="${label}"><option value="">${label}: all</option>${opts.map(o => `<option${maState[key] === o ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
   document.getElementById('maBody').innerHTML = `
-    <div class="ma-filters">${sel('region', REGIONS, 'Region')}${sel('type', ['Residential', 'Commercial'], 'Type')}${sel('dataType', ['Actual Transaction', 'Asking Price', 'Valuation Opinion'], 'Data')}
+    <div class="ma-filters">${sel('region', REGIONS, 'Region')}${sel('type', TYPES_FOR_FILTER, 'Type')}${sel('dataType', ['Actual Transaction', 'Asking Price', 'Valuation Opinion'], 'Data')}
       <select onchange="maState.period=this.value;renderAnalysis()" title="Time period"><option value="all"${maState.period === 'all' ? ' selected' : ''}>All dates</option><option value="12m"${maState.period === '12m' ? ' selected' : ''}>Last 12 months</option><option value="3y"${maState.period === '3y' ? ' selected' : ''}>Last 3 years</option></select></div>
     <div class="vx-kpi">
       <div data-tip="Records that match the filters."><b>${list.length}</b>records</div>
       <div data-tip="Middle value of sale price divided by floor area."><b>${fmt0(ms)}</b>median sale GHS per sqm</div>
-      <div data-tip="Middle value of yearly rent (monthly × 12) divided by floor area."><b>${fmt0(mr)}</b>median rent GHS per sqm per year</div>
+      <div data-tip="Middle value of yearly rent divided by floor area. Monthly rents are multiplied by 12."><b>${fmt0(mr)}</b>median rent GHS per sqm per year</div>
       <div data-tip="Median yearly rent per sqm ÷ median sale price per sqm. A rough gross yield, before costs."><b>${ms && mr ? (mr / ms * 100).toFixed(1) + '%' : '–'}</b>gross rental yield</div>
     </div>
     <div class="ma-charts">${maChart(maTrend(list, 'Sale|sqm'), '#0d652d', 'GHS/sqm', 'Median sale price per sqm, by year')}${maChart(maTrend(list, 'Rental|sqm'), '#1a4d8f', 'GHS/sqm/yr', 'Median rent per sqm per year, by year')}</div>
@@ -4489,7 +4929,7 @@ function renderAnalysis(){
       <td class="${r.rentN && r.rentN < 3 ? 'few' : ''}">${fmt0(r.rent)}${r.rentN ? ` <small>(${r.rentN})</small>` : ''}</td>
       <td>${r.yld ? (r.yld * 100).toFixed(1) + '%' : '–'}</td><td class="${r.landN && r.landN < 3 ? 'few' : ''}">${fmt0(r.land)}${r.landN ? ` <small>(${r.landN})</small>` : ''}</td></tr>`).join('') || '<tr><td colspan="7">No records match.</td></tr>'}
     </tbody></table>
-    <div class="ma-note">Numbers in brackets are how many records each median uses. Grey figures rest on fewer than 3 records. Rental amounts are treated as rent per month.</div>`;
+    <div class="ma-note">Numbers in brackets are how many records each median uses. Grey figures rest on fewer than 3 records. Rentals without a rent period, and dollar amounts without a deal-date rate, are left out.</div>`;
 }
 function exportAnalysisCSV(){
   const rows = maRows(maFiltered());
@@ -4552,7 +4992,7 @@ window.addEventListener('fb-ready', () => {
 });
 const HIST_LABELS = { name: 'Name', developer: 'Developer', type: 'Type', resSub: 'Sub-type', comSub: 'Sub-type', region: 'Region', city: 'City', area: 'Area', street: 'Street', gps: 'GPS code',
   lat: 'Latitude', lng: 'Longitude', bed: 'Bedrooms', bath: 'Bathrooms', wash: 'Washrooms', floors: 'Floors', floorArea: 'Floor area', land: 'Land (acres)', landSqm: 'Land (sqm)',
-  txType: 'Transaction', txDate: 'Date', term: 'Term', interest: 'Interest', titleStatus: 'Title', arms: "Arm's length", amount: 'Amount GHS', amountUsd: 'Amount USD', desc: 'Description',
+  txType: 'Transaction', rentPeriod: 'Rent period', currency: 'Currency', fxRate: 'FX rate', verification: 'Verification', txDate: 'Date', term: 'Term', interest: 'Interest', titleStatus: 'Title', arms: "Arm's length", amount: 'Amount GHS', amountUsd: 'Amount USD', desc: 'Description',
   source: 'Source', dataType: 'Data type', purposeOfValuation: 'Purpose', basisOfValue: 'Basis', methodOfValuation: 'Method', marketRent: 'Market rent', valuationNotes: 'Notes' };
 function histHtml(rows, showName){
   if(!rows.length) return '<p>No changes recorded yet. Changes are recorded from now on.</p>';
@@ -4598,6 +5038,11 @@ openInspector = function(id){
   const d = findDuplicates(p); if(d.length) flags.push('👯 Possible duplicate of ' + d.slice(0, 2).map(x => x.name).join(', '));
   if(p.lat == null) flags.push('📍 No map position');
   if(gpsRegionMismatch(p.gps, p.region)) flags.push('🧭 GPS code does not match the region');
+  conflicts(p).forEach(c => flags.push('⚖️ ' + c));
+  const pin = pinProblem(p); if(pin) flags.push('🗺 ' + pin);
+  if(p.type && p.type !== 'Land' && !(p.floorArea > 0)) flags.push('📐 No floor area');
+  if(p.txType === 'Rental' && !p.rentPeriod) flags.push('🗓 Rent period not recorded');
+  if(!p.source || !p.dataType || !p.txDate) flags.push('🏷 Missing source, data type or date');
   if(p.positionNote) flags.push('ℹ️ ' + p.positionNote);
   const body = document.getElementById('inspBody');
   if(flags.length && canEdit()) body.insertAdjacentHTML('afterbegin', `<div class="dq-flags">${flags.map(f => `<div>${escapeHtml(f)}</div>`).join('')}</div>`);
@@ -4644,17 +5089,21 @@ const TIPS = {
   '#eFloorArea': 'Total built floor area in square metres. Used to work out price per sqm.',
   '#rLand': 'Land size in acres (1 acre = 4,046.86 sqm).', '#cLand': 'Land size in acres (1 acre = 4,046.86 sqm).',
   '#eBed': 'Number of bedrooms.', '#eBath': 'Number of bathrooms.', '#eWash': 'Number of washrooms or toilets.', '#eFloors': 'Number of floors, counting the ground floor.',
-  '#eTxType': 'Sale = a price for buying. Rental = rent per month.',
-  '#eTxDate': 'Date of the sale, letting, listing or valuation.',
+  '#eTxType': 'Sale = a price for buying. Rental = a rent; say below whether it is per month or per year.',
+  '#eRentPeriod': 'Whether the rent amount is for one month or one year. Rents without this cannot be compared.',
+  '#eCurrency': 'The currency the amount was actually agreed in. The other currency is worked out from it.',
+  '#eFxRate': 'Cedis per US dollar on the date of the deal, not today. Used to convert between GHS and USD.',
+  '#eVerification': 'Whether the amount has been checked against evidence. Verified sales are the most reliable evidence for valuation models.',
+  '#eTxDate': 'Date of the sale, letting, listing or valuation. Required.',
   '#eTerm': 'Years (or months) left on the lease.',
   '#eInterest': 'Freehold, leasehold, sub-lease or tenancy.',
   '#eTitleStatus': 'Whether the title is registered with the Lands Commission.',
   '#eArms': 'Yes if buyer and seller were unrelated and acted freely. Related-party deals can distort prices.',
-  '#eAmount': 'Price in Ghana cedis. For rentals, the rent per month.',
-  '#eAmountUsd': 'Price in US dollars. Converted automatically at today\'s rate.',
+  '#eAmount': 'Amount in Ghana cedis. For rentals, the rent for the period chosen.',
+  '#eAmountUsd': 'Amount in US dollars. Converted with the rate on the deal date.',
   '#eDesc': 'Short description of the property. No personal details.',
-  '#eSource': 'Where the figure came from.',
-  '#eDataType': 'Actual Transaction = a completed deal. Asking Price = a listing. Valuation Opinion = a valuer\'s figure.',
+  '#eSource': 'Where the figure came from. Required.',
+  '#eDataType': 'Required. Actual Transaction = a completed deal. Asking Price = a listing. Valuation Opinion = a valuer\'s figure.',
   '#eValuationSubtype': 'Which valuation detail to record.',
   '#eMarketRent': 'Market rent from the valuation, in GHS.',
   '#eValuationNotes': 'Assumptions, comparables used and other notes.',
@@ -4711,6 +5160,44 @@ function watchPendingSubmissions(){
 }
 const _origUpdatePermissions2 = updatePermissions;
 updatePermissions = function(){ _origUpdatePermissions2(); watchPendingSubmissions(); };
+
+/* ---------- 3, 6, 7. more data checks ---------- */
+const NUMWORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+function conflicts(p){
+  const out = [], d = String(p.desc || '').toLowerCase();
+  const m = /\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)[\s-]*(?:no\.?\s*)?bed(?:room)?s?\b/.exec(d);
+  if(m && p.bed != null){ const n = NUMWORDS[m[1]] || parseInt(m[1], 10); if(n !== Number(p.bed)) out.push(`description says ${n} bedrooms, bedrooms field says ${p.bed}`); }
+  if(p.type === 'Residential' && /\b(warehouse|factory|industrial)\b/.test(d)) out.push('filed as Residential but described as industrial');
+  if(['Industrial', 'Land'].includes(p.type) && /\b(bedroom|bungalow|apartment|flat|townhouse|villa|dwelling)s?\b/.test(d)) out.push(`filed as ${p.type} but described as a home`);
+  if(p.type !== 'Land' && /\b(vacant|bare|undeveloped|empty)\s+(land|plot|site)\b/.test(d)) out.push('described as vacant land but not filed as Land');
+  if(p.type === 'Land' && p.floorArea > 0) out.push('Land record has a floor area');
+  if(p.type !== 'Residential' && p.bed > 0) out.push(`${p.type} record has bedrooms`);
+  if(p.floorArea > 0 && p.land > 0){ const footprint = p.land * ACRE_TO_SQM * Math.max(1, p.floors || 1) * 1.2; if(p.floorArea > footprint) out.push(`floor area ${fmt0(p.floorArea)} sqm is more than the land (${fmt0(p.land * ACRE_TO_SQM)} sqm) × floors allows`); }
+  if(p.amount > 0 && p.amountUsd > 0 && p.fxRate > 0 && Math.abs(p.amount / p.amountUsd - p.fxRate) / p.fxRate > 0.05) out.push('GHS and USD amounts do not match the exchange rate');
+  if(p.txDate && new Date(p.txDate) > new Date(Date.now() + 864e5)) out.push('date is in the future');
+  if(p.txType === 'Rental' && p.rentPeriod === 'month' && p.amount > 0 && ghsValue(p) > 0 && p.floorArea > 0 && ghsValue(p) / p.floorArea > 2000) out.push('monthly rent per sqm is very high; is it really per year?');
+  return out;
+}
+// Centre of each region from the built-in place list
+const REGION_CENTRES = (() => { const c = {}; for(const [reg, cities] of Object.entries(GH_LOCS)){ const pts = []; for(const areas of Object.values(cities)) for(const streets of Object.values(areas)) for(const pt of Object.values(streets)) pts.push(pt);
+  if(pts.length) c[reg] = [pts.reduce((s, x) => s + x[0], 0) / pts.length, pts.reduce((s, x) => s + x[1], 0) / pts.length]; } return c; })();
+const BIG_REGIONS = new Set(['Northern', 'Savannah', 'Bono East', 'Oti', 'Western North', 'Upper West', 'North East']);
+function kmBetween(a, b){ const R = 6371, r = x => x * Math.PI / 180; const dLat = r(b[0] - a[0]), dLng = r(b[1] - a[1]);
+  return 2 * R * Math.asin(Math.sqrt(Math.sin(dLat / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dLng / 2) ** 2)); }
+function pinProblem(p){
+  if(p.lat == null || p.lng == null) return '';
+  if(p.lat < GH_BOUNDS.latMin || p.lat > GH_BOUNDS.latMax || p.lng < GH_BOUNDS.lngMin || p.lng > GH_BOUNDS.lngMax) return `pin ${Number(p.lat).toFixed(3)}, ${Number(p.lng).toFixed(3)} is outside Ghana`;
+  const c = REGION_CENTRES[p.region]; if(!c) return '';
+  const km = kmBetween([p.lat, p.lng], c), limit = BIG_REGIONS.has(p.region) ? 260 : 160;
+  return km > limit ? `pin is ${Math.round(km)} km from the centre of ${p.region}` : '';
+}
+async function setRentPeriodAll(period){
+  const list = props.filter(p => p.txType === 'Rental' && !p.rentPeriod);
+  if(!list.length || !confirm(`Mark ${list.length} rental record(s) as rent ${RENT_PERIOD_LABEL[period]}? Only do this if you know they all are.`)) return;
+  let n = 0;
+  for(const p of list){ try { await window.FB.updateDoc(window.FB.doc(window.FB.db, 'properties', p.id), { rentPeriod: period, updatedAt: new Date().toISOString(), updatedBy: currentUser ? currentUser.email : '' }); n++; } catch(e){} }
+  toast(`Updated ${n} rental record(s)`); openDataQuality();
+}
 
 </script>
 </body>
