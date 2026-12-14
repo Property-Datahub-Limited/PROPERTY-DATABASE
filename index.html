@@ -641,7 +641,57 @@ body.role-editor [data-requires-admin]{display:none!important}
     <div class="card-foot"><button class="b-grey" onclick="closeMyReportRequests()">Close</button></div>
   </div>
 </div>
+<!-- VALUADATA INTAKE MODALS -->
+<div class="overlay" id="submitReportModal" onclick="if(event.target===this)closeSubmitReport()">
+  <div class="card" onclick="event.stopPropagation()" style="max-width:560px">
+    <div class="card-head"><div class="ttl">📝 Submit Report</div><div class="actions"><button onclick="closeSubmitReport()">✕</button></div></div>
+    <div class="card-body">
+      <div style="font-size:11px;color:#333;background:#eef4fb;padding:8px 10px;border-radius:6px;margin-bottom:12px;line-height:1.5">
+        Write in plain English. Include any details — name, phone, location, price, bedrooms. The parser will extract structured fields for admin review.
+      </div>
+      <div class="field full"><label>Subject <span class="required-star">*</span></label><input id="srSubject" type="text" maxlength="120" placeholder="e.g. House for sale in East Legon"><div class="err" id="errSrSubject">Required</div></div>
+      <div class="field full"><label>Report <span class="required-star">*</span></label><textarea id="srText" rows="6" maxlength="4000" placeholder="e.g. My name is Kwame Mensah, phone 0244123456. I have a 4-bedroom house in East Legon, Accra for sale at 1.2 million GHS." oninput="updateSrCounter()"></textarea><div class="hint-line" id="srCounter">0 / 4000</div><div class="err" id="errSrText">Required</div></div>
+      <div class="field full"><label>Your Name (optional)</label><input id="srName" type="text" maxlength="120" placeholder="Prefilled if signed in"></div>
+      <div class="field full"><label>Contact — Phone or Email (optional)</label><input id="srContact" type="text" maxlength="120" placeholder="So admin can follow up"></div>
+    </div>
+    <div class="card-foot"><button class="b-green" onclick="submitInboundReport()">Send Report</button><button class="b-grey" onclick="closeSubmitReport()">Cancel</button></div>
+  </div>
+</div>
 
+<div class="overlay" id="myInboundReportsModal" onclick="if(event.target===this)closeMyInboundReports()">
+  <div class="card" onclick="event.stopPropagation()">
+    <div class="card-head"><div class="ttl">📬 My Submitted Reports</div><div class="actions"><button onclick="closeMyInboundReports()">✕</button></div></div>
+    <div class="card-body" id="myInboundBody"></div>
+    <div class="card-foot"><button class="b-grey" onclick="closeMyInboundReports()">Close</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="reportInboxModal" onclick="if(event.target===this)closeReportInbox()">
+  <div class="card" onclick="event.stopPropagation()">
+    <div class="card-head"><div class="ttl">📥 Report Inbox</div><div class="actions"><button onclick="closeReportInbox()">✕</button></div></div>
+    <div class="card-body" id="reportInboxBody"></div>
+    <div class="card-foot"><button class="b-grey" onclick="closeReportInbox()">Close</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="inboundReviewModal" onclick="if(event.target===this)closeInboundReview()">
+  <div class="card" onclick="event.stopPropagation()" style="max-width:720px">
+    <div class="card-head">
+      <div class="ttl" id="inboundReviewTitle">Review Report</div>
+      <div class="actions">
+        <button onclick="undoInboundEdit()" title="Undo">↶</button>
+        <button onclick="redoInboundEdit()" title="Redo">↷</button>
+        <button onclick="closeInboundReview()">✕</button>
+      </div>
+    </div>
+    <div class="card-body" id="inboundReviewBody"></div>
+    <div class="card-foot" style="flex-wrap:wrap">
+      <button class="b-red" onclick="rejectInboundReport()">❌ Reject</button>
+      <button class="b-green" onclick="approveInboundAsProperty()">✅ Approve &amp; Publish</button>
+      <button class="b-grey" onclick="closeInboundReview()">Cancel</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
