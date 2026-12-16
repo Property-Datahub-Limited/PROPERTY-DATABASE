@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Market Data — Ghana Property Map</title>
+<title>Market Data Ghana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"/>
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"/>
@@ -371,9 +374,545 @@ details.sb-sec[open]>summary::before{content:'▾'}
 /* pin groups */
 .marker-cluster-small,.marker-cluster-medium,.marker-cluster-large{background:rgba(26,77,143,.25)}
 .marker-cluster-small div,.marker-cluster-medium div,.marker-cluster-large div{background:rgba(26,77,143,.85);color:#fff;font-weight:700}
+/* ===================================================================
+   Market Data Ghana design system (from the Stitch export)
+   =================================================================== */
+:root{
+  --navy:#14213D;--navy2:#1F2F52;--teal:#0F766E;--blue:#0F766E;--bg:#F8FAFC;--line:#E2E8F0;--muted:#64748B;--red:#B91C1C;--green:#0F766E;
+  --md-primary:#0F766E;--md-primary-dk:#0B5E58;--md-primary-c:#E6F4F2;--md-ink:#14213D;--md-sub:#64748B;--md-line:#E2E8F0;
+  --md-bg:#F8FAFC;--md-surface:#FFFFFF;--md-gold:#D4A017;--md-gold-s:#FEF9E7;--md-err:#B91C1C;--md-err-s:#FEE2E2;
+  --gA:#15803D;--gA-s:#DCFCE7;--gB:#B45309;--gB-s:#FEF3C7;--gC:#475569;--gC-s:#F1F5F9;
+  --dt-tx:#0D9488;--dt-val:#3E5C9A;--dt-ask:#C99A06;
+}
+*{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.mono,.md-mono{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace!important;font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+.msi{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;vertical-align:middle}
+body.shell{background:var(--md-bg);color:var(--md-ink)}
+
+/* ---------- top bar ---------- */
+#shellTop{position:fixed;top:0;left:0;right:0;height:56px;background:#fff;border-bottom:1px solid var(--md-line);display:flex;align-items:center;gap:16px;padding:0 16px;z-index:4500}
+#shellTop .logo{display:flex;align-items:center;gap:10px;width:200px;flex-shrink:0;font-weight:700;font-size:15px;color:var(--md-ink);text-decoration:none;white-space:nowrap}
+#shellTop .logo .mk{width:30px;height:30px;border-radius:8px;background:var(--md-primary);color:#fff;display:flex;align-items:center;justify-content:center}
+#shellTop .logo .mk .msi{font-size:19px}
+#navBurger{display:none;border:none;background:none;cursor:pointer;color:var(--md-ink);padding:4px}
+.st-search{flex:1;max-width:560px;position:relative}
+.st-search input{width:100%;height:36px;border:1px solid var(--md-line);border-radius:8px;background:var(--md-bg);padding:0 12px 0 36px;font-size:13px;color:var(--md-ink);outline:none;transition:border-color .1s,box-shadow .1s}
+.st-search input:focus{border-color:var(--md-primary);box-shadow:0 0 0 3px rgba(15,118,110,.15);background:#fff}
+.st-search>.msi{position:absolute;left:10px;top:8px;color:var(--md-sub);font-size:19px}
+.st-drop{position:absolute;top:40px;left:0;right:0;background:#fff;border:1px solid var(--md-line);border-radius:8px;box-shadow:0 8px 24px rgba(20,33,61,.12);max-height:380px;overflow:auto;display:none;z-index:4600}
+.st-drop.open{display:block}
+.st-drop button{display:flex;width:100%;text-align:left;gap:10px;align-items:center;border:none;background:none;padding:8px 12px;cursor:pointer;font-size:13px;color:var(--md-ink)}
+.st-drop button:hover,.st-drop button.hi{background:var(--md-primary-c)}
+.st-drop .sd-sub{font-size:11px;color:var(--md-sub)}
+.st-drop .sd-h{font-size:10.5px;font-weight:700;color:var(--md-sub);text-transform:uppercase;letter-spacing:.06em;padding:8px 12px 2px}
+.st-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.ccy-toggle{display:flex;border:1px solid var(--md-line);border-radius:8px;overflow:hidden;height:32px}
+.ccy-toggle button{border:none;background:#fff;padding:0 12px;font-size:12px;font-weight:600;color:var(--md-sub);cursor:pointer;transition:background .1s}
+.ccy-toggle button.on{background:var(--md-primary);color:#fff}
+.st-user{display:flex;align-items:center;gap:8px;position:relative;cursor:pointer;border:none;background:none;padding:4px}
+.st-user .av{width:32px;height:32px;border-radius:50%;background:var(--md-ink);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.st-user .who{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
+.st-user .who b{font-size:12.5px;font-weight:600;color:var(--md-ink);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-user .who span{font-size:11px;color:var(--md-sub);text-transform:capitalize}
+.st-umenu{position:absolute;right:0;top:44px;background:#fff;border:1px solid var(--md-line);border-radius:8px;box-shadow:0 8px 24px rgba(20,33,61,.12);min-width:220px;padding:6px;display:none;z-index:4600}
+.st-umenu.open{display:block}
+.st-umenu .um-mail{font-size:12px;color:var(--md-sub);padding:6px 10px 8px;border-bottom:1px solid var(--md-line);margin-bottom:4px;word-break:break-all}
+.st-umenu button{display:flex;gap:8px;align-items:center;width:100%;border:none;background:none;padding:8px 10px;border-radius:6px;font-size:13px;cursor:pointer;color:var(--md-ink);text-align:left}
+.st-umenu button:hover{background:var(--md-bg)}
+.st-signin{height:34px;border:1px solid var(--md-line);background:#fff;border-radius:8px;padding:0 12px;font-size:13px;font-weight:600;color:var(--md-ink);cursor:pointer;display:flex;align-items:center;gap:8px}
+
+/* ---------- left navigation ---------- */
+#shellNav{position:fixed;top:56px;left:0;bottom:0;width:224px;background:#fff;border-right:1px solid var(--md-line);overflow-y:auto;padding:12px 10px 20px;z-index:4400;transition:transform .18s}
+#shellNav .nv-h{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--md-sub);padding:14px 10px 6px;text-transform:uppercase}
+#shellNav .nv-h:first-child{padding-top:4px}
+#shellNav button.nv{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;padding:8px 10px;border-radius:6px;font-size:13.5px;color:var(--md-ink);cursor:pointer;text-align:left;transition:background .1s,color .1s;position:relative}
+#shellNav button.nv .msi{color:var(--md-sub);font-size:20px}
+#shellNav button.nv:hover{background:var(--md-bg)}
+#shellNav button.nv.on{background:var(--md-primary-c);color:var(--md-primary);font-weight:600}
+#shellNav button.nv.on .msi{color:var(--md-primary);font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24}
+#shellNav .nv-count{margin-left:auto;background:var(--md-err);color:#fff;border-radius:10px;font-size:10.5px;font-weight:700;padding:1px 7px}
+#shellNav .nv-foot{margin-top:18px;padding:10px;font-size:11px;color:var(--md-sub);line-height:1.45;border-top:1px solid var(--md-line)}
+#navScrim{display:none}
+
+/* ---------- content area ---------- */
+body.shell #app{position:fixed;top:56px;left:224px;right:0;bottom:0;height:auto}
+body.shell .overlay.as-page{top:56px;left:224px;background:var(--md-bg);padding:24px;z-index:3000;align-items:flex-start}
+body.shell .overlay.as-page>.card{max-width:1180px;max-height:none;box-shadow:none;border:1px solid var(--md-line);border-radius:8px;margin:0 auto}
+body.shell .overlay.as-page>.card>.card-head{background:#fff;border-radius:8px 8px 0 0;padding:16px 20px}
+body.shell .overlay.as-page>.card>.card-head .ttl{font-size:20px;font-weight:600}
+body.shell .overlay.as-page>.card>.card-body{overflow:visible;padding:20px}
+#shellPages{position:fixed;top:56px;left:224px;right:0;bottom:0;background:var(--md-bg);overflow-y:auto;z-index:3000;display:none}
+#shellPages.open{display:block}
+#shellPages .pg{display:none;padding:24px;max-width:1280px;margin:0 auto}
+#shellPages .pg.on{display:block}
+.pg-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.pg-head h1{font-size:24px;line-height:32px;font-weight:600;margin:0;color:var(--md-ink)}
+.pg-head p{margin:4px 0 0;color:var(--md-sub);font-size:13.5px;max-width:720px}
+.pg-head .pg-act{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- building blocks ---------- */
+.md-card{background:#fff;border:1px solid var(--md-line);border-radius:8px;padding:16px}
+.md-card>h3,.md-h3{font-size:15px;font-weight:600;margin:0 0 12px;color:var(--md-ink);display:flex;align-items:center;gap:8px}
+.md-card>h3 .sub,.md-h3 .sub{font-weight:400;color:var(--md-sub);font-size:12.5px}
+.md-grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g-side{grid-template-columns:320px minmax(0,1fr)}
+.g-main-side{grid-template-columns:minmax(0,1fr) 320px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--md-line);border-radius:8px;padding:14px 16px;min-height:104px;display:flex;flex-direction:column;gap:4px}
+.kpi .k-l{font-size:12px;color:var(--md-sub);font-weight:500;display:flex;align-items:center;gap:6px}
+.kpi .k-v{font-size:24px;font-weight:600;color:var(--md-ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi .k-v small{font-size:12px;font-weight:500;color:var(--md-sub);margin-left:3px}
+.kpi .k-f{margin-top:auto;font-size:11.5px;color:var(--md-sub);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kpi.na .k-v{color:#94A3B8;font-size:16px;font-weight:500}
+.btn-p,.btn-s,.btn-t{height:36px;border-radius:8px;padding:0 14px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .1s,border-color .1s;white-space:nowrap}
+.btn-p{background:var(--md-primary);color:#fff;border:1px solid var(--md-primary)}
+.btn-p:hover{background:var(--md-primary-dk)}
+.btn-p:disabled,.btn-s:disabled{opacity:.45;cursor:not-allowed}
+.btn-s{background:#fff;color:var(--md-ink);border:1px solid var(--md-line)}
+.btn-s:hover{border-color:#CBD5E1;background:var(--md-bg)}
+.btn-t{background:none;border:none;color:var(--md-primary);padding:0 6px}
+.btn-p .msi,.btn-s .msi,.btn-t .msi{font-size:18px}
+.md-in,.md-sel{height:36px;border:1px solid var(--md-line);border-radius:8px;padding:0 10px;font-size:13px;background:#fff;color:var(--md-ink);outline:none;width:100%}
+.md-in:focus,.md-sel:focus{border-color:var(--md-primary);box-shadow:0 0 0 3px rgba(15,118,110,.15)}
+.md-lbl{display:block;font-size:12px;font-weight:500;color:var(--md-sub);margin:0 0 5px}
+.md-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.md-row>*{flex:1;min-width:120px}
+.md-f{margin-bottom:12px}
+.md-hint{font-size:11.5px;color:var(--md-sub);margin-top:4px;line-height:1.4}
+.md-check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--md-ink);cursor:pointer;margin:6px 0}
+.md-check input{accent-color:var(--md-primary);width:16px;height:16px}
+input[type=range].md-range{width:100%;accent-color:var(--md-primary)}
+.seg{display:inline-flex;border:1px solid var(--md-line);border-radius:8px;overflow:hidden}
+.seg button{border:none;background:#fff;padding:7px 12px;font-size:12.5px;font-weight:600;color:var(--md-sub);cursor:pointer;border-right:1px solid var(--md-line)}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--md-primary-c);color:var(--md-primary)}
+.md-tabs{display:flex;gap:4px;border-bottom:1px solid var(--md-line);margin-bottom:16px}
+.md-tabs button{border:none;background:none;padding:10px 14px;font-size:13.5px;font-weight:600;color:var(--md-sub);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.md-tabs button.on{color:var(--md-primary);border-bottom-color:var(--md-primary)}
+.md-empty{padding:28px 16px;text-align:center;color:var(--md-sub);font-size:13px}
+.md-empty .msi{font-size:36px;color:#CBD5E1;display:block;margin:0 auto 8px}
+.md-note{background:var(--md-bg);border:1px solid var(--md-line);border-radius:8px;padding:10px 12px;font-size:12.5px;color:var(--md-sub);line-height:1.5}
+.md-alert{display:flex;gap:10px;border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.45;margin-bottom:10px;border:1px solid}
+.md-alert .msi{font-size:20px}
+.md-alert.warn{background:var(--gB-s);border-color:#FDE68A;color:#78350F}
+.md-alert.err{background:var(--md-err-s);border-color:#FECACA;color:#7F1D1D}
+.md-alert.ok{background:var(--gA-s);border-color:#BBF7D0;color:#14532D}
+.md-alert.info{background:var(--md-primary-c);border-color:#99D5CE;color:#134E4A}
+
+/* tables */
+.md-tw{overflow-x:auto;border:1px solid var(--md-line);border-radius:8px;background:#fff}
+table.md-t{width:100%;border-collapse:collapse;font-size:12.5px}
+table.md-t th{background:var(--md-bg);color:var(--md-sub);font-weight:600;font-size:11.5px;text-align:left;padding:9px 10px;border-bottom:1px solid var(--md-line);white-space:nowrap;position:sticky;top:0}
+table.md-t th.r,table.md-t td.r{text-align:right}
+table.md-t th.sortable{cursor:pointer;user-select:none}
+table.md-t th.sortable:hover{color:var(--md-ink)}
+table.md-t td{padding:9px 10px;border-bottom:1px solid #F1F5F9;color:var(--md-ink);font-variant-numeric:tabular-nums;vertical-align:middle}
+table.md-t tr:last-child td{border-bottom:none}
+table.md-t tbody tr:hover td{background:#FAFCFD}
+table.md-t tr.sel td{background:#F0FAF8}
+table.md-t tr.click{cursor:pointer}
+table.md-t td .t-sub{font-size:11px;color:var(--md-sub)}
+table.md-t input[type=number]{width:62px;height:28px;border:1px solid var(--md-line);border-radius:6px;padding:0 6px;font-size:12px;text-align:right}
+
+/* badges */
+.dt-b{display:inline-flex;align-items:center;gap:4px;border-radius:999px;font-size:11px;font-weight:600;padding:2px 8px;white-space:nowrap;border:1px solid transparent}
+.dt-b.tx{background:var(--md-primary);color:#fff}
+.dt-b.val{background:#fff;color:var(--md-ink);border-color:var(--md-ink)}
+.dt-b.ask{background:#fff;color:var(--md-sub);border-color:#CBD5E1;border-style:dashed}
+.dt-b.none{background:var(--md-bg);color:var(--md-sub)}
+.gr{display:inline-flex;align-items:center;gap:4px;border-radius:6px;font-size:11px;font-weight:600;padding:2px 7px;white-space:nowrap}
+.gr.A{background:var(--gA-s);color:var(--gA)}.gr.B{background:var(--gB-s);color:var(--gB)}.gr.C{background:var(--gC-s);color:var(--gC)}
+.gr.X{background:#fff;color:#94A3B8;border:1px dashed #CBD5E1}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;font-size:11px;font-weight:600;padding:2px 8px;white-space:nowrap}
+.pill.ok{background:var(--gA-s);color:var(--gA)}.pill.warn{background:var(--gB-s);color:var(--gB)}.pill.err{background:var(--md-err-s);color:var(--md-err)}.pill.mut{background:var(--gC-s);color:var(--gC)}
+.pill.role-admin{background:var(--md-ink);color:#fff}.pill.role-contributor{background:var(--md-primary-c);color:var(--md-primary)}.pill.role-viewer{background:var(--gC-s);color:var(--gC)}
+.lock{max-width:560px;margin:60px auto;text-align:center}
+.lock .msi{font-size:44px;color:var(--md-primary)}
+.lock h2{font-size:20px;margin:10px 0 6px}
+.lock p{color:var(--md-sub);font-size:14px;line-height:1.55}
+
+/* charts */
+.ch{position:relative}
+.ch svg{display:block;width:100%;height:auto;overflow:visible}
+.ch .ch-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--md-sub);margin-bottom:8px}
+.ch .ch-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ch-tip{position:fixed;pointer-events:none;background:#fff;border:1px solid var(--md-line);border-radius:8px;box-shadow:0 6px 18px rgba(20,33,61,.14);padding:8px 10px;font-size:12px;color:var(--md-ink);z-index:6000;display:none;min-width:140px}
+.ch-tip b{display:block;margin-bottom:3px}
+.ch-tip .row{display:flex;justify-content:space-between;gap:12px;color:var(--md-sub)}
+.ch-tip .row span:last-child{color:var(--md-ink);font-weight:600;font-variant-numeric:tabular-nums}
+.ch-empty{height:200px;display:flex;align-items:center;justify-content:center;color:var(--md-sub);font-size:12.5px;background:var(--md-bg);border-radius:8px;text-align:center;padding:12px}
+.ch-tview{margin-top:8px}
+.ch-tview summary{font-size:11.5px;color:var(--md-primary);cursor:pointer}
+
+/* comparables */
+#cmpMap,#rpMap{height:320px;border-radius:8px;border:1px solid var(--md-line);z-index:1}
+.sim{display:inline-flex;align-items:center;gap:6px}
+.sim .bar{width:44px;height:6px;border-radius:3px;background:#E2E8F0;overflow:hidden}
+.sim .bar i{display:block;height:100%;background:var(--md-primary);border-radius:3px}
+.cmp-foot{position:sticky;bottom:0;background:#fff;border:1px solid var(--md-line);border-radius:8px;padding:12px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px;box-shadow:0 -4px 16px rgba(20,33,61,.06)}
+.cmp-foot .cf-sum{font-size:13px;color:var(--md-sub)}
+.cmp-foot .cf-sum b{color:var(--md-ink);font-size:15px}
+.cmp-foot .cf-act{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.subj{display:flex;flex-direction:column;gap:4px}
+.subj .s-n{font-weight:600;font-size:14px}
+.subj .s-m{font-size:12px;color:var(--md-sub)}
+
+/* yield */
+.y-out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.y-big{font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}
+table.sens td,table.sens th{text-align:center!important}
+table.sens td.base{background:var(--md-primary-c)!important;font-weight:700}
+
+/* reports */
+.rp-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.rp-choice{background:#fff;border:1px solid var(--md-line);border-radius:8px;padding:14px;cursor:pointer;text-align:left;transition:border-color .1s}
+.rp-choice:hover{border-color:#99D5CE}
+.rp-choice.on{border-color:var(--md-primary);box-shadow:0 0 0 1px var(--md-primary)}
+.rp-choice[disabled]{opacity:.55;cursor:not-allowed}
+.rp-choice b{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:4px}
+.rp-choice span{font-size:12px;color:var(--md-sub)}
+.rp-doc{background:#fff;border:1px solid var(--md-line);border-radius:8px;padding:32px 36px;max-width:900px;margin:0 auto}
+.rp-doc h2{font-size:22px;margin:0 0 4px}
+.rp-doc h4{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--md-sub);margin:22px 0 8px}
+.rp-doc .rp-meta{font-size:12px;color:var(--md-sub)}
+.rp-doc .rp-fig{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.rp-doc .rp-fig div{border:1px solid var(--md-line);border-radius:8px;padding:12px}
+.rp-doc .rp-fig b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.rp-doc .rp-fig span{font-size:11.5px;color:var(--md-sub)}
+.rp-doc .rp-small{font-size:11px;color:var(--md-sub);line-height:1.5}
+
+/* 4-step editor */
+.ed-steps{display:flex;gap:6px;margin:0 0 16px}
+.ed-steps button{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;border:none;background:none;cursor:pointer;padding:0;text-align:left}
+.ed-steps button .bar{height:4px;border-radius:2px;background:var(--md-line);width:100%;transition:background .18s}
+.ed-steps button.done .bar,.ed-steps button.on .bar{background:var(--md-primary)}
+.ed-steps button span{font-size:12px;font-weight:600;color:var(--md-sub)}
+.ed-steps button.on span{color:var(--md-primary)}
+.ed-steps button.bad span{color:var(--md-err)}
+#editor [data-stage].st-off{display:none!important}
+#edChecks:empty{display:none}
+#edChecks{margin-bottom:12px}
+.ed-navbtns{display:flex;gap:8px;margin-right:auto}
+
+/* approvals / users / data quality add-ons */
+.ap-detail{white-space:pre-wrap;font-size:12px;color:var(--md-sub)}
+#dqExtra,#muExtra{margin-bottom:16px}
+
+/* ---------- restyle of existing parts ---------- */
+.sb-head{background:#fff!important;color:var(--md-ink)!important;border-bottom:1px solid var(--md-line)}
+.sb-head h1{color:var(--md-ink)!important;font-size:15px!important;font-weight:600!important}
+.sb-head .stats{color:var(--md-sub)!important}
+.sb-head .icon-btn,#menuBtn{background:var(--md-bg)!important;color:var(--md-ink)!important;border:1px solid var(--md-line)!important}
+body.shell #authBox{display:none!important}
+#sidebar{width:320px;min-width:280px;box-shadow:none;border-right:1px solid var(--md-line)}
+#sidebar.collapsed{margin-left:-320px}
+.overlay{background:rgba(20,33,61,.42)}
+.card{border-radius:8px;box-shadow:0 16px 48px rgba(20,33,61,.22)}
+.card-head{background:#fff;border-radius:8px 8px 0 0;border-bottom:1px solid var(--md-line)}
+.card-head .ttl{color:var(--md-ink);font-weight:600}
+.card-head button{background:var(--md-bg);border:1px solid var(--md-line)}
+.card-foot{border-top:1px solid var(--md-line)}
+.b-green{background:var(--md-primary)!important;border-radius:8px!important;font-weight:600}
+.b-green:hover{background:var(--md-primary-dk)!important}
+.b-grey{background:#fff!important;border:1px solid var(--md-line)!important;color:var(--md-ink)!important;border-radius:8px!important}
+.section-title{color:var(--md-ink)!important;border-bottom-color:var(--md-line)!important;font-weight:600}
+.field label{color:var(--md-sub)}
+.field input,.field select,.field textarea{border-color:var(--md-line);border-radius:8px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--md-primary);box-shadow:0 0 0 3px rgba(15,118,110,.15);outline:none}
+.leaflet-popup-content-wrapper{border-radius:8px}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){.g-side,.g-main-side{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.rp-choices{grid-template-columns:1fr}}
+@media (max-width:900px){
+  #navBurger{display:block}
+  #shellTop .logo{width:auto}
+  #shellTop .logo .lt,.st-user .who{display:none}
+  #shellNav{transform:translateX(-100%);box-shadow:4px 0 24px rgba(20,33,61,.15)}
+  body.nav-open #shellNav{transform:none}
+  body.nav-open #navScrim{display:block;position:fixed;inset:56px 0 0 0;background:rgba(20,33,61,.3);z-index:4300}
+  body.shell #app,#shellPages,body.shell .overlay.as-page{left:0}
+  .g2,.g3{grid-template-columns:1fr}
+  .ccy-toggle{display:none}
+}
+@media print{
+  #shellTop,#shellNav,#navScrim{display:none!important}
+  body.shell #app{position:static}
+  body.printing-report #app,body.printing-report .overlay{display:none!important}
+  body.printing-report #shellPages{position:static;display:block!important;overflow:visible}
+  body.printing-report #shellPages .pg{display:none!important}
+  body.printing-report #shellPages #pg-reports{display:block!important;padding:0}
+  body.printing-report #pg-reports .no-print{display:none!important}
+  body.printing-report .rp-doc{border:none;padding:0;max-width:none}
+}
+
+table.md-t td{white-space:nowrap}
+table.md-t td.w{white-space:normal;min-width:170px}
+#editor .card-foot{justify-content:flex-end;gap:8px}
+#editor .card-foot button{flex:0 0 auto;min-width:96px;padding:0 16px;height:38px}
+body.shell .overlay.as-page>.card{max-width:1180px!important;width:100%}
+.rp-pin{width:22px;height:22px;border-radius:50%;background:#0D9488;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.rp-pin.subj{width:26px;height:26px;background:#14213D}
+@media (max-width:900px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi{min-height:88px;padding:12px}
+  .kpi .k-v{font-size:19px}
+  #shellPages .pg{padding:16px 12px}
+  .pg-head h1{font-size:21px}
+  .pg-head .pg-act{margin-left:0;width:100%}
+  body.shell .overlay.as-page{padding:10px}
+  #editor .card-foot{flex-wrap:wrap}
+  #editor .card-foot button{flex:1 1 40%}
+  .ed-steps button span{font-size:11px}
+  .cmp-foot .cf-act{margin-left:0}
+  .rp-doc{padding:18px 14px}
+  .rp-doc .rp-fig{grid-template-columns:1fr}
+  .st-search input{font-size:16px}
+  .md-in,.md-sel{font-size:16px}
+}
+/* ===== final Stitch screens ===== */
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--md-line);background:var(--md-bg);border-radius:6px;padding:2px 8px;font-size:11.5px;font-weight:500;color:var(--md-ink);vertical-align:middle}
+.btn-p.sm,.btn-s.sm{height:30px;padding:0 10px;font-size:12px}
+a.btn-p,a.btn-s{text-decoration:none;justify-content:center}
+.md-sec-t{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--md-sub);margin:24px 0 10px}
+.k-v.tealv{color:var(--md-primary)}
+td.red{color:var(--md-err)!important}
+.sk{background:linear-gradient(90deg,#EEF2F6 25%,#F8FAFC 50%,#EEF2F6 75%);background-size:200% 100%;animation:skel 1.2s infinite linear;border-radius:6px;height:12px}
+.sk-line{height:12px;margin:6px 0}
+@keyframes skel{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sk,.spin{animation:none}}
+
+/* toasts */
+.toast{background:#fff!important;color:var(--md-ink)!important;border:1px solid var(--md-line);border-left:4px solid var(--md-ink);border-radius:8px!important;box-shadow:0 8px 24px rgba(20,33,61,.18)!important;font-weight:500;text-align:left!important;padding:12px 16px!important}
+.toast.t-ok{background:var(--gA-s)!important;border-color:#86EFAC;border-left-color:var(--gA);color:#14532D!important}
+.toast.t-err{background:var(--md-err-s)!important;border-color:#FCA5A5;border-left-color:var(--md-err);color:#7F1D1D!important}
+
+/* ---- map explorer ---- */
+.sb-head h1,.sb-head .stats{display:none!important}
+.sb-head{padding:8px 12px!important}
+.sb-head .row1{justify-content:flex-end!important}
+.sb-tabs{display:flex!important;gap:0!important;border-bottom:1px solid var(--md-line);padding:0 8px!important;background:#fff}
+.sb-tabs button{flex:1;border:none!important;background:none!important;border-bottom:2px solid transparent!important;border-radius:0!important;padding:12px 6px!important;font-size:13px!important;font-weight:600!important;color:var(--md-sub)!important;cursor:pointer}
+.sb-tabs button.on{color:var(--md-primary)!important;border-bottom-color:var(--md-primary)!important}
+.sb-tabs .tcount{font-weight:500;color:var(--md-sub)}
+#sbMapPane.mode-filters .sec-layers,#sbMapPane.mode-filters .sec-summary{display:none}
+#sbMapPane.mode-layers .sec-filters,#sbMapPane.mode-layers .sec-summary{display:none}
+#sbMapPane .sec-filters>summary{display:none}
+#sbMapPane.mode-filters .sec-filters{border:none}
+.map-card{position:absolute;z-index:800;background:#fff;border:1px solid var(--md-line);border-radius:8px;box-shadow:0 4px 16px rgba(20,33,61,.10)}
+#mapSummaryCard{top:12px;left:60px;padding:12px 14px;min-width:300px;max-width:360px}
+.msc-top{display:flex;align-items:baseline;gap:8px;font-size:12.5px;color:var(--md-sub)}
+.msc-top b{font-size:24px;color:var(--md-ink);font-weight:600}
+.msc-z{margin-left:auto;font-size:11px}
+.msc-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--md-line);margin-top:8px;padding-top:8px}
+.msc-row span{display:block;font-size:11.5px;color:var(--md-sub)}
+.msc-row b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.msc-g{display:flex;gap:6px;margin-top:8px;border-top:1px solid var(--md-line);padding-top:8px}
+.msc-lock{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--md-sub);margin-top:6px}
+.msc-lock .msi{font-size:16px}
+#mapLegendCard{left:12px;bottom:28px;padding:10px 12px;width:260px;max-height:46%;overflow:auto}
+#mapLegendCard .sb-sec{border:none!important;padding:0!important;margin:0!important}
+#mapLegendCard .sec-h{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--md-sub);display:flex;align-items:center;gap:8px;padding-right:24px}
+#mapLegendCard select{height:28px;border:1px solid var(--md-line);border-radius:6px;font-size:12px;margin-left:auto}
+.mlc-toggle{position:absolute;right:6px;top:6px;border:none;background:none;cursor:pointer;color:var(--md-sub);padding:2px}
+#mapLegendCard.min{max-height:44px;overflow:hidden}#mapLegendCard.min .mlc-toggle .msi{transform:rotate(180deg)}
+.map-seg{position:absolute!important;top:12px;right:12px;z-index:800;box-shadow:0 4px 16px rgba(20,33,61,.10)}
+.map-seg button.on{background:var(--md-primary)!important;color:#fff!important}
+#basemapToggle,#fabSatBtn{display:none!important}
+#mapLoading{top:50%;left:50%;transform:translate(-50%,-50%);padding:16px 18px;width:300px}
+.mlo-t{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--md-sub);margin-top:8px}
+.leaflet-top.leaflet-left{top:auto!important;bottom:28px;left:auto!important;right:12px}
+.leaflet-top.leaflet-left .leaflet-control{margin:0!important}
+.leaflet-popup-content-wrapper{padding:0!important;overflow:hidden;border-radius:8px!important}
+.leaflet-popup-content{margin:0!important;width:290px!important}
+.pc-ph{height:120px;background:var(--md-bg);position:relative;display:flex;align-items:center;justify-content:center;color:#CBD5E1}
+.pc-ph .msi{font-size:40px}
+.pc-ph img{width:100%;height:100%;object-fit:cover}
+.pc-b{position:absolute;left:8px;top:8px;display:flex;gap:4px}
+.pc-b .dt-b.val,.pc-b .dt-b.ask,.pc-b .dt-b.none{background:#fff}
+.pc-body{padding:10px 12px 12px}
+.pc-t{display:flex;gap:8px;align-items:baseline}.pc-t b{font-size:14px;flex:1}.pc-t span{font-size:11px;color:var(--md-sub);white-space:nowrap}
+.pc-sub{font-size:12px;color:var(--md-sub);margin-top:2px}
+.pc-p{font-size:14px;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums}
+.pc-a{display:flex;gap:6px;margin-top:10px}.pc-a button{flex:1;justify-content:center;height:32px;font-size:12px;padding:0 8px}
+
+/* ---- property drawer ---- */
+#inspector.drawer{background:rgba(20,33,61,.18);padding:0;justify-content:flex-end;align-items:stretch;top:56px}
+#inspector.drawer>.card{max-width:520px;width:100%;max-height:none;height:100%;border-radius:0;margin:0;box-shadow:-8px 0 32px rgba(20,33,61,.18);animation:drIn .18s ease-out}
+@keyframes drIn{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}
+#inspector.drawer .card-head{border-radius:0}
+#inspector.drawer .card-head .ttl{font-size:18px;white-space:normal}
+#inspector.drawer .card-body{padding:0 20px 24px}
+.dr-hero{padding:12px 0 4px}
+.dr-badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dr-id{font-size:11.5px;color:var(--md-sub)}
+.dr-price{font-size:13.5px;color:var(--md-sub);margin-top:6px;font-variant-numeric:tabular-nums}
+.dr-sec{border-top:1px solid var(--md-line);margin-top:12px;padding-top:12px}
+.dr-sh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--md-sub);margin-bottom:8px}
+.dr-sh b{font-size:15px;text-transform:none;letter-spacing:0;color:var(--md-ink)}
+.dr-big{position:relative;border:1px solid var(--md-line);border-radius:8px;overflow:hidden;cursor:zoom-in;background:var(--md-bg)}
+.dr-big img{width:100%;height:220px;object-fit:cover;display:block}
+.dr-lb{position:absolute;right:8px;top:8px;background:rgba(20,33,61,.8);color:#fff;border-radius:6px;font-size:11.5px;padding:3px 8px;display:flex;align-items:center;gap:4px}.dr-lb .msi{font-size:15px}
+.dr-cap{padding:8px 12px;font-size:12.5px;border-top:1px solid var(--md-line);background:#fff}
+.dr-thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.dr-thumbs img{width:100%;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--md-line);cursor:pointer}
+.dr-noph{display:flex;align-items:center;gap:8px;color:var(--md-sub);font-size:12.5px;background:var(--md-bg);border:1px dashed #CBD5E1;border-radius:8px;padding:14px}
+.dr-tabs{margin:16px 0 12px}
+.dr-loc{margin-bottom:12px}
+.dr-ll{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 12px}
+.dr-ll span,.dr-facts span{display:block;font-size:11.5px;color:var(--md-sub)}
+.dr-ll b{font-size:13.5px;font-weight:500}
+.dr-la{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}.dr-la>*{justify-content:center;height:34px;font-size:12.5px}
+.dr-facts{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-bottom:12px}
+.dr-facts b{font-size:13.5px;font-weight:500}.dr-facts i{color:#94A3B8;font-style:normal;font-weight:400}
+.dr-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dr-acts>*{justify-content:center}
+.dr-acts .insp-extra-actions{display:contents}
+.dr-acts .insp-extra-actions button,.dr-acts .insp-extra-actions .status-badge{height:36px;border-radius:8px;border:1px solid var(--md-line);background:#fff;font-weight:600;font-size:13px;cursor:pointer;color:var(--md-ink);display:flex;align-items:center;justify-content:center}
+.dr-pane[data-t="details"] .kv td{padding:7px 8px;font-size:12.5px;border-bottom:1px solid #F1F5F9}
+.dr-pane[data-t="details"] .kv td.k{color:var(--md-sub);width:42%}
+
+/* ---- approvals panel ---- */
+.ap-panel{position:sticky;top:12px}
+.ap-h{display:flex;justify-content:space-between;align-items:center}
+.ap-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;border-top:1px solid var(--md-line);padding-top:10px;margin-bottom:12px}
+.ap-grid span{display:block;font-size:11.5px;color:var(--md-sub)}.ap-grid b{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.ap-just{background:var(--gB-s);border:1px solid #FDE68A;border-radius:8px;padding:12px;font-size:13px;color:#78350F;margin-bottom:10px}
+.ap-just b{display:block;font-size:11px;letter-spacing:.05em;margin-bottom:4px}
+.ap-file{display:flex;align-items:center;gap:8px;border:1px solid var(--md-line);border-radius:8px;padding:10px 12px;font-size:12.5px;margin-bottom:10px}.ap-file .t-sub{margin-left:auto;color:var(--gA)}
+.ap-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid var(--md-line);padding-top:12px;margin-top:4px}.ap-btns>*{justify-content:center}
+
+/* ---- data tools ---- */
+.md-card.tool{display:flex;gap:12px;align-items:flex-start}
+.tool-i{width:40px;height:40px;border-radius:8px;background:var(--md-primary-c);color:var(--md-primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.md-card.tool b{font-size:14px}
+.mm-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.mm-head>div:first-child{flex:1;min-width:260px}
+
+/* ---- add record: 4 cards ---- */
+#editor .ed-cards{display:grid;grid-template-columns:1fr;gap:16px}
+#editor .ed-card{background:#fff;border:1px solid var(--md-line);border-radius:8px;padding:16px}
+#editor .ed-card.st-off{display:none}
+#editor .ed-ct{font-size:16px;font-weight:600;margin:0 0 12px;color:var(--md-ink)}
+#editor .ed-card .section-title{font-size:11px!important;letter-spacing:.06em;text-transform:uppercase;color:var(--md-sub)!important;margin-top:6px}
+#editor .ed-card[data-stage="1"] .form-grid>.section-title:first-child{display:none}
+#editor .ed-top{margin-bottom:12px}
+#editor .ed-side:empty{display:none}
+#editor .ed-side{margin-top:12px}
+#editor.ed-all>.card{max-width:1280px!important}
+#editor.ed-all .card-body{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+#editor.ed-all .ed-top{grid-column:1/-1;background:#fff;border:1px solid var(--md-line);border-radius:8px;padding:14px 16px;margin:0}
+#editor.ed-all .ed-cards{grid-template-columns:1fr 1fr;grid-column:1}
+#editor.ed-all .ed-side{grid-column:2;grid-row:2;position:sticky;top:12px;margin:0}
+#editor.ed-all .ed-steps{margin:0}
+.ed-alert{border-radius:8px;padding:14px;border:1px solid;margin-bottom:12px;font-size:13px;line-height:1.5}
+.ed-alert p{margin:6px 0 10px}
+.ed-alert .ea-h{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.ed-alert .ea-a{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ed-alert.out{background:#FEF3C7;border-color:#D4A017;color:#78350F}
+.ed-alert.dup{background:var(--md-err-s);border-color:#F87171;color:#7F1D1D}
+.ed-alert.ok{background:#fff;border-color:var(--md-line);color:var(--md-sub)}.ed-alert.ok .ea-h{color:var(--gA)}
+.ed-alert.info{background:var(--md-primary-c);border-color:#99D5CE;color:#134E4A}
+.ed-drop{display:flex;align-items:center;justify-content:center;gap:8px;border:1px dashed #CBD5E1;border-radius:8px;padding:12px;font-size:12.5px;color:var(--md-sub);cursor:pointer;background:var(--md-bg)}
+.ed-drop:hover{border-color:var(--md-primary);color:var(--md-primary)}
+.ed-steps button.done .bar{background:var(--md-primary)}
+.ed-steps button.on .bar{background:var(--md-primary);box-shadow:0 0 0 2px var(--md-primary-c)}
+
+/* ---- restyle of older dialogs to the design ---- */
+.vx-intro{background:var(--md-bg)!important;border:1px solid var(--md-line);color:var(--md-sub)!important;font-size:13px!important}
+.vx-drop{border:2px dashed #CBD5E1!important;border-radius:8px!important;padding:32px 16px!important;background:#fff;font-size:13.5px!important;color:var(--md-ink)!important}
+.vx-drop.over{border-color:var(--md-primary)!important;background:var(--md-primary-c)!important}
+.vx-table{font-size:12.5px!important}.vx-table th{background:var(--md-bg)!important;color:var(--md-sub);font-size:11.5px;padding:9px 10px!important;border-bottom:1px solid var(--md-line)!important}.vx-table td{padding:9px 10px!important;border-bottom:1px solid #F1F5F9!important}
+.vx-pill{border-radius:999px!important;font-weight:600!important;font-size:11px!important;padding:2px 8px!important}
+.vx-pill.ok{background:var(--gA-s)!important;color:var(--gA)!important}.vx-pill.todo{background:var(--gB-s)!important;color:var(--gB)!important}
+.vx-btn,.vx-actions button{border-radius:8px!important;font-weight:600!important;height:36px;padding:0 14px!important}
+.vx-kpi>div,.dq-sec{border-radius:8px!important}
+.vx-kpi>div{background:#fff!important;border:1px solid var(--md-line);padding:10px 14px!important}
+.vx-kpi b{font-size:22px!important;font-weight:600!important;color:var(--md-ink)}
+.vx-src,.vx-text{background:var(--md-bg)!important;border:1px solid var(--md-line);border-radius:8px!important;font-size:13px!important;line-height:1.6}
+.censor-row{border-radius:8px!important;padding:10px 12px!important;font-size:13px!important;border-color:var(--md-line)!important}
+.censor-row.on{background:#FFF7ED!important;border-color:#FED7AA!important}
+.censor-row input[type=checkbox]{accent-color:var(--md-primary)!important}
+.report-status{border-radius:999px!important;text-transform:none!important;letter-spacing:0!important;font-size:11px!important;font-weight:600!important}
+.report-status.pending{background:var(--gB-s)!important;color:var(--gB)!important}.report-status.approved{background:var(--gA-s)!important;color:var(--gA)!important}.report-status.rejected{background:var(--md-err-s)!important;color:var(--md-err)!important}
+.report-card{border:1px solid var(--md-line)!important;border-radius:8px!important;box-shadow:none!important}
+.kml-opt{border-radius:8px}
+
+/* ---- tablet: icon rail navigation ---- */
+@media (min-width:901px) and (max-width:1199px){
+  #shellNav{width:72px;padding:10px 8px}
+  #shellNav .nv-h{font-size:0;padding:8px 0 4px;border-top:1px solid var(--md-line);margin-top:6px}
+  #shellNav .nv-h:first-child{border:none;margin:0}
+  #shellNav button.nv{flex-direction:column;gap:2px;padding:8px 2px;font-size:10px;text-align:center;line-height:1.15}
+  #shellNav button.nv span:not(.msi):not(.nv-count){max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #shellNav .nv-count{position:absolute;top:2px;right:4px}
+  #shellNav .nv-foot{display:none}
+  body.shell #app,#shellPages,body.shell .overlay.as-page{left:72px}
+  #shellTop .logo{width:auto}
+  #sidebar{width:280px;min-width:260px}
+  #mapSummaryCard{min-width:240px}
+  .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  #inspector.drawer>.card{max-width:none}
+  #inspector.drawer{top:56px}
+  #mapSummaryCard{left:8px;right:8px;top:8px;min-width:0;max-width:none;padding:8px 12px}
+  .msc-top b{font-size:18px}
+  #mapLegendCard{left:8px;bottom:8px;width:auto;right:70px}
+  #mapLegendCard:not(.min){max-height:40%}
+  .map-seg{top:auto;bottom:8px;right:8px}
+  .leaflet-top.leaflet-left{bottom:56px;right:8px}
+  .ap-panel{position:static}
+  .md-card.tool{flex-direction:row}
+  .dr-thumbs{grid-template-columns:repeat(3,1fr)}
+  .md-tabs{overflow-x:auto;white-space:nowrap}
+  .md-tabs button{flex-shrink:0}
+}
+@media (max-width:520px){
+  .dr-la,.dr-acts,.ap-btns{grid-template-columns:1fr}
+  .dr-facts{grid-template-columns:1fr 1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  #shellTop{gap:8px;padding:0 10px}
+  .st-right{gap:6px}
+}
+#editor.ed-all .ed-cards{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#editor .ed-card{min-width:0}
+#editor .ed-card .form-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#editor .ed-card .form-grid>.wiz-step,#editor .ed-card .form-grid>.section-title{grid-column:1/-1}
+#inspector .card-head .actions button .msi{font-size:19px;color:var(--md-ink)}
+#inspector .card-head .actions button.del .msi{color:var(--md-err)}
+@media (max-width:640px){
+  #sidebar{width:100%!important;min-width:0!important;max-width:none}
+  #sidebar.collapsed{margin-left:0!important}
+  .map-seg{top:128px!important;bottom:auto!important;left:8px!important;right:auto!important}
+  #mapLegendCard{right:60px}
+}
 </style>
 </head>
-<body>
+<body class="shell">
+<header id="shellTop">
+  <button id="navBurger" onclick="event.stopPropagation();toggleNav()" aria-label="Menu"><span class="msi">menu</span></button>
+  <a class="logo" href="#" onclick="event.preventDefault();shellGo('map')"><span class="mk"><span class="msi">location_city</span></span><span class="lt">Market Data Ghana</span></a>
+  <div class="st-search" onclick="event.stopPropagation()"><span class="msi">search</span><input id="stSearch" type="search" autocomplete="off" placeholder="Search area, street, Ghana Post GPS or coordinates" oninput="stSearchInput()" onfocus="stSearchInput()" onkeydown="stKey(event)" aria-label="Search"><div class="st-drop" id="stDrop"></div></div>
+  <div class="st-right">
+    <div class="ccy-toggle" role="group" aria-label="Currency" data-tip="Show prices in Ghana cedis or in US dollars at today's rate."><button data-c="GHS" onclick="setCcy('GHS')">GHS</button><button data-c="USD" onclick="setCcy('USD')">USD</button></div>
+    <div id="stUser" style="position:relative"></div>
+  </div>
+</header>
+<nav id="shellNav" aria-label="Main"></nav>
+<div id="navScrim" onclick="closeNavMobile()"></div>
+<div id="shellPages">
+  <section class="pg" id="pg-comparables"></section>
+  <section class="pg" id="pg-area"></section>
+  <section class="pg" id="pg-yield"></section>
+  <section class="pg" id="pg-reports"></section>
+  <section class="pg" id="pg-import"></section>
+  <section class="pg" id="pg-approvals"></section>
+  <section class="pg" id="pg-requests"></section>
+  <section class="pg" id="pg-mymaps"></section>
+</div>
+<div class="ch-tip" id="chTip"></div>
+
 
 <div id="app">
   <aside id="sidebar">
@@ -4600,6 +5139,9 @@ async function saveEditor(){
     methodOfValuation: dataType === 'Valuation Opinion' ? f('eMethodOfValuation') : '',
     marketRent: dataType === 'Valuation Opinion' && f('eBasisOfValue') === 'Market Rent' && f('eMarketRent') ? Number(f('eMarketRent')) : null,
     valuationNotes: dataType === 'Valuation Opinion' ? f('eValuationNotes') : '',
+    condition: g('eCondition') ? g('eCondition').value : (existing?.condition || ''),
+    layerId: g('eLayer') && isAdmin ? g('eLayer').value : (existing?.layerId || ''),
+    contributorCode: g('eContribCode') ? g('eContribCode').value.trim().toUpperCase().slice(0, 20) : (existing?.contributorCode || ''),
     createdAt: existing?.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString(),
     updatedBy: currentUser ? currentUser.email : ''
@@ -6379,6 +6921,1609 @@ function openLayersPanel(){
   setTab('map');
   const f = document.getElementById('filterSec'); if(f) f.open = true;
 }
+
+</script>
+<script>
+/* =====================================================================
+   App shell in the Market Data Ghana design: top bar, left navigation,
+   page routing, currency toggle, global search, grades and formatting.
+   Everything here sits on top of the existing app and reuses its data
+   (props), its permissions and its dialogs.
+   ===================================================================== */
+const SHELL_LS = 'md_shell_v1';
+let shell = (() => { const d = { ccy: 'GHS', route: 'map' }; try { return Object.assign(d, JSON.parse(localStorage.getItem(SHELL_LS)) || {}); } catch(e){ return d; } })();
+function saveShell(){ try { localStorage.setItem(SHELL_LS, JSON.stringify(shell)); } catch(e){} }
+
+/* ---------- money, numbers, grades ---------- */
+const usdPerGhs = () => (fxRates && fxRates.USD > 0) ? fxRates.USD : null;
+function inCcy(vGhs){ if(vGhs == null || !isFinite(vGhs)) return null; if(shell.ccy === 'USD'){ const r = usdPerGhs(); return r ? vGhs * r : null; } return vGhs; }
+function fmtN(v, dp){ if(v == null || !isFinite(v)) return '–'; return Number(v).toLocaleString(undefined, { maximumFractionDigits: dp ?? 0, minimumFractionDigits: dp ?? 0 }); }
+function fmtShort(v){ if(v == null || !isFinite(v)) return '–'; const a = Math.abs(v); return a >= 1e9 ? (v / 1e9).toFixed(1) + 'bn' : a >= 1e6 ? (v / 1e6).toFixed(a >= 1e7 ? 1 : 2) + 'm' : a >= 1e4 ? Math.round(v / 1e3) + 'k' : Math.round(v).toLocaleString(); }
+function money(vGhs, short){ const v = inCcy(vGhs); if(v == null) return '–'; return (shell.ccy === 'USD' ? 'US$' : 'GH₵') + (short ? fmtShort(v) : fmtN(v)); }
+const ccyLabel = () => shell.ccy === 'USD' ? 'US$' : 'GH₵';
+const pct = (v, dp) => v == null || !isFinite(v) ? '–' : (v * 100).toFixed(dp ?? 1) + '%';
+function gradeOf(n){ return n >= 10 ? 'A' : n >= 5 ? 'B' : n >= 3 ? 'C' : 'X'; }
+function gradeHtml(n){ const g = gradeOf(n); return g === 'X' ? `<span class="gr X" data-tip="Fewer than 3 priced records, so no figure is shown">Too few (${n})</span>` : `<span class="gr ${g}" data-tip="Confidence grade. A: 10 or more records, B: 5 to 9, C: 3 or 4.">${g} · ${n} record${n === 1 ? '' : 's'}</span>`; }
+const DT_CLASS = { 'Actual Transaction': 'tx', 'Valuation Opinion': 'val', 'Asking Price': 'ask' };
+const DT_SHORT = { 'Actual Transaction': 'Transaction', 'Valuation Opinion': 'Valuation opinion', 'Asking Price': 'Asking price' };
+function dtBadge(dt){ return dt ? `<span class="dt-b ${DT_CLASS[dt] || 'none'}">${escapeHtml(DT_SHORT[dt] || dt)}</span>` : '<span class="dt-b none">No data type</span>'; }
+const monthsSince = d => d ? Math.max(0, (Date.now() - new Date(d)) / (864e5 * 30.44)) : null;
+const hasPos = p => typeof p.lat === 'number' && typeof p.lng === 'number' && isFinite(p.lat) && isFinite(p.lng);
+function figuresLocked(where){
+  return `<div class="lock"><span class="msi">lock</span><h2>Market figures are for contributors</h2>
+    <p>${where} uses prices, rents and yields from the whole database. Contributors share valuation reports through <b>Send valuation reports</b> and in return see these figures. Ask the administrator to make you a contributor.</p></div>`;
+}
+
+/* ---------- navigation ---------- */
+const NAV = [
+  ['Explore', [['map', 'map', 'Map'], ['comparables', 'compare_arrows', 'Comparables'], ['area', 'monitoring', 'Area dashboard']]],
+  ['Tools', [['yield', 'calculate', 'Yield calculator'], ['reports', 'description', 'Reports']]],
+  ['Contribute', [['add', 'add_location_alt', 'Add record', 'edit'], ['import', 'upload_file', 'Import', 'edit'], ['send', 'outgoing_mail', 'Send valuation reports', 'send']]],
+  ['Admin', [['approvals', 'fact_check', 'Approvals', 'edit'], ['quality', 'rule', 'Data quality', 'edit'], ['users', 'group', 'Users', 'admin'], ['layers', 'layers', 'Layers']]]
+];
+const NAV_TIPS = {
+  map: 'Every record on the map, with filters, list and layers.',
+  comparables: 'Pick a subject property and find similar records nearby, then adjust them.',
+  area: 'Median prices, rents and yields for an area, with trends by quarter.',
+  yield: 'Work out gross and net yields, or the value for a target yield.',
+  reports: 'Printable comparable evidence reports and area market bulletins.',
+  add: 'Add one property record in four short steps.',
+  import: 'Bring in a Google My Maps export or restore a backup.',
+  send: 'Send valuation reports. Names and contact details are removed before anything is saved.',
+  approvals: 'Check and approve reports and requests sent in by contributors and viewers.',
+  quality: 'Missing pins, duplicates, unusual prices and coverage by area.',
+  users: 'Give people the admin, contributor or viewer role.',
+  layers: 'Group pins into layers and show or hide them.'
+};
+function navAllowed(gate){
+  if(!gate) return true;
+  if(gate === 'edit') return canEdit();
+  if(gate === 'send') return typeof canSendReports === 'function' ? canSendReports() : canEdit();
+  if(gate === 'admin') return isAdmin;
+  return true;
+}
+function buildNav(){
+  const nav = document.getElementById('shellNav'); if(!nav) return;
+  let h = '';
+  for(const [sec, items] of NAV){
+    const shown = items.filter(i => navAllowed(i[3]));
+    if(!shown.length) continue;
+    h += `<div class="nv-h">${sec}</div>`;
+    for(const [r, icon, label] of shown)
+      h += `<button class="nv${shell.route === r ? ' on' : ''}" data-r="${r}" onclick="shellGo('${r}')" title="${escapeHtml(NAV_TIPS[r] || '')}"><span class="msi">${icon}</span><span>${label}</span>${r === 'approvals' ? '<span class="nv-count" id="nvApprCount" hidden>0</span>' : ''}</button>`;
+  }
+  h += `<div class="nv-foot">${props.length.toLocaleString()} records in the database.<br>Prices in ${shell.ccy === 'USD' ? 'US dollars at today\'s rate' : 'Ghana cedis'}.</div>`;
+  nav.innerHTML = h;
+  updateApprCount();
+}
+function markNav(r){ document.querySelectorAll('#shellNav button.nv').forEach(b => b.classList.toggle('on', b.dataset.r === r)); }
+function toggleNav(){ document.body.classList.toggle('nav-open'); }
+function closeNavMobile(){ document.body.classList.remove('nav-open'); }
+
+/* ---------- routing ---------- */
+const PAGE_ROUTES = new Set(['comparables', 'area', 'yield', 'reports', 'import', 'approvals']);
+const OVERLAY_ROUTES = { add: 'editor', send: 'vxModal', quality: 'dqModal', users: 'manageUsersModal' };
+function closePageOverlays(except){
+  document.querySelectorAll('.overlay.as-page').forEach(o => {
+    if(o.id === except) return;
+    o.classList.remove('as-page');
+    if(o.id === 'editor') closeEditor(); else o.classList.remove('open');
+  });
+}
+function showPage(r){
+  const box = document.getElementById('shellPages');
+  box.classList.add('open'); box.scrollTop = 0;
+  box.querySelectorAll('.pg').forEach(p => p.classList.toggle('on', p.id === 'pg-' + r));
+}
+function hidePages(){ document.getElementById('shellPages').classList.remove('open'); }
+async function shellGo(r){
+  closeNavMobile(); closeUserMenu();
+  if(r !== 'map' && r !== 'layers' && !NAV.some(([, items]) => items.some(i => i[0] === r && navAllowed(i[3])))){ toast(currentUser ? 'Not available for your role' : 'Sign in first'); return; }
+  closePageOverlays(OVERLAY_ROUTES[r]);
+  shell.route = r; saveShell(); markNav(r);
+  if(r === 'map' || r === 'layers'){
+    hidePages();
+    if(r === 'layers') openLayersPanel();
+    setTimeout(() => map && map.invalidateSize(), 60);
+    return;
+  }
+  if(PAGE_ROUTES.has(r)){ showPage(r); renderPage(r); return; }
+  hidePages();
+  const ov = document.getElementById(OVERLAY_ROUTES[r]);
+  if(r === 'add') openEdit(null);
+  else if(r === 'send') await vxOpen();
+  else if(r === 'quality') openDataQuality();
+  else if(r === 'users') await openManageUsers();
+  if(ov && ov.classList.contains('open')){ ov.classList.add('as-page'); ov.scrollTop = 0; if(r === 'quality') dqExtras(); if(r === 'users') muExtras(); }
+  else { shell.route = 'map'; markNav('map'); }
+}
+function renderPage(r){
+  try {
+    ({ comparables: renderComparables, area: renderArea, yield: renderYield, reports: renderReports, import: renderImport, approvals: renderApprovals })[r]();
+  } catch(e){ console.error(e); document.getElementById('pg-' + r).innerHTML = `<div class="md-alert err"><span class="msi">error</span>Could not show this page: ${escapeHtml(e.message)}</div>`; }
+  applyTips && applyTips(document.getElementById('pg-' + r));
+}
+function rerenderCurrent(){ if(PAGE_ROUTES.has(shell.route) && document.getElementById('shellPages').classList.contains('open')) renderPage(shell.route); }
+// when a dialog shown as a page is closed by its own button, fall back to the map
+function watchOverlays(){
+  const obs = new MutationObserver(muts => {
+    for(const m of muts){
+      const o = m.target;
+      if(o.classList.contains('as-page') && !o.classList.contains('open')){
+        o.classList.remove('as-page');
+        if(OVERLAY_ROUTES[shell.route] === o.id){ shell.route = 'map'; saveShell(); markNav('map'); }
+      }
+    }
+  });
+  document.querySelectorAll('.overlay').forEach(o => obs.observe(o, { attributes: true, attributeFilter: ['class'] }));
+}
+
+/* ---------- top bar: currency, user ---------- */
+function setCcy(c){
+  if(c === 'USD' && !usdPerGhs()){ toast('No exchange rate yet'); return; }
+  shell.ccy = c; saveShell();
+  document.querySelectorAll('.ccy-toggle button').forEach(b => b.classList.toggle('on', b.dataset.c === c));
+  buildNav(); rerenderCurrent();
+}
+function roleName(){ return !currentUser ? '' : isAdmin ? 'admin' : isContributor ? 'contributor' : 'viewer'; }
+function renderTopUser(){
+  const box = document.getElementById('stUser'); if(!box) return;
+  if(!currentUser){
+    box.innerHTML = `<button class="st-signin" onclick="signInWithGoogle()"><span class="msi">login</span>Sign in with Google</button>`;
+    return;
+  }
+  const name = currentUser.displayName || currentUser.email || 'User';
+  const ini = name.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(s => s[0].toUpperCase()).join('');
+  const role = roleName();
+  box.innerHTML = `<button class="st-user" onclick="toggleUserMenu(event)" aria-haspopup="menu"><span class="av">${escapeHtml(ini)}</span><span class="who"><b>${escapeHtml(name)}</b><span>${role}${isContributor && myContributorCode ? ' · ' + escapeHtml(myContributorCode) : ''}</span></span><span class="msi" style="color:var(--md-sub)">expand_more</span></button>
+    <div class="st-umenu" id="stUmenu" role="menu" onclick="event.stopPropagation()">
+      <div class="um-mail">${escapeHtml(currentUser.email || '')}<br><span class="pill role-${role}" style="margin-top:6px">${role}</span></div>
+      <button onclick="closeUserMenu();openMyReportRequests()"><span class="msi">request_quote</span>My report requests</button>
+      ${canSendReports() ? '<button onclick="closeUserMenu();vxOpenMine()"><span class="msi">outbox</span>My submitted reports</button>' : ''}
+      <button onclick="closeUserMenu();shellGo(\'map\');setTimeout(()=>toggleMenu(),80)"><span class="msi">more_horiz</span>Export, backup and more</button>
+      <button onclick="closeUserMenu();doSignOut()"><span class="msi">logout</span>Sign out</button>
+    </div>`;
+}
+function toggleUserMenu(e){ if(e) e.stopPropagation(); const m = document.getElementById('stUmenu'); if(m) m.classList.toggle('open'); }
+function closeUserMenu(){ const m = document.getElementById('stUmenu'); if(m) m.classList.remove('open'); }
+
+/* ---------- top bar: search ---------- */
+let stHits = [], stHi = 0;
+function stSearchInput(){
+  const q = document.getElementById('stSearch').value.trim();
+  const drop = document.getElementById('stDrop');
+  stHits = []; stHi = 0;
+  if(!q){ drop.classList.remove('open'); return; }
+  const pos = parseCoordText(q);
+  if(pos) stHits.push({ kind: 'pos', label: `Go to ${pos.lat.toFixed(6)}, ${pos.lng.toFixed(6)}`, sub: pos.swapped ? 'The numbers were the wrong way round, so they were swapped' : 'Coordinates', pos });
+  if(/^[A-Z]{2}-?\d{3,4}-?\d{3,4}$/i.test(q.replace(/\s/g, ''))) stHits.push({ kind: 'gps', label: `Find Ghana Post GPS ${q.toUpperCase()}`, sub: 'Digital address', code: q });
+  const ql = q.toLowerCase();
+  const areas = new Map();
+  for(const p of props){ if(p.area && p.area.toLowerCase().includes(ql)){ const k = p.area + '|' + (p.region || ''); areas.set(k, (areas.get(k) || 0) + 1); } }
+  [...areas.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).forEach(([k, n]) => { const [a, r] = k.split('|'); stHits.push({ kind: 'area', label: a, sub: `${r || 'Area'} · ${n} record${n === 1 ? '' : 's'}`, area: a, region: r }); });
+  props.filter(p => [p.name, p.street, p.gps, p.developer, p.city].join(' ').toLowerCase().includes(ql)).slice(0, 7)
+    .forEach(p => stHits.push({ kind: 'prop', label: p.name || '(no name)', sub: [subOf(p) || p.type, p.area, p.gps].filter(Boolean).join(' · '), id: p.id }));
+  stHits.push({ kind: 'filter', label: `Show only records matching “${q}” on the map`, sub: 'Map filter', q });
+  const icon = { pos: 'my_location', gps: 'pin_drop', area: 'location_city', prop: 'home_work', filter: 'filter_alt' };
+  let h = '', last = '';
+  stHits.forEach((x, i) => {
+    const sec = { pos: 'Place', gps: 'Place', area: 'Areas', prop: 'Records', filter: 'Map' }[x.kind];
+    if(sec !== last){ h += `<div class="sd-h">${sec}</div>`; last = sec; }
+    h += `<button class="${i === stHi ? 'hi' : ''}" onmousedown="event.preventDefault();stPick(${i})"><span class="msi" style="color:var(--md-sub)">${icon[x.kind]}</span><span><span>${escapeHtml(x.label)}</span><br><span class="sd-sub">${escapeHtml(x.sub)}</span></span></button>`;
+  });
+  drop.innerHTML = h; drop.classList.add('open');
+}
+function stKey(e){
+  const drop = document.getElementById('stDrop');
+  if(e.key === 'Escape'){ drop.classList.remove('open'); e.target.blur(); return; }
+  if(!stHits.length) return;
+  if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); stHi = (stHi + (e.key === 'ArrowDown' ? 1 : -1) + stHits.length) % stHits.length;
+    drop.querySelectorAll('button').forEach((b, i) => b.classList.toggle('hi', i === stHi)); }
+  if(e.key === 'Enter'){ e.preventDefault(); stPick(stHi); }
+}
+async function stPick(i){
+  const x = stHits[i]; if(!x) return;
+  document.getElementById('stDrop').classList.remove('open');
+  await shellGo('map');
+  if(x.kind === 'pos') map.setView([x.pos.lat, x.pos.lng], 17);
+  else if(x.kind === 'gps'){ const r = await gpsToLatLng(x.code); if(r) map.setView([r.lat, r.lng], 17); else toast('That GPS code could not be found'); }
+  else if(x.kind === 'area'){ const list = props.filter(p => p.area === x.area && (!x.region || p.region === x.region) && hasPos(p)); if(list.length) zoomTo(list); }
+  else if(x.kind === 'prop'){ const p = props.find(q => q.id === x.id); if(p){ if(hasPos(p)) map.setView([p.lat, p.lng], 17); openInspector(p.id); } }
+  else if(x.kind === 'filter'){ document.getElementById('searchBox').value = x.q; refresh(); document.getElementById('sidebar').classList.remove('collapsed'); }
+}
+
+/* ---------- approvals badge in the navigation ---------- */
+let shellPendingSubs = 0, shellPendingReqs = 0;
+function updateApprCount(){
+  const el = document.getElementById('nvApprCount'); if(!el) return;
+  const n = shellPendingSubs + shellPendingReqs;
+  el.textContent = n; el.hidden = !n;
+}
+
+/* =====================================================================
+   Comparables: subject property, radius search, similarity score,
+   adjustment grid and adjusted median
+   ===================================================================== */
+const CMP_LS = 'md_cmp_v1';
+let cmp = (() => {
+  const d = { subjectId: '', subj: null, radius: 1000, months: 36, sizeTol: 30, bedTol: 1, sameType: true, dts: { 'Actual Transaction': true, 'Valuation Opinion': true, 'Asking Price': false, '': true }, verified: false, growth: 0, sel: [], adj: {}, picked: false };
+  try { return Object.assign(d, JSON.parse(localStorage.getItem(CMP_LS)) || {}); } catch(e){ return d; }
+})();
+function saveCmp(){ try { localStorage.setItem(CMP_LS, JSON.stringify(cmp)); } catch(e){} }
+let cmpMap = null, cmpLayer = null, cmpRows = [];
+function cmpKind(s){ return s.type === 'Land' ? 'Sale|acre' : (s.txType || 'Sale') + '|sqm'; }
+function subjFromProp(p){
+  return { label: p.name || 'Subject', area: p.area || '', region: p.region || '', lat: p.lat, lng: p.lng, type: p.type || 'Residential', sub: subOf(p) || '',
+    txType: p.txType || 'Sale', floorArea: p.floorArea || null, land: p.land || null, beds: p.beds ?? null, gps: p.gps || '' };
+}
+function cmpSubjectOptions(){
+  return props.filter(hasPos).sort((a, b) => String(a.name).localeCompare(String(b.name)))
+    .map(p => `<option value="${escapeHtml((p.name || '(no name)') + ' · ' + (p.area || '') + ' · ' + p.id.slice(-5))}">`).join('');
+}
+function cmpPickSubject(v){
+  const id5 = String(v).split(' · ').pop();
+  const p = props.find(q => q.id.slice(-5) === id5 && v.startsWith(q.name || '(no name)'));
+  if(!p) return;
+  cmp.subjectId = p.id; cmp.subj = subjFromProp(p); cmp.sel = []; cmp.adj = {}; cmp.picked = false; saveCmp();
+  renderComparables();
+}
+function cmpSubjField(k, v){
+  if(!cmp.subj) cmp.subj = { label: 'Custom subject', area: '', region: '', lat: null, lng: null, type: 'Residential', sub: '', txType: 'Sale', floorArea: null, land: null, beds: null };
+  if(k === 'pos'){ const r = parseCoordText(v); if(!r){ toast('Could not read those coordinates'); return; } cmp.subj.lat = r.lat; cmp.subj.lng = r.lng; cmp.subjectId = ''; }
+  else if(['floorArea', 'land', 'beds'].includes(k)) cmp.subj[k] = v === '' ? null : Number(v);
+  else cmp.subj[k] = v;
+  cmp.picked = false; saveCmp(); cmpUpdate();
+}
+function cmpSet(k, v){ cmp[k] = v; cmp.picked = false; saveCmp(); cmpUpdate(); }
+function cmpSetDt(dt, on){ cmp.dts[dt] = on; cmp.picked = false; saveCmp(); cmpUpdate(); }
+function cmpUseSubjectFromMap(){
+  const c = map.getCenter();
+  cmpSubjField('pos', c.lat.toFixed(6) + ', ' + c.lng.toFixed(6));
+  renderComparables();
+}
+
+function cmpCandidates(){
+  const s = cmp.subj; if(!s || s.lat == null) return [];
+  const kind = cmpKind(s), rKm = cmp.radius / 1000;
+  const sizeOf = p => kind === 'Sale|acre' ? p.land : p.floorArea;
+  const sSize = kind === 'Sale|acre' ? s.land : s.floorArea;
+  const out = [];
+  for(const p of props){
+    if(p.id === cmp.subjectId || !hasPos(p)) continue;
+    const u = unitPrice(p); if(!u || u.kind !== kind) continue;
+    if(cmp.dts[p.dataType || ''] === false || (cmp.dts[p.dataType || ''] === undefined && p.dataType === 'Asking Price')) continue;
+    if(cmp.verified && !p.verified) continue;
+    if(cmp.sameType && p.type !== s.type) continue;
+    const d = kmBetween([s.lat, s.lng], [p.lat, p.lng]); if(d > rKm) continue;
+    const age = monthsSince(p.txDate);
+    if(cmp.months && (age == null || age > cmp.months)) continue;
+    let sizeDiff = null;
+    if(sSize > 0 && sizeOf(p) > 0){ sizeDiff = (sizeOf(p) - sSize) / sSize; if(cmp.sizeTol && Math.abs(sizeDiff) * 100 > cmp.sizeTol) continue; }
+    let bedDiff = null;
+    if(s.type === 'Residential' && s.beds != null && p.beds != null){ bedDiff = p.beds - s.beds; if(cmp.bedTol !== '' && cmp.bedTol != null && cmp.bedTol >= 0 && Math.abs(bedDiff) > cmp.bedTol) continue; }
+    // similarity: distance 30, size 25, date 20, type 15, quality 10
+    const win = cmp.months || 120;
+    let sc = 30 * (1 - d / rKm);
+    sc += sizeDiff == null ? 12 : 25 * Math.max(0, 1 - Math.abs(sizeDiff) / ((cmp.sizeTol || 100) / 100));
+    sc += age == null ? 6 : 20 * Math.max(0, 1 - age / win);
+    sc += p.type === s.type ? (s.sub && subOf(p) === s.sub ? 15 : 10) : 0;
+    sc += ({ 'Actual Transaction': 8, 'Valuation Opinion': 5, 'Asking Price': 2 }[p.dataType] || 0) + (p.verified ? 2 : 0);
+    out.push({ p, u, d, age, sizeDiff, bedDiff, score: Math.max(0, Math.min(100, Math.round(sc))) });
+  }
+  return out.sort((a, b) => b.score - a.score);
+}
+function cmpAdjusted(r){
+  const a = cmp.adj[r.p.id] || {};
+  const yrs = r.age != null ? r.age / 12 : 0;
+  const time = Math.pow(1 + (Number(cmp.growth) || 0) / 100, yrs) - 1;
+  const other = ((+a.size || 0) + (+a.loc || 0) + (+a.cond || 0) + (+a.ten || 0)) / 100;
+  return { time, other, v: r.u.v * (1 + time) * (1 + other) };
+}
+function cmpSummary(){
+  const sel = cmpRows.filter(r => cmp.sel.includes(r.p.id));
+  const adj = sel.map(r => cmpAdjusted(r).v).sort((a, b) => a - b);
+  const med = median(adj);
+  const s = cmp.subj || {};
+  const kind = s.type ? cmpKind(s) : 'Sale|sqm';
+  const size = kind === 'Sale|acre' ? s.land : s.floorArea;
+  return { sel, n: sel.length, med, lo: adj[0], hi: adj[adj.length - 1], kind, size,
+    value: med && size ? med * size : null, valueLo: adj.length && size ? adj[0] * size : null, valueHi: adj.length && size ? adj[adj.length - 1] * size : null,
+    unit: kind === 'Sale|acre' ? '/acre' : kind === 'Rental|sqm' ? '/sqm/yr' : '/sqm' };
+}
+
+function renderComparables(){
+  const pg = document.getElementById('pg-comparables');
+  if(!canSeeFigures()){ pg.innerHTML = figuresLocked('Comparable search'); return; }
+  const s = cmp.subj;
+  const subjVal = s ? (cmp.subjectId ? escapeHtml((s.label || '') + ' · ' + (s.area || '') + ' · ' + cmp.subjectId.slice(-5)) : '') : '';
+  const dtChecks = ['Actual Transaction', 'Valuation Opinion', 'Asking Price', ''].map(dt => `<label class="md-check"><input type="checkbox" ${cmp.dts[dt] !== false && !(dt === 'Asking Price' && cmp.dts[dt] === undefined) ? 'checked' : ''} onchange="cmpSetDt('${dt}',this.checked)">${dtBadge(dt)}</label>`).join('');
+  pg.innerHTML = `
+  <div class="pg-head"><div><h1>Comparable search</h1><p>Choose a subject property, then find similar records nearby. Tick the ones to use, adjust them, and the adjusted median gives an indicative value.</p></div></div>
+  <div class="md-grid g-side">
+    <div>
+      <div class="md-card" style="margin-bottom:16px">
+        <h3><span class="msi">home_pin</span>Subject property</h3>
+        <div class="md-f"><label class="md-lbl">Pick a record</label><input class="md-in" list="cmpSubjList" placeholder="Type a name or area" value="${subjVal}" onchange="cmpPickSubject(this.value)"><datalist id="cmpSubjList">${cmpSubjectOptions()}</datalist>
+          <div class="md-hint">Or describe a property that isn't in the database yet:</div></div>
+        <div class="md-f"><label class="md-lbl">Location (coordinates or a Google Maps link)</label><input class="md-in mono" placeholder="5.6037, -0.1870" value="${s && s.lat != null ? s.lat.toFixed(6) + ', ' + s.lng.toFixed(6) : ''}" onchange="cmpSubjField('pos',this.value)">
+          <button class="btn-t" style="margin-top:4px" onclick="cmpUseSubjectFromMap()"><span class="msi">center_focus_strong</span>Use the centre of the map</button></div>
+        <div class="md-row md-f">
+          <div><label class="md-lbl">Type</label><select class="md-sel" onchange="cmpSubjField('type',this.value);renderComparables()">${ALL_TYPES.map(t => `<option ${s && s.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+          <div><label class="md-lbl">Deal</label><select class="md-sel" onchange="cmpSubjField('txType',this.value)" ${s && s.type === 'Land' ? 'disabled' : ''}><option ${!s || s.txType === 'Sale' ? 'selected' : ''}>Sale</option><option ${s && s.txType === 'Rental' ? 'selected' : ''}>Rental</option></select></div>
+        </div>
+        <div class="md-row md-f">
+          ${s && s.type === 'Land' ? `<div><label class="md-lbl">Land (acres)</label><input class="md-in" type="number" min="0" step="0.01" value="${s.land ?? ''}" onchange="cmpSubjField('land',this.value)"></div>`
+            : `<div><label class="md-lbl">Floor area (sqm)</label><input class="md-in" type="number" min="0" value="${s && s.floorArea != null ? s.floorArea : ''}" onchange="cmpSubjField('floorArea',this.value)"></div>
+               <div><label class="md-lbl">Bedrooms</label><input class="md-in" type="number" min="0" max="20" value="${s && s.beds != null ? s.beds : ''}" onchange="cmpSubjField('beds',this.value)"></div>`}
+        </div>
+      </div>
+      <div class="md-card">
+        <h3><span class="msi">tune</span>Search settings</h3>
+        <div class="md-f"><label class="md-lbl">Radius: <b id="cmpRadLbl">${cmp.radius >= 1000 ? (cmp.radius / 1000) + ' km' : cmp.radius + ' m'}</b></label>
+          <input type="range" class="md-range" min="250" max="5000" step="250" value="${cmp.radius}" oninput="document.getElementById('cmpRadLbl').textContent=this.value>=1000?(this.value/1000)+' km':this.value+' m'" onchange="cmpSet('radius',+this.value)"></div>
+        <div class="md-row md-f">
+          <div><label class="md-lbl">Time window</label><select class="md-sel" onchange="cmpSet('months',+this.value)">${[[12, 'Last 12 months'], [24, 'Last 2 years'], [36, 'Last 3 years'], [60, 'Last 5 years'], [0, 'Any date']].map(([v, l]) => `<option value="${v}" ${cmp.months === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+          <div><label class="md-lbl">Size within</label><select class="md-sel" onchange="cmpSet('sizeTol',+this.value)">${[[15, '±15%'], [30, '±30%'], [50, '±50%'], [0, 'Any size']].map(([v, l]) => `<option value="${v}" ${cmp.sizeTol === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+        </div>
+        <div class="md-row md-f">
+          <div><label class="md-lbl">Bedrooms within</label><select class="md-sel" onchange="cmpSet('bedTol',this.value===''?'':+this.value)">${[[0, 'Same'], [1, '±1'], [2, '±2'], ['', 'Any']].map(([v, l]) => `<option value="${v}" ${String(cmp.bedTol) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+          <div><label class="md-lbl">Yearly price change for time adjustment</label><input class="md-in" type="number" step="0.5" value="${cmp.growth}" onchange="cmpSet('growth',+this.value||0)" data-tip="Older records are brought up to today by this much per year. Use 0 for no time adjustment."></div>
+        </div>
+        <label class="md-check"><input type="checkbox" ${cmp.sameType ? 'checked' : ''} onchange="cmpSet('sameType',this.checked)">Same property type only</label>
+        <label class="md-check"><input type="checkbox" ${cmp.verified ? 'checked' : ''} onchange="cmpSet('verified',this.checked)">Verified records only</label>
+        <div class="md-lbl" style="margin-top:10px">Data types</div>${dtChecks}
+      </div>
+    </div>
+    <div>
+      <div class="md-card" style="margin-bottom:16px"><div id="cmpMap"></div></div>
+      <div class="md-card" style="margin-bottom:16px"><h3><span class="msi">format_list_numbered</span>Comparables <span class="sub" id="cmpCount"></span></h3><div id="cmpTable"></div></div>
+      <div class="md-card"><h3><span class="msi">balance</span>Adjustment grid <span class="sub">percentages added to each ticked record's price per unit</span></h3><div id="cmpAdj"></div></div>
+      <div class="cmp-foot" id="cmpFoot"></div>
+    </div>
+  </div>`;
+  if(cmpMap){ cmpMap.remove(); cmpMap = null; }
+  cmpMap = L.map('cmpMap', { zoomControl: true, attributionControl: false }).setView(s && s.lat != null ? [s.lat, s.lng] : [5.6, -0.19], 14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(cmpMap);
+  cmpLayer = L.layerGroup().addTo(cmpMap);
+  setTimeout(() => cmpMap && cmpMap.invalidateSize(), 50);
+  cmpUpdate();
+}
+function cmpUpdate(){
+  if(!document.getElementById('cmpTable')) return;
+  const s = cmp.subj;
+  cmpRows = cmpCandidates();
+  if(!cmp.picked){   // tick the best eight by default
+    cmp.sel = cmpRows.slice(0, 8).map(r => r.p.id); cmp.picked = true; saveCmp();
+  } else cmp.sel = cmp.sel.filter(id => cmpRows.some(r => r.p.id === id));
+  // map
+  cmpLayer.clearLayers();
+  if(s && s.lat != null){
+    L.circle([s.lat, s.lng], { radius: cmp.radius, color: '#0F766E', weight: 1.5, fillOpacity: 0.06 }).addTo(cmpLayer);
+    L.circleMarker([s.lat, s.lng], { radius: 9, color: '#fff', weight: 2, fillColor: '#14213D', fillOpacity: 1 }).bindTooltip('Subject').addTo(cmpLayer);
+    cmpRows.forEach((r, i) => {
+      const on = cmp.sel.includes(r.p.id);
+      L.circleMarker([r.p.lat, r.p.lng], { radius: 7, color: '#fff', weight: 2, fillColor: on ? '#0D9488' : '#94A3B8', fillOpacity: 1 })
+        .bindTooltip(`${i + 1}. ${escapeHtml(r.p.name || '')}`).addTo(cmpLayer);
+    });
+    const b = L.latLng(s.lat, s.lng).toBounds(cmp.radius * 2.2);
+    cmpMap.fitBounds(b);
+  }
+  document.getElementById('cmpCount').textContent = s && s.lat != null ? `${cmpRows.length} found, ${cmp.sel.length} ticked` : '';
+  const unitL = s ? ({ 'Sale|acre': '/acre', 'Rental|sqm': '/sqm/yr', 'Sale|sqm': '/sqm' })[cmpKind(s)] : '/sqm';
+  if(!s || s.lat == null){
+    document.getElementById('cmpTable').innerHTML = `<div class="md-empty"><span class="msi">travel_explore</span>Pick a subject property or enter a location to start.</div>`;
+    document.getElementById('cmpAdj').innerHTML = ''; document.getElementById('cmpFoot').innerHTML = ''; return;
+  }
+  if(!cmpRows.length){
+    document.getElementById('cmpTable').innerHTML = `<div class="md-empty"><span class="msi">search_off</span>No records match. Try a bigger radius, a longer time window or a wider size range.</div>`;
+  } else {
+    document.getElementById('cmpTable').innerHTML = `<div class="md-tw" style="max-height:420px;overflow:auto"><table class="md-t"><thead><tr><th></th><th>#</th><th>Similarity</th><th>Record</th><th class="r">Distance</th><th>Date</th><th class="r">Beds</th><th class="r">Size</th><th class="r">Amount</th><th class="r">${ccyLabel()}${unitL}</th><th>Data type</th></tr></thead><tbody>${cmpRows.map((r, i) => {
+      const on = cmp.sel.includes(r.p.id);
+      return `<tr class="${on ? 'sel' : ''}"><td><input type="checkbox" ${on ? 'checked' : ''} onchange="cmpToggle('${r.p.id}',this.checked)" aria-label="Use this record"></td><td>${i + 1}</td>
+      <td><span class="sim"><span class="bar"><i style="width:${r.score}%"></i></span>${r.score}</span></td>
+      <td class="w"><a href="#" onclick="event.preventDefault();cmpOpen('${r.p.id}')">${escapeHtml(r.p.name || '(no name)')}</a><div class="t-sub">${escapeHtml([subOf(r.p) || r.p.type, r.p.area].filter(Boolean).join(' · '))}</div></td>
+      <td class="r">${r.d < 1 ? Math.round(r.d * 1000) + ' m' : r.d.toFixed(1) + ' km'}</td><td>${escapeHtml(r.p.txDate || '–')}</td><td class="r">${r.p.beds ?? '–'}</td>
+      <td class="r">${r.u.kind === 'Sale|acre' ? fmtN(r.p.land, 2) + ' ac' : fmtN(r.p.floorArea) + ' sqm'}</td><td class="r">${money(ghsValue(r.p), true)}${r.p.txType === 'Rental' ? '<div class="t-sub">' + (RENT_PERIOD_LABEL[r.p.rentPeriod] || '') + '</div>' : ''}</td>
+      <td class="r"><b>${money(r.u.v)}</b></td><td>${dtBadge(r.p.dataType)}${r.p.verified ? ' <span class="pill ok">Verified</span>' : ''}</td></tr>`; }).join('')}</tbody></table></div>`;
+  }
+  // adjustment grid
+  const sel = cmpRows.filter(r => cmp.sel.includes(r.p.id));
+  const inp = (id, k) => `<input type="number" step="1" value="${(cmp.adj[id] || {})[k] ?? 0}" onchange="cmpAdjSet('${id}','${k}',this.value)" aria-label="${k}">`;
+  document.getElementById('cmpAdj').innerHTML = sel.length ? `<div class="md-tw"><table class="md-t"><thead><tr><th>Record</th><th class="r">${ccyLabel()}${unitL}</th><th class="r">Time</th><th class="r">Size %</th><th class="r">Location %</th><th class="r">Condition %</th><th class="r">Tenure %</th><th class="r">Adjusted ${ccyLabel()}${unitL}</th></tr></thead><tbody>${sel.map(r => {
+      const a = cmpAdjusted(r);
+      return `<tr><td class="w">${escapeHtml(r.p.name || '')}<div class="t-sub">${escapeHtml(r.p.txDate || 'no date')}</div></td><td class="r">${money(r.u.v)}</td><td class="r">${a.time ? (a.time > 0 ? '+' : '') + pct(a.time) : '0%'}</td>
+        <td class="r">${inp(r.p.id, 'size')}</td><td class="r">${inp(r.p.id, 'loc')}</td><td class="r">${inp(r.p.id, 'cond')}</td><td class="r">${inp(r.p.id, 'ten')}</td><td class="r"><b>${money(a.v)}</b></td></tr>`; }).join('')}</tbody></table></div>
+      <div class="md-hint">Use a plus number when the subject is better than the record (for example +5 when the subject is in a better location), and a minus number when it is worse.</div>`
+    : '<div class="md-empty">Tick records in the list above to adjust them.</div>';
+  // footer
+  const sm = cmpSummary();
+  document.getElementById('cmpFoot').innerHTML = `<div class="cf-sum"><b>${sm.n}</b> selected · adjusted median <b>${sm.med ? money(sm.med) + unitL : '–'}</b>${sm.n > 1 ? ` · range ${money(sm.lo, true)} to ${money(sm.hi, true)}` : ''}${sm.value ? ` · indicative ${s.txType === 'Rental' && s.type !== 'Land' ? 'rent' : 'value'} <b>${money(sm.value, true)}</b>${s.txType === 'Rental' && s.type !== 'Land' ? ' a year' : ''}` : (sm.med && !sm.size ? ' · add the subject\'s size to get a value' : '')} ${sm.n ? gradeHtml(sm.n) : ''}</div>
+    <div class="cf-act"><button class="btn-s" onclick="cmpToYield()" ${sm.value ? '' : 'disabled'}><span class="msi">calculate</span>Send to yield calculator</button><button class="btn-s" onclick="cmpSaveSet()" ${sm.n ? '' : 'disabled'}><span class="msi">bookmark_add</span>Save set</button><button class="btn-s" onclick="cmpCsv()" ${sm.n ? '' : 'disabled'}><span class="msi">table_view</span>Export Excel</button><button class="btn-p" onclick="cmpToReport()" ${sm.n ? '' : 'disabled'}><span class="msi">description</span>Make report</button></div>`;
+}
+function cmpToggle(id, on){ const s = new Set(cmp.sel); on ? s.add(id) : s.delete(id); cmp.sel = [...s]; saveCmp(); cmpUpdate(); }
+function cmpAdjSet(id, k, v){ cmp.adj[id] = Object.assign(cmp.adj[id] || {}, { [k]: Number(v) || 0 }); saveCmp(); cmpUpdate(); }
+async function cmpOpen(id){ const p = props.find(q => q.id === id); await shellGo('map'); if(p && hasPos(p)) map.setView([p.lat, p.lng], 17); openInspector(id); }
+function cmpSnapshot(){
+  const sm = cmpSummary(), s = cmp.subj;
+  return { at: new Date().toISOString(), subj: Object.assign({}, s), subjectId: cmp.subjectId, settings: { radius: cmp.radius, months: cmp.months, sizeTol: cmp.sizeTol, bedTol: cmp.bedTol, growth: cmp.growth, sameType: cmp.sameType, verified: cmp.verified },
+    med: sm.med, lo: sm.lo, hi: sm.hi, value: sm.value, valueLo: sm.valueLo, valueHi: sm.valueHi, unit: sm.unit, kind: sm.kind,
+    rows: sm.sel.map(r => { const a = cmpAdjusted(r); return { id: r.p.id, name: r.p.name || '', area: r.p.area || '', type: subOf(r.p) || r.p.type, date: r.p.txDate || '', beds: r.p.beds ?? null, size: r.u.kind === 'Sale|acre' ? r.p.land : r.p.floorArea, d: r.d, score: r.score, amount: ghsValue(r.p), unit: r.u.v, adj: a.v, time: a.time, other: a.other, dataType: r.p.dataType || '', verified: !!r.p.verified, source: r.p.source || '', lat: r.p.lat, lng: r.p.lng }; }) };
+}
+function cmpSaveSet(){
+  const snap = cmpSnapshot(); let sets = [];
+  try { sets = JSON.parse(localStorage.getItem('md_cmp_sets')) || []; } catch(e){}
+  snap.name = (snap.subj.label || 'Subject') + ' · ' + new Date().toLocaleDateString();
+  sets.unshift(snap); localStorage.setItem('md_cmp_sets', JSON.stringify(sets.slice(0, 20)));
+  toast('✓ Comparable set saved. Find it under Reports.');
+}
+function cmpCsv(){
+  const snap = cmpSnapshot();
+  const head = ['Rank', 'Record', 'Area', 'Type', 'Date', 'Beds', 'Size', 'Distance (m)', 'Similarity', 'Amount (GHS)', 'Price per unit (GHS)', 'Adjusted per unit (GHS)', 'Data type', 'Verified', 'Source'];
+  const rows = snap.rows.map((r, i) => [i + 1, r.name, r.area, r.type, r.date, r.beds ?? '', r.size ?? '', Math.round(r.d * 1000), r.score, Math.round(r.amount || 0), Math.round(r.unit), Math.round(r.adj), r.dataType, r.verified ? 'Yes' : 'No', r.source]);
+  rows.push([], ['Adjusted median (GHS' + snap.unit + ')', Math.round(snap.med || 0)], ['Indicative figure (GHS)', snap.value ? Math.round(snap.value) : '']);
+  downloadBlob('﻿' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n'), 'comparables.csv', 'text/csv;charset=utf-8');
+}
+function cmpToYield(){
+  const sm = cmpSummary(), s = cmp.subj;
+  if(s.txType === 'Rental' && s.type !== 'Land'){ yv.rent = Math.round(sm.value); yv.rentPeriod = 'year'; toast('Rent sent to the yield calculator'); }
+  else { yv.value = Math.round(sm.value); toast('Value sent to the yield calculator'); }
+  if(s.area) yv.area = s.area + '|' + (s.region || '');
+  saveYield(); shellGo('yield');
+}
+function cmpToReport(){ rp.kind = 'comps'; rp.set = cmpSnapshot(); saveRp(); shellGo('reports'); }
+
+/* =====================================================================
+   Yield and value calculator
+   ===================================================================== */
+const Y_LS = 'md_yield_v1';
+const Y_DEFAULTS = { ccy: 'GHS', value: '', rent: '', rentPeriod: 'month', voidM: 1, service: 0, ground: 0, rates: 0, insurance: 0, mgmt: 8, maint: 5, stamp: 1, legal: 1, agency: 0, area: '', reverse: false, target: 8 };
+let yv = (() => { try { return Object.assign({}, Y_DEFAULTS, JSON.parse(localStorage.getItem(Y_LS)) || {}); } catch(e){ return Object.assign({}, Y_DEFAULTS); } })();
+function saveYield(){ try { localStorage.setItem(Y_LS, JSON.stringify(yv)); } catch(e){} }
+function yCalc(o){
+  o = Object.assign({}, yv, o || {});
+  const n = k => Number(o[k]) || 0;
+  const annual = n('rent') * (o.rentPeriod === 'month' ? 12 : 1);
+  const eff = annual * Math.max(0, 12 - n('voidM')) / 12;
+  const fixed = n('service') + n('ground') + n('rates') + n('insurance');
+  const varc = eff * (n('mgmt') + n('maint')) / 100;
+  const noi = eff - fixed - varc;
+  const costs = (n('stamp') + n('legal') + n('agency')) / 100;
+  const value = n('value');
+  return { annual, eff, fixed, varc, noi, costs, value,
+    gross: value > 0 && annual > 0 ? annual / value : null,
+    niy: value > 0 && annual > 0 ? noi / value : null,
+    net: value > 0 && annual > 0 ? noi / (value * (1 + costs)) : null,
+    revValue: n('target') > 0 && noi > 0 ? noi / (n('target') / 100) : null };
+}
+function yAreaOptions(){
+  return maRows(props).filter(r => r.yld).sort((a, b) => a.area.localeCompare(b.area))
+    .map(r => `<option value="${escapeHtml(r.area + '|' + r.region)}" ${yv.area === r.area + '|' + r.region ? 'selected' : ''}>${escapeHtml(r.area)}${r.region ? ', ' + escapeHtml(r.region) : ''}</option>`).join('');
+}
+function ySet(k, v){ yv[k] = v; saveYield(); yUpdate(); }
+function renderYield(){
+  const pg = document.getElementById('pg-yield');
+  const num = (k, lbl, tip, step) => `<div><label class="md-lbl">${lbl}</label><input class="md-in num" type="number" min="0" step="${step || 'any'}" value="${yv[k]}" onchange="ySet('${k}',this.value)" ${tip ? `data-tip="${escapeHtml(tip)}"` : ''}></div>`;
+  const cc = yv.ccy === 'USD' ? 'US$' : 'GH₵';
+  const haveSet = (() => { try { return !!(JSON.parse(localStorage.getItem(CMP_LS)) || {}).subj; } catch(e){ return false; } })();
+  pg.innerHTML = `
+  <div class="pg-head"><div><h1>Yield and value calculator</h1><p>Enter a value and a rent to get gross and net yields, or switch on reverse mode to find the value that gives a target yield. Cost defaults are only a starting point: change them to your own figures.</p></div>
+    <div class="pg-act"><button class="btn-s" onclick="yReset()"><span class="msi">restart_alt</span>Reset</button><button class="btn-s" onclick="ySaveScenario()"><span class="msi">bookmark_add</span>Save scenario</button><button class="btn-p" onclick="yToReport()"><span class="msi">description</span>Add to report</button></div></div>
+  <div class="md-grid g-side">
+    <div>
+      <div class="md-card" style="margin-bottom:16px"><h3><span class="msi">payments</span>Value and rent</h3>
+        <div class="md-row md-f"><div><label class="md-lbl">Currency of the figures</label><select class="md-sel" onchange="yv.ccy=this.value;saveYield();renderYield()"><option ${yv.ccy === 'GHS' ? 'selected' : ''}>GHS</option><option ${yv.ccy === 'USD' ? 'selected' : ''}>USD</option></select></div></div>
+        <div class="md-f"><label class="md-lbl">Capital value (${cc})</label><input class="md-in num" type="number" min="0" value="${yv.value}" onchange="ySet('value',this.value)" ${yv.reverse ? 'disabled' : ''}>
+          ${haveSet ? '<button class="btn-t" style="margin-top:4px" onclick="yFromComps()"><span class="msi">compare_arrows</span>Use the comparable set median</button>' : ''}</div>
+        <div class="md-row md-f">${num('rent', 'Gross rent (' + cc + ')')}<div><label class="md-lbl">Rent period</label><select class="md-sel" onchange="ySet('rentPeriod',this.value)"><option value="month" ${yv.rentPeriod === 'month' ? 'selected' : ''}>Per month</option><option value="year" ${yv.rentPeriod === 'year' ? 'selected' : ''}>Per year</option></select></div></div>
+        <div class="md-row">${num('voidM', 'Empty months a year', 'Months a year with no tenant, on average.', '0.5')}</div>
+      </div>
+      <div class="md-card" style="margin-bottom:16px"><h3><span class="msi">receipt_long</span>Yearly outgoings</h3>
+        <div class="md-row md-f">${num('service', 'Service charge (' + cc + ')')}${num('ground', 'Ground rent (' + cc + ')')}</div>
+        <div class="md-row md-f">${num('rates', 'Property rates (' + cc + ')', 'Assembly property rate a year.')}${num('insurance', 'Insurance (' + cc + ')')}</div>
+        <div class="md-row">${num('mgmt', 'Management %', 'Share of the rent collected that goes on management.', '0.5')}${num('maint', 'Repairs %', 'Share of the rent collected set aside for repairs.', '0.5')}</div>
+      </div>
+      <div class="md-card"><h3><span class="msi">shopping_bag</span>Purchase costs</h3>
+        <div class="md-row">${num('stamp', 'Stamp duty %', '', '0.25')}${num('legal', 'Legal %', '', '0.25')}${num('agency', 'Agency %', '', '0.25')}</div>
+      </div>
+    </div>
+    <div>
+      <div class="md-card" style="margin-bottom:16px">
+        <label class="md-check" style="margin-top:0"><input type="checkbox" ${yv.reverse ? 'checked' : ''} onchange="yv.reverse=this.checked;saveYield();renderYield()"><b>Reverse mode:</b>&nbsp;find the value for a target net initial yield</label>
+        <div id="yRev" ${yv.reverse ? '' : 'hidden'} style="max-width:240px;margin-top:6px"><label class="md-lbl">Target net initial yield %</label><input class="md-in num" type="number" step="0.25" min="0.1" value="${yv.target}" onchange="ySet('target',this.value)"></div>
+      </div>
+      <div id="yOut"></div>
+      <div class="md-card" style="margin-top:16px"><h3><span class="msi">location_city</span>Area market yield ${canSeeFigures() ? '' : '<span class="sub">for contributors</span>'}</h3>
+        ${canSeeFigures() ? `<select class="md-sel" style="max-width:360px" onchange="ySet('area',this.value)"><option value="">Choose an area</option>${yAreaOptions()}</select><div id="yArea" style="margin-top:12px"></div>`
+          : '<div class="md-note">Contributors see the gross yield in each area, worked out from the records in the database.</div>'}
+      </div>
+    </div>
+  </div>`;
+  yUpdate();
+}
+function yUpdate(){
+  const box = document.getElementById('yOut'); if(!box) return;
+  const cc = yv.ccy === 'USD' ? 'US$' : 'GH₵';
+  const r = yCalc();
+  const value = yv.reverse ? r.revValue : r.value;
+  const rr = yv.reverse && value ? yCalc({ value }) : r;
+  const big = (l, v, f, tip) => `<div class="kpi"><div class="k-l" ${tip ? `data-tip="${escapeHtml(tip)}"` : ''}>${l}</div><div class="k-v">${v}</div><div class="k-f">${f || ''}</div></div>`;
+  let sens = '';
+  if(value > 0 && r.annual > 0){
+    const steps = [-0.1, 0, 0.1];
+    sens = `<div class="md-card" style="margin-top:16px"><h3><span class="msi">grid_on</span>Sensitivity <span class="sub">net initial yield if the rent or the value changes by 10%</span></h3><div class="md-tw"><table class="md-t sens"><thead><tr><th>Rent \\ value</th>${steps.map(v => `<th>${v ? (v > 0 ? '+' : '') + v * 100 + '%' : 'As entered'}<div class="t-sub">${cc}${fmtShort(value * (1 + v))}</div></th>`).join('')}</tr></thead><tbody>${steps.map(rs =>
+      `<tr><th>${rs ? (rs > 0 ? '+' : '') + rs * 100 + '%' : 'As entered'}<div class="t-sub">${cc}${fmtShort(r.annual * (1 + rs))} a year</div></th>${steps.map(vs => { const c = yCalc({ rent: (Number(yv.rent) || 0) * (1 + rs), value: value * (1 + vs) }); return `<td class="${!rs && !vs ? 'base' : ''}">${pct(c.niy, 2)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+  }
+  box.innerHTML = `<div class="y-out">
+      ${yv.reverse ? big('Value for a ' + yv.target + '% net initial yield', value ? cc + fmtN(value) : '–', 'Net income ÷ target yield') : ''}
+      ${big('Gross yield', pct(rr.gross, 2), 'Rent a year ÷ value', 'Yearly rent before any costs, divided by the value.')}
+      ${big('Net initial yield', pct(rr.niy, 2), 'Net income ÷ value', 'Rent after empty months and outgoings, divided by the value.')}
+      ${big('Net yield after purchase costs', pct(rr.net, 2), 'Net income ÷ (value + ' + (r.costs * 100).toFixed(2).replace(/\.?0+$/, '') + '% costs)')}
+      ${big('Net income a year', r.annual ? cc + fmtN(r.noi) : '–', r.annual ? `Rent ${cc}${fmtN(r.annual)} · empty months −${cc}${fmtN(r.annual - r.eff)} · outgoings −${cc}${fmtN(r.fixed + r.varc)}` : 'Enter a rent')}
+    </div>${sens}`;
+  const ab = document.getElementById('yArea');
+  if(ab){
+    const row = yv.area ? maRows(props).find(x => x.area + '|' + x.region === yv.area) : null;
+    if(!row) ab.innerHTML = '<div class="md-hint">Gross yield = median rent per sqm a year ÷ median sale price per sqm, from the records in the area.</div>';
+    else {
+      const n = Math.min(row.saleN, row.rentN);
+      ab.innerHTML = gradeOf(n) === 'X' ? `<div class="md-note">Too few records in ${escapeHtml(row.area)} (${row.saleN} sales and ${row.rentN} rentals with a floor area). At least 3 of each are needed.</div>`
+        : `<div class="md-row"><div class="kpi"><div class="k-l">Market gross yield</div><div class="k-v">${pct(row.yld, 2)}</div><div class="k-f">${gradeHtml(n)}</div></div>
+            <div class="kpi"><div class="k-l">Median sale price</div><div class="k-v">${money(row.sale)}<small>/sqm</small></div><div class="k-f">${row.saleN} sales</div></div>
+            <div class="kpi"><div class="k-l">Median rent</div><div class="k-v">${money(row.rent)}<small>/sqm/yr</small></div><div class="k-f">${row.rentN} rentals</div></div></div>
+          ${rr.gross ? `<div class="md-hint">Your gross yield is ${pct(rr.gross, 2)}, ${Math.abs(rr.gross - row.yld) < 0.0025 ? 'in line with' : rr.gross > row.yld ? 'above' : 'below'} the area figure.</div>` : ''}`;
+    }
+  }
+  applyTips && applyTips(box);
+}
+function yFromComps(){
+  const sm = cmpSummary();
+  if(!sm.value){ toast('Open Comparables, tick some records and enter the subject\'s size first'); return; }
+  const s = cmp.subj; yv.ccy = 'GHS';
+  if(s.txType === 'Rental' && s.type !== 'Land'){ yv.rent = Math.round(sm.value); yv.rentPeriod = 'year'; } else yv.value = Math.round(sm.value);
+  saveYield(); renderYield();
+}
+function yReset(){ yv = Object.assign({}, Y_DEFAULTS); saveYield(); renderYield(); }
+function ySaveScenario(){
+  let list = []; try { list = JSON.parse(localStorage.getItem('md_yield_scen')) || []; } catch(e){}
+  list.unshift(Object.assign({ at: new Date().toISOString() }, yv, { result: yCalc() })); localStorage.setItem('md_yield_scen', JSON.stringify(list.slice(0, 20)));
+  toast('✓ Scenario saved on this computer');
+}
+function yToReport(){ rp.yield = Object.assign({}, yv, { result: yCalc() }); saveRp(); toast('Added to the comparable evidence report'); if(rp.set){ rp.kind = 'comps'; saveRp(); shellGo('reports'); } }
+
+/* =====================================================================
+   Area dashboard: KPIs with confidence grades, quarterly charts and an
+   area league table. Figures need at least 3 records.
+   ===================================================================== */
+let ad = (() => { const d = { region: '', city: '', area: '', type: '', period: 'all', sort: 'n', dir: -1 }; try { return Object.assign(d, JSON.parse(localStorage.getItem('md_area_v1')) || {}); } catch(e){ return d; } })();
+function saveAd(){ try { localStorage.setItem('md_area_v1', JSON.stringify(ad)); } catch(e){} }
+const AD_PERIODS = [['all', 'All years', null], ['5y', 'Last 5 years', 60], ['3y', 'Last 3 years', 36], ['1y', 'Last 12 months', 12]];
+function adBase(skipArea){
+  const m = (AD_PERIODS.find(x => x[0] === ad.period) || [])[2];
+  return props.filter(p => (!ad.region || p.region === ad.region) && (!ad.city || p.city === ad.city) && (skipArea || !ad.area || p.area === ad.area)
+    && (!ad.type || p.type === ad.type) && (!m || (p.txDate && monthsSince(p.txDate) <= m)));
+}
+const q25 = xs => { const s = [...xs].sort((a, b) => a - b); if(!s.length) return null; const i = (s.length - 1) * 0.25, lo = Math.floor(i); return s[lo] + (s[Math.ceil(i)] - s[lo]) * (i - lo); };
+const q75 = xs => { const s = [...xs].sort((a, b) => a - b); if(!s.length) return null; const i = (s.length - 1) * 0.75, lo = Math.floor(i); return s[lo] + (s[Math.ceil(i)] - s[lo]) * (i - lo); };
+function adStats(list){
+  const by = k => list.map(p => unitPrice(p)).filter(u => u && u.kind === k).map(u => u.v);
+  const sale = by('Sale|sqm'), rent = by('Rental|sqm'), land = by('Sale|acre');
+  const tx = list.filter(p => p.dataType === 'Actual Transaction');
+  const lastTx = tx.map(p => p.txDate).filter(Boolean).sort().pop() || null;
+  const ms = sale.length >= 3 ? median(sale) : null, mr = rent.length >= 3 ? median(rent) : null;
+  return { n: list.length, sale, rent, land, ms, mr, ml: land.length >= 3 ? median(land) : null, yld: ms && mr ? mr / ms : null,
+    txShare: list.length ? tx.length / list.length : null, txN: tx.length, lastTx, since: lastTx ? monthsSince(lastTx) : null };
+}
+function adBuckets(list){
+  const limit = new Date(Date.now() + 31 * 864e5).toISOString().slice(0, 10);
+  const dated = list.filter(p => p.txDate && /^\d{4}-\d{2}/.test(p.txDate) && p.txDate <= limit && p.txDate >= '1990');
+  if(!dated.length) return { keys: [], groups: new Map(), yearly: false };
+  const q = p => { const y = +p.txDate.slice(0, 4), mo = +p.txDate.slice(5, 7); return y * 4 + Math.floor((mo - 1) / 3); };
+  const qs = dated.map(q), lo = Math.min(...qs), hi = Math.max(...qs);
+  const yearly = hi - lo > 24;
+  const keyOf = p => yearly ? String(p.txDate.slice(0, 4)) : (() => { const v = q(p); return Math.floor(v / 4) + ' Q' + (v % 4 + 1); })();
+  const keys = [];
+  if(yearly){ for(let y = Math.floor(lo / 4); y <= Math.floor(hi / 4); y++) keys.push(String(y)); }
+  else for(let v = lo; v <= hi; v++) keys.push(Math.floor(v / 4) + ' Q' + (v % 4 + 1));
+  const groups = new Map(keys.map(k => [k, []]));
+  dated.forEach(p => groups.get(keyOf(p)).push(p));
+  return { keys, groups, yearly };
+}
+
+/* ---------- small SVG charts with hover ---------- */
+let chSeq = 0; const chData = {};
+function chTipShow(ev, id, i){
+  const d = chData[id]; if(!d) return;
+  const tip = document.getElementById('chTip'); tip.innerHTML = d.tip(i); tip.style.display = 'block';
+  const x = Math.min(ev.clientX + 14, window.innerWidth - tip.offsetWidth - 8), y = Math.max(8, ev.clientY - tip.offsetHeight - 10);
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  const g = document.getElementById(id + '_g'); if(g){ g.setAttribute('x1', d.xs[i]); g.setAttribute('x2', d.xs[i]); g.style.display = ''; }
+}
+function chTipHide(id){ document.getElementById('chTip').style.display = 'none'; const g = document.getElementById(id + '_g'); if(g) g.style.display = 'none'; }
+function axisTicks(max){ const raw = max / 4, mag = Math.pow(10, Math.floor(Math.log10(raw || 1))), st = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw) || raw; return [0, 1, 2, 3, 4].map(i => i * st).filter((v, i, a) => i === 0 || a[i - 1] < max); }
+function lineChart(o){   // o: { keys, vals:[{y,lo,hi,n}|null], color, fmt, unit, bench, benchLabel, title }
+  const id = 'ch' + (++chSeq);
+  const pts = o.vals.map((v, i) => v && v.y != null ? i : -1).filter(i => i >= 0);
+  if(pts.length < 2) return `<div class="ch-empty">${o.empty || 'Needs figures from at least two periods with 3 or more records each.'}</div>`;
+  const W = 560, H = 220, L = 56, R = 16, T = 14, B = 30;
+  const maxV = Math.max(...o.vals.filter(Boolean).map(v => Math.max(v.y, v.hi ?? 0)), o.bench || 0) * 1.08;
+  const ticks = axisTicks(maxV), top = ticks[ticks.length - 1] < maxV ? ticks[ticks.length - 1] + (ticks[1] - ticks[0]) : ticks[ticks.length - 1];
+  const n = o.keys.length, x = i => L + (W - L - R) * (n === 1 ? 0.5 : i / (n - 1)), y = v => H - B - (H - T - B) * (v / top);
+  const every = Math.ceil(n / 8);
+  let s = ticks.concat(ticks[ticks.length - 1] < top ? [top] : []).map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#EEF2F6"/><text x="${L - 8}" y="${y(v) + 3.5}" text-anchor="end" font-size="10.5" fill="#64748B">${o.fmt(v, true)}</text>`).join('');
+  s += o.keys.map((k, i) => i % every === 0 || i === n - 1 ? `<text x="${x(i)}" y="${H - 10}" text-anchor="middle" font-size="10.5" fill="#64748B">${k}</text>` : '').join('');
+  // band
+  const band = pts.filter(i => o.vals[i].lo != null && o.vals[i].n >= 3);
+  if(band.length >= 2) s += `<path d="${band.map((i, j) => (j ? 'L' : 'M') + x(i) + ' ' + y(o.vals[i].hi)).join(' ')} ${band.slice().reverse().map(i => 'L' + x(i) + ' ' + y(o.vals[i].lo)).join(' ')}Z" fill="${o.color}" opacity=".12"/>`;
+  if(o.bench) s += `<line x1="${L}" x2="${W - R}" y1="${y(o.bench)}" y2="${y(o.bench)}" stroke="#64748B" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W - R}" y="${y(o.bench) - 5}" text-anchor="end" font-size="10.5" fill="#475569">${escapeHtml(o.benchLabel || '')}</text>`;
+  s += `<path d="${pts.map((i, j) => (j ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(o.vals[i].y).toFixed(1)).join(' ')}" fill="none" stroke="${o.color}" stroke-width="2" stroke-linejoin="round"/>`;
+  s += pts.map(i => `<circle cx="${x(i)}" cy="${y(o.vals[i].y)}" r="4" fill="${o.vals[i].n >= 3 ? o.color : '#fff'}" stroke="${o.vals[i].n >= 3 ? '#fff' : o.color}" stroke-width="2"/>`).join('');
+  s += `<line id="${id}_g" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="#94A3B8" stroke-width="1" style="display:none"/>`;
+  const xs = o.keys.map((k, i) => x(i)), cw = (W - L - R) / Math.max(1, n - 1);
+  s += o.keys.map((k, i) => `<rect x="${x(i) - cw / 2}" y="${T}" width="${cw}" height="${H - T - B}" fill="transparent" onmousemove="chTipShow(event,'${id}',${i})" onmouseleave="chTipHide('${id}')"/>`).join('');
+  chData[id] = { xs, tip: i => { const v = o.vals[i]; return `<b>${o.keys[i]}</b>` + (v && v.y != null ? `<div class="row"><span>Median</span><span>${o.fmt(v.y)}${o.unit || ''}</span></div>${v.lo != null && v.n >= 3 ? `<div class="row"><span>Middle half</span><span>${o.fmt(v.lo, true)} – ${o.fmt(v.hi, true)}</span></div>` : ''}<div class="row"><span>Records</span><span>${v.n}</span></div>` : '<div class="row"><span>No records</span><span></span></div>') + (o.bench ? `<div class="row"><span>${escapeHtml(o.benchLabel || 'Benchmark')}</span><span>${o.fmt(o.bench)}${o.unit || ''}</span></div>` : ''); } };
+  const tv = `<details class="ch-tview"><summary>Show as a table</summary><table class="md-t"><thead><tr><th>Period</th><th class="r">Median</th><th class="r">Records</th></tr></thead><tbody>${o.keys.map((k, i) => o.vals[i] ? `<tr><td>${k}</td><td class="r">${o.fmt(o.vals[i].y)}</td><td class="r">${o.vals[i].n}</td></tr>` : '').join('')}</tbody></table></details>`;
+  return `<div class="ch"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(o.title || '')}">${s}</svg>${tv}</div>`;
+}
+const DT_ORDER = [['Actual Transaction', 'Transactions', 'var(--dt-tx)', '#0D9488'], ['Valuation Opinion', 'Valuation opinions', 'var(--dt-val)', '#3E5C9A'], ['Asking Price', 'Asking prices', 'var(--dt-ask)', '#C99A06']];
+function stackChart(keys, groups){
+  const id = 'ch' + (++chSeq);
+  if(keys.length < 1) return '<div class="ch-empty">No dated records yet.</div>';
+  const W = 560, H = 220, L = 40, R = 16, T = 14, B = 30;
+  const counts = keys.map(k => DT_ORDER.map(([dt]) => groups.get(k).filter(p => p.dataType === dt).length));
+  const max = Math.max(1, ...counts.map(c => c.reduce((a, b) => a + b, 0)));
+  const ticks = axisTicks(max), top = Math.max(ticks[ticks.length - 1], max);
+  const n = keys.length, slot = (W - L - R) / n, bw = Math.max(3, Math.min(28, slot * 0.62)), y = v => H - B - (H - T - B) * (v / top);
+  const every = Math.ceil(n / 8);
+  let s = ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#EEF2F6"/><text x="${L - 8}" y="${y(v) + 3.5}" text-anchor="end" font-size="10.5" fill="#64748B">${v}</text>`).join('');
+  const xs = [];
+  keys.forEach((k, i) => {
+    const cx = L + slot * (i + 0.5); xs.push(cx); let acc = 0;
+    const segs = counts[i].map((c, j) => ({ c, j })).filter(z => z.c);
+    segs.forEach((z, si) => {
+      const y0 = y(acc), y1 = y(acc + z.c); acc += z.c;
+      const h = Math.max(0, y0 - y1 - (si < segs.length - 1 ? 2 : 0));   // 2px surface gap between segments
+      const r = si === segs.length - 1 ? Math.min(4, h / 2, bw / 2) : 0;   // rounded data end only on the top segment
+      s += r ? `<path d="M${cx - bw / 2} ${y0}V${y1 + r}Q${cx - bw / 2} ${y1} ${cx - bw / 2 + r} ${y1}H${cx + bw / 2 - r}Q${cx + bw / 2} ${y1} ${cx + bw / 2} ${y1 + r}V${y0}Z" fill="${DT_ORDER[z.j][3]}"/>`
+        : `<rect x="${cx - bw / 2}" y="${y0 - h}" width="${bw}" height="${h}" fill="${DT_ORDER[z.j][3]}"/>`;
+    });
+    if(i % every === 0 || i === n - 1) s += `<text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="10.5" fill="#64748B">${k}</text>`;
+    s += `<rect x="${cx - slot / 2}" y="${T}" width="${slot}" height="${H - T - B}" fill="transparent" onmousemove="chTipShow(event,'${id}',${i})" onmouseleave="chTipHide('${id}')"/>`;
+  });
+  chData[id] = { xs, tip: i => `<b>${keys[i]}</b>` + DT_ORDER.map(([, l], j) => `<div class="row"><span>${l}</span><span>${counts[i][j]}</span></div>`).join('') };
+  const legend = `<div class="ch-legend">${DT_ORDER.map(([, l, , c]) => `<span><i style="background:${c}"></i>${l}</span>`).join('')}</div>`;
+  const tv = `<details class="ch-tview"><summary>Show as a table</summary><table class="md-t"><thead><tr><th>Period</th>${DT_ORDER.map(d => `<th class="r">${d[1]}</th>`).join('')}</tr></thead><tbody>${keys.map((k, i) => `<tr><td>${k}</td>${counts[i].map(c => `<td class="r">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></details>`;
+  return `<div class="ch">${legend}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Records by data type">${s}</svg>${tv}</div>`;
+}
+
+function adSet(k, v){
+  ad[k] = v;
+  if(k === 'region'){ ad.city = ''; ad.area = ''; } if(k === 'city') ad.area = '';
+  saveAd(); renderArea();
+}
+function adSort(k){ ad.dir = ad.sort === k ? -ad.dir : -1; ad.sort = k; saveAd(); renderArea(); }
+function renderArea(){
+  const pg = document.getElementById('pg-area');
+  if(!canSeeFigures()){ pg.innerHTML = figuresLocked('The area dashboard'); return; }
+  const uniq = (list, k) => [...new Set(list.map(p => p[k]).filter(Boolean))].sort();
+  const regions = uniq(props, 'region');
+  const cities = uniq(props.filter(p => !ad.region || p.region === ad.region), 'city');
+  const areas = uniq(props.filter(p => (!ad.region || p.region === ad.region) && (!ad.city || p.city === ad.city)), 'area');
+  const sel = (k, lbl, opts, all) => `<div><label class="md-lbl">${lbl}</label><select class="md-sel" onchange="adSet('${k}',this.value)"><option value="">${all}</option>${opts.map(o => `<option ${ad[k] === o ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('')}</select></div>`;
+  const list = adBase(false), st = adStats(list);
+  const unit = s => `<small>${s}</small>`;
+  const kpi = (l, v, n, foot, tip) => `<div class="kpi ${v == null ? 'na' : ''}"><div class="k-l" ${tip ? `data-tip="${escapeHtml(tip)}"` : ''}>${l}</div><div class="k-v">${v == null ? 'Not enough records' : v}</div><div class="k-f">${n != null ? gradeHtml(n) : ''}${foot ? '<span>' + foot + '</span>' : ''}</div></div>`;
+  const where = ad.area || ad.city || ad.region || 'All of Ghana';
+  // charts
+  const bk = adBuckets(list);
+  const series = kind => bk.keys.map(k => { const vs = bk.groups.get(k).map(p => unitPrice(p)).filter(u => u && u.kind === kind).map(u => inCcy(u.v)); return vs.length ? { y: median(vs), lo: q25(vs), hi: q75(vs), n: vs.length } : null; });
+  const sale = series('Sale|sqm'), rent = series('Rental|sqm');
+  const yser = bk.keys.map((k, i) => sale[i] && rent[i] && sale[i].n >= 3 && rent[i].n >= 3 ? { y: rent[i].y / sale[i].y, n: Math.min(sale[i].n, rent[i].n) } : null);
+  const allSt = adStats(props.filter(p => !ad.type || p.type === ad.type));
+  const mf = (v, s) => s ? fmtShort(v) : fmtN(v);
+  // league table
+  const rows = maRows(adBase(true)).map(r => {
+    const ps = adBase(true).filter(p => (p.area || '—') === r.area && (p.region || '') === r.region);
+    const s2 = adStats(ps);
+    return Object.assign(r, { txShare: s2.txShare, lastTx: s2.lastTx, gradeN: Math.max(r.saleN, r.rentN, r.landN) });
+  });
+  const sk = { area: r => r.area, sale: r => r.saleN >= 3 ? r.sale : -1, rent: r => r.rentN >= 3 ? r.rent : -1, yld: r => r.saleN >= 3 && r.rentN >= 3 ? r.yld : -1, land: r => r.landN >= 3 ? r.land : -1, n: r => r.n, tx: r => r.txShare ?? -1, last: r => r.lastTx || '' }[ad.sort] || (r => r.n);
+  rows.sort((a, b) => { const A = sk(a), B = sk(b); return (A > B ? 1 : A < B ? -1 : 0) * ad.dir; });
+  const th = (k, l, r) => `<th class="sortable ${r ? 'r' : ''}" onclick="adSort('${k}')">${l}${ad.sort === k ? (ad.dir < 0 ? ' ↓' : ' ↑') : ''}</th>`;
+  const f3 = (v, n, s) => n >= 3 && v != null ? money(v) + (s || '') : '<span class="t-sub">–</span>';
+  pg.innerHTML = `
+  <div class="pg-head"><div><h1>Area dashboard</h1><p>${escapeHtml(where)}${ad.type ? ' · ' + escapeHtml(ad.type) : ''} · ${escapeHtml(AD_PERIODS.find(x => x[0] === ad.period)[1].toLowerCase())}. Figures are medians and need at least 3 records. Prices are in ${shell.ccy === 'USD' ? 'US dollars at today\'s rate' : 'Ghana cedis'}.</p></div>
+    <div class="pg-act"><button class="btn-s" onclick="adCsv()"><span class="msi">table_view</span>Export Excel</button><button class="btn-p" onclick="rp.kind='area';saveRp();shellGo('reports')"><span class="msi">description</span>Area bulletin</button></div></div>
+  <div class="md-card" style="margin-bottom:16px"><div class="md-row">${sel('region', 'Region', regions, 'All regions')}${sel('city', 'City or town', cities, 'All cities')}${sel('area', 'Area', areas, 'All areas')}${sel('type', 'Property type', ALL_TYPES, 'All types')}
+    <div><label class="md-lbl">Period</label><select class="md-sel" onchange="adSet('period',this.value)">${AD_PERIODS.map(([v, l]) => `<option value="${v}" ${ad.period === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div></div>
+  <div class="kpis">
+    ${kpi('Median sale price', st.ms != null ? money(st.ms) + unit('/sqm') : null, st.sale.length, '', 'Sales with a floor area: price divided by floor area.')}
+    ${kpi('Median rent', st.mr != null ? money(st.mr) + unit('/sqm/yr') : null, st.rent.length, '', 'Rentals with a floor area and a rent period, turned into a yearly rent per sqm.')}
+    ${kpi('Gross yield', st.yld != null ? pct(st.yld, 2) : null, Math.min(st.sale.length, st.rent.length), '', 'Median rent per sqm a year ÷ median sale price per sqm.')}
+    ${kpi('Median land price', st.ml != null ? money(st.ml, true) + unit('/acre') : null, st.land.length)}
+    ${kpi('Records', fmtN(st.n), null, `${list.filter(p => p.verified).length} verified`)}
+    ${kpi('Share that are transactions', st.n ? pct(st.txShare, 0) : null, null, `${st.txN} actual transactions`, 'Actual transactions are stronger evidence than asking prices or valuation opinions.')}
+    ${kpi('Months since last transaction', st.since != null ? fmtN(st.since) : null, null, st.lastTx ? 'Last on ' + escapeHtml(st.lastTx) : 'No transaction yet')}
+  </div>
+  <div class="md-grid g2" style="margin-bottom:16px">
+    <div class="md-card"><h3>Sale price per sqm <span class="sub">median by ${bk.yearly ? 'year' : 'quarter'}, band = middle half</span></h3>${lineChart({ keys: bk.keys, vals: sale, color: '#0D9488', fmt: mf, unit: ' ' + ccyLabel() + '/sqm', title: 'Sale price per sqm' })}</div>
+    <div class="md-card"><h3>Rent per sqm a year <span class="sub">median by ${bk.yearly ? 'year' : 'quarter'}</span></h3>${lineChart({ keys: bk.keys, vals: rent, color: '#3E5C9A', fmt: mf, unit: ' ' + ccyLabel() + '/sqm/yr', title: 'Rent per sqm a year' })}</div>
+    <div class="md-card"><h3>Gross yield <span class="sub">dashed line = whole database</span></h3>${lineChart({ keys: bk.keys, vals: yser, color: '#0F766E', fmt: v => pct(v, 1), bench: allSt.yld, benchLabel: 'Ghana ' + pct(allSt.yld, 1), title: 'Gross yield', empty: 'Needs 3 or more sales and 3 or more rentals in at least two periods.' })}</div>
+    <div class="md-card"><h3>Records by data type <span class="sub">per ${bk.yearly ? 'year' : 'quarter'}</span></h3>${stackChart(bk.keys, bk.groups)}</div>
+  </div>
+  <div class="md-card"><h3><span class="msi">leaderboard</span>Areas <span class="sub">click an area to look at it</span></h3>
+    <div class="md-tw"><table class="md-t"><thead><tr>${th('area', 'Area')}${th('sale', ccyLabel() + ' sale/sqm', 1)}${th('rent', ccyLabel() + ' rent/sqm/yr', 1)}${th('yld', 'Gross yield', 1)}${th('land', ccyLabel() + ' land/acre', 1)}${th('n', 'Records', 1)}${th('tx', 'Transactions', 1)}${th('last', 'Last transaction')}<th>Grade</th></tr></thead>
+    <tbody>${rows.map(r => `<tr class="click ${ad.area === r.area ? 'sel' : ''}" onclick="adSet('area',${escapeHtml(JSON.stringify(r.area === '—' ? '' : r.area))})"><td><b>${escapeHtml(r.area)}</b><div class="t-sub">${escapeHtml(r.region)}</div></td>
+      <td class="r">${f3(r.sale, r.saleN)}</td><td class="r">${f3(r.rent, r.rentN)}</td><td class="r">${r.saleN >= 3 && r.rentN >= 3 ? pct(r.yld, 2) : '<span class="t-sub">–</span>'}</td><td class="r">${r.landN >= 3 ? money(r.land, true) : '<span class="t-sub">–</span>'}</td>
+      <td class="r">${r.n}</td><td class="r">${pct(r.txShare, 0)}</td><td>${escapeHtml(r.lastTx || '–')}</td><td>${gradeHtml(r.gradeN)}</td></tr>`).join('') || '<tr><td colspan="9" class="md-empty">No records for this choice.</td></tr>'}</tbody></table></div></div>`;
+}
+function adCsv(){
+  const rows = maRows(adBase(true));
+  const head = ['Area', 'Region', 'Median sale GHS/sqm', 'Sales', 'Median rent GHS/sqm/yr', 'Rentals', 'Gross yield %', 'Median land GHS/acre', 'Land sales', 'Records'];
+  const out = rows.map(r => [r.area, r.region, r.saleN >= 3 ? Math.round(r.sale) : '', r.saleN, r.rentN >= 3 ? Math.round(r.rent) : '', r.rentN, r.saleN >= 3 && r.rentN >= 3 ? (r.yld * 100).toFixed(2) : '', r.landN >= 3 ? Math.round(r.land) : '', r.landN, r.n]);
+  downloadBlob('﻿' + [head, ...out].map(r => r.map(csvCell).join(',')).join('\r\n'), 'area-figures.csv', 'text/csv;charset=utf-8');
+}
+
+/* =====================================================================
+   Reports: comparable evidence report and area market bulletin
+   ===================================================================== */
+let rp = (() => { const d = { kind: 'comps', set: null, yield: null }; try { return Object.assign(d, JSON.parse(localStorage.getItem('md_rp_v1')) || {}); } catch(e){ return d; } })();
+function saveRp(){ try { localStorage.setItem('md_rp_v1', JSON.stringify(rp)); } catch(e){} }
+let rpMap = null;
+function rpSets(){ try { return JSON.parse(localStorage.getItem('md_cmp_sets')) || []; } catch(e){ return []; } }
+function rpLoadSet(i){ const s = rpSets()[i]; if(s){ rp.set = s; rp.kind = 'comps'; saveRp(); renderReports(); } }
+function renderReports(){
+  const pg = document.getElementById('pg-reports');
+  if(!canSeeFigures()){ pg.innerHTML = figuresLocked('Reports'); return; }
+  const sets = rpSets();
+  const ch = (k, icon, t, d, dis) => `<button class="rp-choice ${rp.kind === k ? 'on' : ''}" ${dis ? 'disabled' : `onclick="rp.kind='${k}';saveRp();renderReports()"`}><b><span class="msi">${icon}</span>${t}</b><span>${d}</span></button>`;
+  pg.innerHTML = `
+  <div class="pg-head no-print"><div><h1>Reports</h1><p>Print or save as PDF from your browser, or download the figures for Excel.</p></div>
+    <div class="pg-act"><button class="btn-s" onclick="rpExcel()"><span class="msi">table_view</span>Download Excel</button><button class="btn-p" onclick="rpPrint()"><span class="msi">picture_as_pdf</span>Print or save PDF</button></div></div>
+  <div class="rp-choices no-print">
+    ${ch('comps', 'compare_arrows', 'Comparable evidence report', 'Subject, comparables, adjustments and an indicative value range.')}
+    ${ch('area', 'monitoring', 'Area market bulletin', 'Medians, yields and trends for the area chosen on the Area dashboard.')}
+    ${ch('portfolio', 'inventory_2', 'Portfolio run', 'Coming soon: value a list of properties in one go.', true)}
+  </div>
+  ${rp.kind === 'comps' && sets.length ? `<div class="md-card no-print" style="margin-bottom:16px"><div class="md-row"><div><label class="md-lbl">Saved comparable sets</label><select class="md-sel" onchange="if(this.value!=='')rpLoadSet(+this.value)"><option value="">Choose a saved set</option>${sets.map((s, i) => `<option value="${i}">${escapeHtml(s.name || s.at)}</option>`).join('')}</select></div></div></div>` : ''}
+  <div id="rpDoc"></div>`;
+  if(rpMap){ rpMap.remove(); rpMap = null; }
+  document.getElementById('rpDoc').innerHTML = rp.kind === 'area' ? rpAreaHtml() : rpCompsHtml();
+  if(rp.kind === 'comps' && rp.set && document.getElementById('rpMap')){
+    const s = rp.set.subj;
+    rpMap = L.map('rpMap', { zoomControl: false, attributionControl: false });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(rpMap);
+    const pts = [[s.lat, s.lng]];
+    L.marker([s.lat, s.lng], { zIndexOffset: 1000, icon: L.divIcon({ className: '', html: '<div class="rp-pin subj">S</div>', iconSize: [26, 26], iconAnchor: [13, 13] }) }).bindTooltip('Subject').addTo(rpMap);
+    rp.set.rows.forEach((r, i) => { if(r.lat != null){ pts.push([r.lat, r.lng]); L.marker([r.lat, r.lng], { icon: L.divIcon({ className: '', html: `<div class="rp-pin">${i + 1}</div>`, iconSize: [22, 22], iconAnchor: [11, 11] }) }).bindTooltip(escapeHtml(r.name)).addTo(rpMap); } });
+    rpMap.fitBounds(L.latLngBounds(pts).pad(0.25));
+    setTimeout(() => rpMap && rpMap.invalidateSize(), 60);
+  }
+}
+function rpFoot(){ return `<h4>Notes</h4><p class="rp-small">Prepared from Market Data Ghana on ${new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}${currentUser ? ' by ' + escapeHtml(currentUser.displayName || currentUser.email || '') : ''}. Figures are medians of records in the database and need at least 3 records. Asking prices and valuation opinions are weaker evidence than actual transactions. Confidence grades: A = 10 or more records, B = 5 to 9, C = 3 or 4. This is market evidence to support a valuation. It is not a valuation by itself.</p>`; }
+function rpCompsHtml(){
+  const S = rp.set;
+  if(!S || !S.rows || !S.rows.length) return `<div class="md-card"><div class="md-empty"><span class="msi">compare_arrows</span>No comparable set yet. Open <a href="#" onclick="event.preventDefault();shellGo('comparables')">Comparables</a>, tick some records and press <b>Make report</b>.</div></div>`;
+  const s = S.subj, rent = s.txType === 'Rental' && s.type !== 'Land';
+  const area = s.area ? maRows(props).find(r => r.area === s.area && (!s.region || r.region === s.region)) : null;
+  const myld = area && area.saleN >= 3 && area.rentN >= 3 ? area.yld : null;
+  const dtc = {}; S.rows.forEach(r => { dtc[r.dataType || 'No data type'] = (dtc[r.dataType || 'No data type'] || 0) + 1; });
+  const Y = rp.yield && rp.yield.result;
+  return `<div class="rp-doc">
+    <div class="rp-meta">COMPARABLE EVIDENCE REPORT</div>
+    <h2>${escapeHtml(s.label || 'Subject property')}</h2>
+    <div class="rp-meta">${escapeHtml([s.sub || s.type, s.area, s.region].filter(Boolean).join(' · '))}${s.lat != null ? ' · <span class="mono">' + s.lat.toFixed(6) + ', ' + s.lng.toFixed(6) + '</span>' : ''}${s.gps ? ' · <span class="mono">' + escapeHtml(s.gps) + '</span>' : ''}</div>
+    <div class="rp-meta">${s.type === 'Land' ? fmtN(s.land, 2) + ' acres' : (s.floorArea ? fmtN(s.floorArea) + ' sqm' : 'Floor area not given') + (s.beds != null ? ' · ' + s.beds + ' bedrooms' : '')} · ${rent ? 'Rental' : 'Sale'} evidence</div>
+    <h4>Key figures</h4>
+    <div class="rp-fig">
+      <div><span>Indicative ${rent ? 'rent a year' : 'value'}</span><b>${S.valueLo ? money(S.valueLo, true) + ' – ' + money(S.valueHi, true) : '–'}</b><span>${S.value ? 'Median ' + money(S.value, true) : 'Add the subject\'s size'}</span></div>
+      <div><span>Adjusted median</span><b>${money(S.med)}${S.unit}</b><span>${gradeHtml(S.rows.length)}</span></div>
+      <div><span>Market gross yield${area ? ', ' + escapeHtml(area.area) : ''}</span><b>${myld != null ? pct(myld, 2) : '–'}</b><span>${myld != null ? gradeHtml(Math.min(area.saleN, area.rentN)) : 'Too few records in the area'}</span></div>
+    </div>
+    ${Y && Y.value ? `<h4>Yield calculation</h4><p class="rp-small">Value ${(rp.yield.ccy === 'USD' ? 'US$' : 'GH₵') + fmtN(Y.value)} · rent ${(rp.yield.ccy === 'USD' ? 'US$' : 'GH₵') + fmtN(Y.annual)} a year · gross yield <b>${pct(Y.gross, 2)}</b> · net initial yield <b>${pct(Y.niy, 2)}</b> · net yield after purchase costs <b>${pct(Y.net, 2)}</b>.</p>` : ''}
+    <h4>Location</h4><div id="rpMap"></div>
+    <h4>Comparables</h4>
+    <table class="md-t"><thead><tr><th>#</th><th>Record</th><th>Date</th><th class="r">Distance</th><th class="r">Size</th><th class="r">Amount</th><th class="r">${ccyLabel()}${S.unit}</th><th class="r">Adjustment</th><th class="r">Adjusted</th><th>Evidence</th></tr></thead><tbody>
+    ${S.rows.map((r, i) => `<tr><td>${i + 1}</td><td class="w">${escapeHtml(r.name)}<div class="t-sub">${escapeHtml([r.type, r.area].filter(Boolean).join(' · '))}</div></td><td>${escapeHtml(r.date || '–')}</td><td class="r">${r.d < 1 ? Math.round(r.d * 1000) + ' m' : r.d.toFixed(1) + ' km'}</td><td class="r">${S.kind === 'Sale|acre' ? fmtN(r.size, 2) + ' ac' : fmtN(r.size) + ' sqm'}</td><td class="r">${money(r.amount, true)}</td><td class="r">${money(r.unit)}</td><td class="r">${(((1 + r.time) * (1 + r.other) - 1) * 100).toFixed(1)}%</td><td class="r"><b>${money(r.adj)}</b></td><td>${dtBadge(r.dataType)}${r.verified ? ' <span class="pill ok">Verified</span>' : ''}</td></tr>`).join('')}
+    </tbody></table>
+    <h4>Method</h4><p class="rp-small">Records within ${S.settings.radius >= 1000 ? S.settings.radius / 1000 + ' km' : S.settings.radius + ' m'}${S.settings.months ? ', dated in the last ' + S.settings.months + ' months' : ''}${S.settings.sizeTol ? ', within ±' + S.settings.sizeTol + '% of the subject\'s size' : ''}${S.settings.sameType ? ', same property type' : ''}${S.settings.verified ? ', verified only' : ''}. Time adjustment ${S.settings.growth || 0}% a year. Similarity weights: distance 30, size 25, date 20, type 15, evidence quality 10.</p>
+    <h4>Sources</h4><p class="rp-small">${Object.entries(dtc).map(([k, n]) => `${n} × ${escapeHtml(DT_SHORT[k] || k)}`).join(' · ')}. Sources named on the records: ${escapeHtml([...new Set(S.rows.map(r => r.source).filter(Boolean))].join(', ') || 'not given')}.</p>
+    ${rpFoot()}
+  </div>`;
+}
+function rpAreaHtml(){
+  const list = adBase(false), st = adStats(list);
+  const where = ad.area || ad.city || ad.region || 'Ghana';
+  const bk = adBuckets(list);
+  const series = kind => bk.keys.map(k => { const vs = bk.groups.get(k).map(p => unitPrice(p)).filter(u => u && u.kind === kind).map(u => inCcy(u.v)); return vs.length ? { y: median(vs), lo: q25(vs), hi: q75(vs), n: vs.length } : null; });
+  const mf = (v, s) => s ? fmtShort(v) : fmtN(v);
+  const top = maRows(adBase(true)).filter(r => r.saleN >= 3 || r.rentN >= 3).slice(0, 12);
+  const f = (v, n, u) => n >= 3 && v != null ? money(v) + (u || '') : '–';
+  return `<div class="rp-doc">
+    <div class="rp-meta">AREA MARKET BULLETIN · ${escapeHtml(AD_PERIODS.find(x => x[0] === ad.period)[1].toUpperCase())}${ad.type ? ' · ' + escapeHtml(ad.type.toUpperCase()) : ''}</div>
+    <h2>${escapeHtml(where)}</h2>
+    <div class="rp-meta">${st.n} records · ${st.txN} actual transactions${st.lastTx ? ' · last transaction ' + escapeHtml(st.lastTx) : ''}</div>
+    <h4>Headline figures</h4>
+    <div class="rp-fig">
+      <div><span>Median sale price</span><b>${f(st.ms, st.sale.length, '/sqm')}</b><span>${gradeHtml(st.sale.length)}</span></div>
+      <div><span>Median rent</span><b>${f(st.mr, st.rent.length, '/sqm/yr')}</b><span>${gradeHtml(st.rent.length)}</span></div>
+      <div><span>Gross yield</span><b>${st.yld != null ? pct(st.yld, 2) : '–'}</b><span>${gradeHtml(Math.min(st.sale.length, st.rent.length))}</span></div>
+    </div>
+    <h4>Sale price per sqm over time</h4>${lineChart({ keys: bk.keys, vals: series('Sale|sqm'), color: '#0D9488', fmt: mf, unit: ' ' + ccyLabel() + '/sqm', title: 'Sale price per sqm' })}
+    <h4>Rent per sqm a year over time</h4>${lineChart({ keys: bk.keys, vals: series('Rental|sqm'), color: '#3E5C9A', fmt: mf, unit: ' ' + ccyLabel() + '/sqm/yr', title: 'Rent per sqm a year' })}
+    <h4>Areas</h4>
+    <table class="md-t"><thead><tr><th>Area</th><th class="r">Sale/sqm</th><th class="r">Rent/sqm/yr</th><th class="r">Gross yield</th><th class="r">Records</th><th>Grade</th></tr></thead><tbody>
+    ${top.map(r => `<tr><td>${escapeHtml(r.area)}<div class="t-sub">${escapeHtml(r.region)}</div></td><td class="r">${f(r.sale, r.saleN)}</td><td class="r">${f(r.rent, r.rentN)}</td><td class="r">${r.saleN >= 3 && r.rentN >= 3 ? pct(r.yld, 2) : '–'}</td><td class="r">${r.n}</td><td>${gradeHtml(Math.max(r.saleN, r.rentN))}</td></tr>`).join('') || '<tr><td colspan="6">No area has 3 or more priced records yet.</td></tr>'}
+    </tbody></table>
+    ${rpFoot()}
+  </div>`;
+}
+function rpPrint(){
+  document.body.classList.add('printing-report');
+  if(rpMap) rpMap.invalidateSize();
+  setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove('printing-report'), 300); }, 250);
+}
+function rpExcel(){
+  if(rp.kind === 'area'){ adCsv(); return; }
+  if(!rp.set){ toast('No comparable set yet'); return; }
+  const S = rp.set;
+  const head = ['Rank', 'Record', 'Area', 'Type', 'Date', 'Size', 'Distance (m)', 'Similarity', 'Amount (GHS)', 'Per unit (GHS)', 'Adjusted per unit (GHS)', 'Data type', 'Verified', 'Source'];
+  const rows = S.rows.map((r, i) => [i + 1, r.name, r.area, r.type, r.date, r.size ?? '', Math.round(r.d * 1000), r.score, Math.round(r.amount || 0), Math.round(r.unit), Math.round(r.adj), r.dataType, r.verified ? 'Yes' : 'No', r.source]);
+  rows.push([], ['Subject', S.subj.label || ''], ['Adjusted median (GHS' + S.unit + ')', Math.round(S.med || 0)], ['Indicative low (GHS)', S.valueLo ? Math.round(S.valueLo) : ''], ['Indicative high (GHS)', S.valueHi ? Math.round(S.valueHi) : '']);
+  downloadBlob('﻿' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n'), 'comparable-evidence.csv', 'text/csv;charset=utf-8');
+}
+
+/* =====================================================================
+   Import page, Approvals page, Data quality and Users add-ons
+   ===================================================================== */
+function renderImport(){
+  const pg = document.getElementById('pg-import');
+  const card = (icon, t, d, btn, fn, show) => show ? `<div class="md-card" style="display:flex;flex-direction:column;gap:10px"><h3 style="margin:0"><span class="msi">${icon}</span>${t}</h3><div class="md-hint" style="margin:0;font-size:13px">${d}</div><div style="margin-top:auto"><button class="btn-p" onclick="${fn}">${btn}</button></div></div>` : '';
+  pg.innerHTML = `
+  <div class="pg-head"><div><h1>Add and import records</h1><p>Add one record at a time, bring in a file, or send valuation reports. Every import shows you a preview and checks for duplicates before anything is saved.</p></div></div>
+  <div class="md-tabs"><button onclick="shellGo('add')">Single record</button><button class="on">Import file</button>${canSendReports() ? '<button onclick="shellGo(\'send\')">Send valuation reports</button>' : ''}</div>
+  <div class="md-grid g3">
+    ${card('map', 'Google My Maps (KML or KMZ)', 'In My Maps open the ⋮ menu, choose <b>Export to KML/KMZ</b> and pick the entire map. Records already imported are skipped.', '<span class="msi">upload_file</span>Choose a KML or KMZ file', 'openKmlImport()', canEdit())}
+    ${card('settings_backup_restore', 'Restore a backup (JSON)', 'Loads a backup made with <b>Backup (JSON)</b>, such as the cleaned My Maps file. Records keep their IDs, so restoring the same file again replaces them instead of adding copies.', '<span class="msi">restore</span>Choose a JSON backup', 'importJSON()', isAdmin)}
+    ${card('outgoing_mail', 'Valuation reports (PDF or Word)', 'Reads reports, removes names and contact details, and fills in the record for you to check. It learns from your corrections.', '<span class="msi">outgoing_mail</span>Open Send valuation reports', "shellGo('send')", canSendReports())}
+  </div>
+  <div class="md-note" style="margin-top:16px">Exports (Excel, KMZ, GeoJSON and Backup) are in the <b>⋮</b> menu at the top of the map's side panel, or in your account menu under <b>Export, backup and more</b>.</div>`;
+}
+
+/* ---------- approvals ---------- */
+let apTab = 'pending', apSubs = null;
+function apChecks(rec){
+  const out = [];
+  try { const d = findDuplicates(rec); if(d.length) out.push(['err', 'Possible duplicate of ' + (d[0].name || 'a record')]); } catch(e){}
+  try { const o = outlierInfo(rec); if(o) out.push(['warn', `Unusual price: ${o.ratio > 1 ? o.ratio.toFixed(1) + '× above' : (1 / o.ratio).toFixed(1) + '× below'} the ${o.where} median`]); } catch(e){}
+  try { const c = conflicts(rec); if(c.length) out.push(['warn', c[0]]); } catch(e){}
+  return out;
+}
+async function renderApprovals(reload){
+  const pg = document.getElementById('pg-approvals');
+  if(apSubs === null || reload){
+    pg.innerHTML = '<div class="md-empty"><span class="msi">hourglass_top</span>Loading…</div>';
+    await vxLoadSubs(); apSubs = vxSubs.slice();
+  }
+  const subs = apSubs.map(s => ({ s, rec: Object.assign({ id: '__sub_' + s.id }, s.record || {}), checks: apChecks(Object.assign({ id: '__sub_' + s.id }, s.record || {})) }));
+  const flagged = subs.filter(x => x.checks.length);
+  const reqs = (typeof allReportRequests !== 'undefined' ? allReportRequests : []).filter(r => r.status === 'pending');
+  const added30 = props.filter(p => p.createdAt && (Date.now() - new Date(p.createdAt)) / 864e5 <= 30).length;
+  const kpi = (l, v, f) => `<div class="kpi"><div class="k-l">${l}</div><div class="k-v">${v}</div><div class="k-f">${f || ''}</div></div>`;
+  const list = apTab === 'flagged' ? flagged : subs;
+  const tabs = [['pending', `Reports waiting (${subs.length})`], ['flagged', `Flagged (${flagged.length})`], ['requests', `Report requests (${reqs.length})`]];
+  let body;
+  if(apTab === 'requests'){
+    body = `<div class="md-card"><h3><span class="msi">request_quote</span>Report requests from viewers</h3><p class="md-hint" style="font-size:13px">Viewers ask for a report on a record. You choose which details to hide before it is released.</p>
+      ${reqs.length ? `<div class="md-tw" style="margin:12px 0"><table class="md-t"><thead><tr><th>Asked</th><th>Record</th><th>Reason</th></tr></thead><tbody>${reqs.slice(0, 20).map(r => `<tr><td>${escapeHtml((r.createdAt || '').slice(0, 10))}</td><td>${escapeHtml(r.propertyName || r.propertySnapshot?.name || '')}</td><td>${escapeHtml(String(r.reason || '').slice(0, 120))}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      <button class="btn-p" onclick="openReportRequests()"><span class="msi">open_in_new</span>Open report requests</button></div>`;
+  } else if(!list.length){
+    body = `<div class="md-card"><div class="md-empty"><span class="msi">task_alt</span>${apTab === 'flagged' ? 'No waiting report has a warning.' : 'Nothing is waiting for approval.'}</div></div>`;
+  } else {
+    body = `<div class="md-tw"><table class="md-t"><thead><tr><th>Sent</th><th>Record and area</th><th class="r">Amount</th><th class="r">Per unit</th><th>Data type</th><th>Checks</th><th>Sent by</th><th></th></tr></thead><tbody>${list.map(({ s, rec, checks }) => {
+      const u = unitPrice(rec);
+      return `<tr><td>${escapeHtml((s.createdAt || '').slice(0, 10))}</td><td class="w"><b>${escapeHtml(rec.name || s.fileName || '(no name)')}</b><div class="t-sub">${escapeHtml([subOf(rec) || rec.type, rec.area, rec.region].filter(Boolean).join(' · '))}</div></td>
+        <td class="r">${ghsValue(rec) != null ? money(ghsValue(rec), true) : '–'}</td><td class="r">${u ? money(u.v) + '<div class="t-sub">' + u.unit.replace('GHS', ccyLabel()) + '</div>' : '–'}</td><td>${dtBadge(rec.dataType)}</td>
+        <td class="w">${checks.length ? checks.map(([c, t]) => `<div class="pill ${c}" style="margin:1px 0;white-space:normal">${escapeHtml(t)}</div>`).join('') : '<span class="pill ok">Clean</span>'}</td>
+        <td>${escapeHtml(s.submittedBy?.email || '')}${rec.contributorCode ? '<div class="t-sub mono">' + escapeHtml(rec.contributorCode) + '</div>' : ''}</td>
+        <td><button class="btn-s" onclick="apReview('${s.id}')"><span class="msi">rate_review</span>Review</button></td></tr>`; }).join('')}</tbody></table></div>`;
+  }
+  pg.innerHTML = `
+  <div class="pg-head"><div><h1>Approvals</h1><p>Reports sent in by contributors wait here. Open one to check the details against the report text, correct them, then approve or reject. Your corrections teach the extractor.</p></div>
+    <div class="pg-act"><button class="btn-s" onclick="renderApprovals(true)"><span class="msi">refresh</span>Refresh</button><button class="btn-p" onclick="apReviewAll()" ${subs.length ? '' : 'disabled'}><span class="msi">playlist_add_check</span>Review all in turn</button></div></div>
+  <div class="kpis">${kpi('Reports waiting', subs.length, 'Valuation reports from contributors')}${kpi('With a warning', flagged.length, 'Duplicate, unusual price or details that disagree')}${kpi('Report requests waiting', reqs.length, 'From viewers')}${kpi('Records added in 30 days', added30, 'All sources')}</div>
+  <div class="md-tabs">${tabs.map(([k, l]) => `<button class="${apTab === k ? 'on' : ''}" onclick="apTab='${k}';renderApprovals()">${l}</button>`).join('')}</div>
+  ${body}`;
+  shellPendingSubs = subs.length; updateApprCount();
+}
+async function apReview(id){
+  const s = apSubs.find(x => x.id === id); if(!s) return;
+  const item = { id: s.id, fp: s.fp, fileName: s.fileName, deid: s.deid, pred: s.pred, record: Object.assign({}, s.viewerValues || s.record) };
+  await vxReview(item, `Sent by ${s.submittedBy?.email || 'a contributor'}: ${s.fileName || ''}`, 'approve');
+  renderApprovals(true);
+}
+async function apReviewAll(){ await vxOpenApprovals(); renderApprovals(true); }
+
+/* ---------- data quality: completeness and coverage ---------- */
+function completeness(p){
+  const checks = [hasPos(p), !!p.area, !!p.type, !!p.txType, !!p.txDate, !!p.source, !!p.dataType, ghsValue(p) != null,
+    p.type === 'Land' ? p.land > 0 : p.floorArea > 0, p.txType !== 'Rental' || !!p.rentPeriod];
+  return checks.filter(Boolean).length / checks.length;
+}
+function dqExtras(){
+  const body = document.getElementById('dqBody'); if(!body) return;
+  const old = document.getElementById('dqExtra'); if(old) old.remove();
+  const comp = props.length ? props.reduce((a, p) => a + completeness(p), 0) / props.length : 0;
+  const tx = props.filter(p => p.dataType === 'Actual Transaction');
+  const rows = maRows(props).map(r => { const ps = props.filter(p => (p.area || '—') === r.area && (p.region || '') === r.region);
+    return Object.assign(r, { comp: ps.reduce((a, p) => a + completeness(p), 0) / ps.length, lastTx: ps.filter(p => p.dataType === 'Actual Transaction').map(p => p.txDate).filter(Boolean).sort().pop() || '', ev: Math.max(r.saleN, r.rentN, r.landN) }); });
+  const low = rows.filter(r => r.ev < 3);
+  const div = document.createElement('div'); div.id = 'dqExtra';
+  div.innerHTML = `<div class="kpis">
+      <div class="kpi"><div class="k-l" data-tip="Share of the key fields filled in: pin, area, type, deal, date, source, data type, amount, size and rent period.">Completeness</div><div class="k-v">${pct(comp, 0)}</div><div class="k-f">${props.length} records</div></div>
+      <div class="kpi"><div class="k-l">Verified transactions</div><div class="k-v">${tx.length ? pct(tx.filter(p => p.verified).length / tx.length, 0) : '–'}</div><div class="k-f">${tx.filter(p => p.verified).length} of ${tx.length} actual transactions</div></div>
+      <div class="kpi"><div class="k-l">Areas with too little evidence</div><div class="k-v">${low.length}</div><div class="k-f">Fewer than 3 priced records of a kind</div></div>
+    </div>
+    <div class="md-card" style="margin-bottom:16px"><h3><span class="msi">grid_view</span>Coverage and freshness by area <span class="sub">areas with the fewest priced records first</span></h3>
+      <div class="md-tw" style="max-height:340px;overflow:auto"><table class="md-t"><thead><tr><th>Area</th><th class="r">Records</th><th class="r">Completeness</th><th>Last transaction</th><th>Price evidence</th></tr></thead><tbody>
+      ${rows.sort((a, b) => a.ev - b.ev || b.n - a.n).map(r => `<tr><td>${escapeHtml(r.area)}<div class="t-sub">${escapeHtml(r.region)}</div></td><td class="r">${r.n}</td><td class="r">${pct(r.comp, 0)}</td><td>${escapeHtml(r.lastTx || '–')}</td><td>${gradeHtml(r.ev)}</td></tr>`).join('')}
+      </tbody></table></div>
+      <div style="margin-top:12px"><button class="btn-s" onclick="openDataQuality();dqExtras()"><span class="msi">sync</span>Run the checks again</button></div></div>`;
+  body.prepend(div);
+  applyTips && applyTips(div);
+}
+
+/* ---------- users: counts by role ---------- */
+async function muExtras(){
+  const body = document.getElementById('manageUsersBody'); if(!body) return;
+  let users = [];
+  try { const snap = await window.FB.getDocs(window.FB.collection(window.FB.db, 'users')); users = snap.docs.map(d => d.data()); } catch(e){ return; }
+  const n = r => users.filter(u => (u.role === 'editor' ? 'admin' : (u.role || 'viewer')) === r).length;
+  const old = document.getElementById('muExtra'); if(old) old.remove();
+  const div = document.createElement('div'); div.id = 'muExtra';
+  div.innerHTML = `<div class="kpis"><div class="kpi"><div class="k-l">All users</div><div class="k-v">${users.length}</div><div class="k-f">Everyone who has signed in</div></div>
+    <div class="kpi"><div class="k-l">Admins</div><div class="k-v">${n('admin')}</div><div class="k-f"><span class="pill role-admin">admin</span></div></div>
+    <div class="kpi"><div class="k-l">Contributors</div><div class="k-v">${n('contributor')}</div><div class="k-f"><span class="pill role-contributor">contributor</span></div></div>
+    <div class="kpi"><div class="k-l">Viewers</div><div class="k-v">${n('viewer')}</div><div class="k-f"><span class="pill role-viewer">viewer</span></div></div></div>
+    <div class="md-note" style="margin-bottom:16px">New people become viewers when they first sign in. To invite someone, send them the app's link and ask them to sign in with Google, then change their role here.</div>`;
+  body.parentNode.insertBefore(div, body);
+}
+
+/* =====================================================================
+   Add record: the existing form, split into 4 steps
+   (Location, Property, Transaction, Source). Every field is kept.
+   ===================================================================== */
+const ED_STAGES = ['Location', 'Property', 'Transaction', 'Source'];
+let edStage = 1;
+function edStageOf(t){
+  t = t.toLowerCase();
+  if(/classification|floor area/.test(t)) return 2;
+  if(/transaction|pricing/.test(t)) return 3;
+  if(/metadata|valuation|source/.test(t)) return 4;
+  if(/property|location/.test(t)) return 1;
+  return null;
+}
+function stageEditor(){
+  const grid = document.querySelector('#editor .form-grid'); if(!grid) return;
+  let st = 1;
+  [...grid.children].forEach(el => { if(el.classList.contains('section-title')){ const s = edStageOf(el.textContent); if(s) st = s; } el.dataset.stage = st; });
+  const body = grid.parentNode;
+  if(!document.getElementById('edSteps')){
+    const bar = document.createElement('div'); bar.className = 'ed-steps'; bar.id = 'edSteps';
+    bar.innerHTML = ED_STAGES.map((l, i) => `<button type="button" data-s="${i + 1}" onclick="edGo(${i + 1})"><div class="bar"></div><span>${i + 1}. ${l}</span></button>`).join('');
+    body.insertBefore(bar, grid);
+    const chk = document.createElement('div'); chk.id = 'edChecks'; body.insertBefore(chk, grid);
+    const foot = document.querySelector('#editor .card-foot');
+    const nav = document.createElement('span'); nav.className = 'ed-navbtns';
+    nav.innerHTML = `<button type="button" class="b-grey" id="edBack" onclick="edGo(edStage-1)">‹ Back</button><button type="button" class="b-grey" id="edNext" onclick="edGo(edStage+1)">Next ›</button>`;
+    foot.insertBefore(nav, foot.firstChild);
+    document.getElementById('editor').addEventListener('change', () => edCheck());
+  }
+}
+function edGo(n){
+  n = Math.max(1, Math.min(4, n)); edStage = n;
+  document.querySelectorAll('#editor .form-grid > [data-stage]').forEach(el => el.classList.toggle('st-off', +el.dataset.stage !== n));
+  document.querySelectorAll('#edSteps button').forEach(b => { const s = +b.dataset.s; b.classList.toggle('on', s === n); b.classList.toggle('done', s < n); });
+  const back = document.getElementById('edBack'), next = document.getElementById('edNext');
+  if(back) back.disabled = n === 1;
+  if(next) next.style.display = n === 4 ? 'none' : '';
+  const ov = document.getElementById('editor'); ov.scrollTop = 0; const cb = ov.querySelector('.card-body'); if(cb) cb.scrollTop = 0;
+  edCheck();
+}
+function edRecord(){
+  const g = id => document.getElementById(id), num = id => { const v = parseFloat(g(id) && g(id).value); return isFinite(v) ? v : null; };
+  return { id: g('editor').dataset.editId || '__new', name: g('eName').value.trim(), area: g('eArea').value.trim(), region: g('eRegion').value.trim(), gps: g('eGps').value.trim(),
+    type: currentType, resSub: g('eResSub').value, comSub: g('eComSub').value, txType: g('eTxType').value, rentPeriod: g('eRentPeriod').value,
+    amount: num('eAmount'), amountUsd: num('eAmountUsd'), fxRate: num('eFxRate'), floorArea: num('eFloorArea'), land: currentType === 'Residential' ? num('rLand') : num('cLand'),
+    beds: num('eBed'), lat: num('eLat'), lng: num('eLng'), txDate: g('eTxDate').value, desc: g('eDesc').value, dataType: g('eDataType').value };
+}
+function edCheck(){
+  const box = document.getElementById('edChecks'); if(!box || !document.getElementById('editor').classList.contains('open')) return;
+  const r = edRecord(); let h = '';
+  if(r.area || r.lat != null){
+    try { const d = findDuplicates(r); if(d.length) h += `<div class="md-alert err"><span class="msi">content_copy</span><div><b>Duplicate check:</b> this looks like ${d.length === 1 ? 'a record' : d.length + ' records'} already in the database: ${d.slice(0, 3).map(q => escapeHtml((q.name || '') + ' (' + (q.area || '') + ', ' + (q.txDate || 'no date') + ')')).join('; ')}.</div></div>`; } catch(e){}
+  }
+  if(r.amount != null || r.amountUsd != null){
+    try { const o = outlierInfo(r); if(o) h += `<div class="md-alert warn"><span class="msi">trending_up</span><div><b>Price outlier detected:</b> ${escapeHtml(o.text)}. Check the amount, the size and the rent period.</div></div>`; } catch(e){}
+  }
+  box.innerHTML = h;
+}
+function edJumpToError(){
+  if(!document.getElementById('editor').classList.contains('open')) return;
+  const bad = document.querySelector('#editor .invalid, #editor .err.show');
+  document.querySelectorAll('#edSteps button').forEach(b => b.classList.remove('bad'));
+  if(!bad) return;
+  const st = bad.closest('[data-stage]'); if(!st) return;
+  const s = +st.dataset.stage;
+  document.querySelectorAll('#editor .invalid, #editor .err.show').forEach(e => { const z = e.closest('[data-stage]'); if(z){ const b = document.querySelector(`#edSteps button[data-s="${z.dataset.stage}"]`); if(b) b.classList.add('bad'); } });
+  if(s !== edStage) edGo(s);
+  bad.scrollIntoView({ block: 'center' });
+}
+
+/* =====================================================================
+   Start-up: hook the shell into the existing app
+   ===================================================================== */
+(function shellInit(){
+  document.body.classList.add('shell');
+  document.querySelectorAll('.ccy-toggle button').forEach(b => b.classList.toggle('on', b.dataset.c === shell.ccy));
+  // permissions change: rebuild the navigation and the user chip
+  const _upd = updatePermissions;
+  updatePermissions = function(){ const r = _upd.apply(this, arguments); buildNav(); renderTopUser(); rerenderCurrent(); return r; };
+  const _auth = updateAuthUI;
+  updateAuthUI = function(){ const r = _auth.apply(this, arguments); renderTopUser(); return r; };
+  // the editor opens in 4 steps
+  const _open = openEdit;
+  openEdit = function(){ const r = _open.apply(this, arguments); if(document.getElementById('editor').classList.contains('open')){ stageEditor(); edGo(1); } return r; };
+  const _save = saveEditor;
+  saveEditor = async function(){ const r = await _save.apply(this, arguments); setTimeout(edJumpToError, 30); return r; };
+  // keep the record count in the navigation and pages up to date
+  const _refresh = refresh;
+  let lastN = -1;
+  refresh = function(){ const r = _refresh.apply(this, arguments); if(props.length !== lastN){ lastN = props.length; buildNav(); if(['area', 'approvals'].includes(shell.route)) rerenderCurrent(); } return r; };
+  document.addEventListener('click', () => { closeUserMenu(); document.getElementById('stDrop').classList.remove('open'); });
+  watchOverlays();
+  buildNav(); renderTopUser();
+  setInterval(() => {
+    shellPendingSubs = typeof lastPendingSubs !== 'undefined' && lastPendingSubs > 0 ? lastPendingSubs : 0;
+    shellPendingReqs = canEdit() && typeof allReportRequests !== 'undefined' ? allReportRequests.filter(r => r.status === 'pending').length : 0;
+    updateApprCount();
+  }, 3000);
+  const start = shell.route;
+  shell.route = 'map';
+  if(PAGE_ROUTES.has(start)) setTimeout(() => shellGo(start), 400);
+})();
+
+/* =====================================================================
+   Map explorer (Stitch): Filters / List / Layers tabs, a summary card
+   for the records in view, a colour legend card and a Street/Satellite
+   switch on the map, a new pin pop-up card and the property drawer.
+   ===================================================================== */
+Object.assign(DT_COLORS, { 'Actual Transaction': '#0D9488', 'Valuation Opinion': '#3E5C9A', 'Asking Price': '#C99A06' });
+Object.assign(TX_COLORS, { Sale: '#0F766E', Rental: '#3E5C9A' });
+
+function mapExplorerInit(){
+  const tabs = document.querySelector('.sb-tabs');
+  if(tabs){
+    tabs.innerHTML = `<button data-tab="filters" onclick="setTab('filters')">Filters <span class="tcount" id="tcFilters"></span></button><button data-tab="list" onclick="setTab('list')">List <span class="tcount" id="tcList"></span></button><button data-tab="layers" onclick="setTab('layers')">Layers <span class="tcount" id="tcLayers"></span></button>`;
+  }
+  const pane = document.getElementById('sbMapPane');
+  if(pane){
+    const secs = [...pane.querySelectorAll(':scope > .sb-sec')];
+    secs.forEach(sec => {
+      if(sec.querySelector('#layerList')) sec.classList.add('sec-layers');
+      if(sec.querySelector('#colorBy')) sec.classList.add('sec-colour');
+      if(sec.id === 'filterSec'){ sec.classList.add('sec-filters'); sec.open = true; }
+      if(sec.id === 'shownSummary') sec.classList.add('sec-summary');
+    });
+    // the colour legend lives on the map, like the design
+    const col = pane.querySelector('.sec-colour'), wrap = document.getElementById('mapWrap');
+    if(col && wrap){ const card = document.createElement('div'); card.id = 'mapLegendCard'; card.className = 'map-card'; card.appendChild(col); wrap.appendChild(card);
+      card.insertAdjacentHTML('afterbegin', '<button type="button" class="mlc-toggle" onclick="this.parentNode.classList.toggle(\'min\')" aria-label="Show or hide the legend"><span class="msi">expand_more</span></button>');
+      if(window.innerWidth <= 640) card.classList.add('min'); }
+  }
+  const wrap = document.getElementById('mapWrap');
+  if(wrap){
+    wrap.insertAdjacentHTML('beforeend', `<div id="mapSummaryCard" class="map-card"></div>
+      <div id="baseSeg" class="seg map-seg"><button data-b="street" onclick="setBase('street')">Street</button><button data-b="satellite" onclick="setBase('satellite')">Satellite</button></div>
+      <div id="mapLoading" class="map-card"><div class="sk sk-line" style="width:60%"></div><div class="sk sk-line" style="width:85%"></div><div class="mlo-t"><span class="msi spin">progress_activity</span>Loading records and map tiles…</div></div>`);
+  }
+  setBaseSeg();
+  if(map) map.on('moveend', () => renderMapSummary());
+  const t = view.tab === 'list' ? 'list' : view.tab === 'layers' ? 'layers' : 'filters';
+  setTab(t);
+}
+function setBase(b){ if(baseLayerType !== b) toggleBasemap(); setBaseSeg(); }
+function setBaseSeg(){ document.querySelectorAll('#baseSeg button').forEach(x => x.classList.toggle('on', x.dataset.b === (baseLayerType === 'street' ? 'street' : 'satellite'))); }
+setTab = function(t){
+  if(t === 'map') t = 'filters';
+  view.tab = t; saveView();
+  document.querySelectorAll('.sb-tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  const pane = document.getElementById('sbMapPane'), list = document.getElementById('sbListPane');
+  pane.hidden = t === 'list'; list.hidden = t !== 'list';
+  pane.classList.toggle('mode-filters', t === 'filters'); pane.classList.toggle('mode-layers', t === 'layers');
+  if(t === 'list') renderList(getVisible());
+};
+openLayersPanel = function(){ document.getElementById('sidebar').classList.remove('collapsed'); setTab('layers'); };
+function inView(list){
+  if(!map) return list;
+  const b = map.getBounds();
+  return list.filter(p => hasPos(p) && b.contains([p.lat, p.lng]));
+}
+function renderMapSummary(){
+  const box = document.getElementById('mapSummaryCard'); if(!box) return;
+  const vis = inView(getVisible());
+  const by = k => vis.map(unitPrice).filter(u => u && u.kind === k).map(u => u.v);
+  const sale = by('Sale|sqm'), rent = by('Rental|sqm');
+  const grades = { A: 0, B: 0, C: 0 };
+  const areas = new Map(); vis.forEach(p => areas.set(p.area || '', (areas.get(p.area || '') || 0) + 1));
+  areas.forEach(n => { const g = gradeOf(n); if(grades[g] != null) grades[g]++; });
+  const tx = vis.filter(p => p.dataType === 'Actual Transaction').length;
+  const fig = canSeeFigures();
+  box.innerHTML = `<div class="msc-top"><b class="num">${vis.length.toLocaleString()}</b><span>records in view${tx ? ' · ' + tx + ' transaction' + (tx === 1 ? '' : 's') : ''}</span><span class="msc-z mono">z${map ? map.getZoom() : ''}</span></div>
+    ${fig ? `<div class="msc-row"><div><span>Median sale / sqm</span><b>${sale.length >= 3 ? money(median(sale)) : '–'}</b></div><div><span>Median rent / sqm / yr</span><b>${rent.length >= 3 ? money(median(rent)) : '–'}</b></div></div>
+    <div class="msc-g" data-tip="Areas in view by confidence grade: A has 10 or more records, B 5 to 9, C 3 or 4.">${['A', 'B', 'C'].map(g => `<span class="gr ${g}">${g} · ${grades[g]}</span>`).join('')}</div>`
+      : `<div class="msc-lock"><span class="msi">lock</span>${currentUser ? 'Median prices are for contributors' : 'Sign in to see more'}</div>`}`;
+  const n = document.getElementById('tcList'); if(n) n.textContent = '(' + getVisible().length + ')';
+  const l = document.getElementById('tcLayers'); if(l) l.textContent = '(' + (mapLayers.length + 1) + ')';
+  const f = document.getElementById('tcFilters'); if(f){ const c = activeFilterCount(); f.textContent = c ? '(' + c + ')' : ''; }
+}
+const _refreshMapCard = refresh;
+refresh = function(){ const r = _refreshMapCard.apply(this, arguments); renderMapSummary(); const ld = document.getElementById('mapLoading'); if(ld && (props.length || shellLoaded)) ld.remove(); return r; };
+let shellLoaded = false; setTimeout(() => { shellLoaded = true; const ld = document.getElementById('mapLoading'); if(ld) ld.remove(); }, 8000);
+
+/* ---------- pin pop-up card ---------- */
+popupHtml = function(p){
+  const v = ghsValue(p), u = unitPrice(p), ph = photosOf(p)[0];
+  const usd = p.amountUsd || (v != null && usdPerGhs() ? v * usdPerGhs() : null);
+  const area = props.filter(q => q.area && q.area === p.area).length;
+  const price = v != null ? 'GHS ' + fmtN(v) + (usd ? ' / USD ' + fmtN(usd) : '') : (p.amountUsd ? 'USD ' + fmtN(p.amountUsd) : 'No price recorded');
+  return `<div class="pc">
+    <div class="pc-ph">${ph ? `<img src="${escapeHtml(ph.url)}" alt="${escapeHtml(ph.caption || 'Property photo')}">` : '<span class="msi">home_work</span>'}<div class="pc-b">${dtBadge(p.dataType)}${area >= 3 ? `<span class="gr ${gradeOf(area)}">${gradeOf(area)} · ${area}</span>` : ''}</div></div>
+    <div class="pc-body"><div class="pc-t"><b>${escapeHtml(p.name || 'Property')}</b><span>${escapeHtml(p.txDate ? new Date(p.txDate).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : '')}</span></div>
+    <div class="pc-sub">${escapeHtml([subOf(p) || p.type, p.area].filter(Boolean).join(' · '))}</div>
+    <div class="pc-p">${price}${p.txType === 'Rental' && p.rentPeriod ? ' <small>' + RENT_PERIOD_LABEL[p.rentPeriod] + '</small>' : ''}</div>
+    <div class="pc-sub">${p.floorArea ? fmtN(p.floorArea) + ' sqm' : p.land ? fmtN(p.land, 2) + ' acres' : ''}${u && canSeeFigures() ? ' · ' + 'GHS ' + fmtN(u.v) + ' ' + u.unit.replace('GHS', '').replace('/', '/ ').trim() : ''}</div>
+    <div class="pc-a"><button class="btn-s" onclick="openInspector('${p.id}')">Open details</button>${canSeeFigures() ? `<button class="btn-p" onclick="findCompsFor('${p.id}')">Find comparables</button>` : ''}</div></div></div>`;
+};
+function findCompsFor(id){
+  const p = props.find(q => q.id === id); if(!p) return;
+  cmp.subjectId = p.id; cmp.subj = subjFromProp(p); cmp.sel = []; cmp.adj = {}; cmp.picked = false; saveCmp();
+  closeInspector && closeInspector(); map.closePopup(); shellGo('comparables');
+}
+
+/* ---------- property drawer ---------- */
+let drTab = 'overview';
+const _openInspDrawer = openInspector;
+openInspector = function(id){
+  _openInspDrawer(id);
+  const p = props.find(x => x.id === id), body = document.getElementById('inspBody'); if(!p || !body) return;
+  const ov = document.getElementById('inspector'); ov.classList.add('drawer');
+  // the earlier content becomes the "All details" tab
+  const old = document.createElement('div'); old.className = 'dr-pane'; old.dataset.t = 'details';
+  while(body.firstChild) old.appendChild(body.firstChild);
+  old.querySelectorAll('.photo-strip').forEach(e => e.remove());
+  const v = ghsValue(p), u = unitPrice(p), photos = photosOf(p);
+  const usd = p.amountUsd || (v != null && usdPerGhs() ? v * usdPerGhs() : null);
+  const areaN = props.filter(q => q.area && q.area === p.area).length;
+  const tenure = [p.interest, p.term ? p.term + ' ' + (p.termUnit || 'years') + ' left' : ''].filter(Boolean).join(' · ');
+  const fact = (l, val) => `<div><span>${l}</span><b>${val != null && String(val).trim() !== '' ? escapeHtml(String(val)) : '<i>Not recorded</i>'}</b></div>`;
+  const hero = `<div class="dr-hero"><div class="dr-badges">${dtBadge(p.dataType)}${areaN >= 3 ? `<span class="gr ${gradeOf(areaN)}" data-tip="Records in ${escapeHtml(p.area || '')}">${gradeOf(areaN)} · ${areaN} records</span>` : ''}${p.verified ? '<span class="pill ok">Verified</span>' : ''}<span class="dr-id mono">#${escapeHtml(p.id.slice(-6).toUpperCase())}</span></div>
+    <div class="dr-price">${v != null ? 'GHS ' + fmtN(v) : p.amountUsd ? '' : 'No price recorded'}${usd ? (v != null ? ' / ' : '') + 'USD ' + fmtN(usd) : ''}${p.txType === 'Rental' && p.rentPeriod ? ' ' + RENT_PERIOD_LABEL[p.rentPeriod] : ''}${p.floorArea ? ' · ' + fmtN(p.floorArea) + ' sqm' : ''}${p.txDate ? ' · ' + escapeHtml(new Date(p.txDate).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })) : ''}</div></div>`;
+  const gal = photos.length || canEdit() ? `<div class="dr-sec"><div class="dr-sh"><span>Photos (${photos.length} / ${PHOTO_MAX})</span>${canEdit() && photos.length < PHOTO_MAX ? `<button class="btn-s sm" onclick="addPhotos('${p.id}')"><span class="msi">add_a_photo</span>Add photos</button>` : ''}</div>
+    ${photos.length ? `<div class="dr-big" onclick="openPhotoViewer('${p.id}',0)"><img src="${escapeHtml(photos[0].url)}" alt="${escapeHtml(photos[0].caption || 'Photo')}"><span class="dr-lb"><span class="msi">fullscreen</span>View</span>${photos[0].caption ? `<div class="dr-cap">${escapeHtml(photos[0].caption)}</div>` : ''}</div>
+      ${photos.length > 1 ? `<div class="dr-thumbs">${photos.slice(1).map((ph, i) => `<img src="${escapeHtml(ph.url)}" alt="${escapeHtml(ph.caption || 'Photo')}" onclick="openPhotoViewer('${p.id}',${i + 1})">`).join('')}</div>` : ''}`
+      : `<div class="dr-noph"><span class="msi">photo_camera</span>No photos yet</div>`}</div>` : '';
+  const loc = hasPos(p) ? `<div class="md-card dr-loc"><div class="dr-sh"><b>Location</b>${p.gps ? `<span class="chip mono">${escapeHtml(p.gps)}</span>` : ''}</div>
+      <div class="dr-ll"><div><span>Latitude</span><b class="mono">${Number(p.lat).toFixed(6)}</b></div><div><span>Longitude</span><b class="mono">${Number(p.lng).toFixed(6)}</b></div></div>
+      <div class="dr-la"><button class="btn-s" onclick="copyCoords('${p.id}')"><span class="msi">content_copy</span>Copy lat, lng</button><a class="btn-p" href="${gmapsUrl(p)}" target="_blank" rel="noopener noreferrer"><span class="msi">open_in_new</span>Open in Google Maps</a></div>
+      <div class="md-hint">${escapeHtml([p.street, p.area, p.city, p.region].filter(Boolean).join(', '))}</div></div>`
+    : `<div class="md-alert warn"><span class="msi">location_off</span><div>This record has no map position yet.${canEdit() ? ' Edit it to add one.' : ''}</div></div>`;
+  const facts = `<div class="md-card dr-facts">
+      ${fact('Property type', [p.type, subOf(p)].filter(Boolean).join(' · '))}
+      ${p.type === 'Residential' ? fact('Bedrooms / baths', [p.bed != null ? p.bed + ' beds' : '', p.bath != null ? p.bath + ' baths' : ''].filter(Boolean).join(' · ')) : fact('Floors', p.floors)}
+      ${p.type !== 'Land' ? fact('Floor area', p.floorArea ? fmtN(p.floorArea) + ' sqm' + (u && u.kind !== 'Sale|acre' && canSeeFigures() ? ` (GHS ${fmtN(u.v)}/sqm${u.kind === 'Rental|sqm' ? '/yr' : ''})` : '') : '') : fact('Price per acre', u && canSeeFigures() ? 'GHS ' + fmtN(u.v) : '')}
+      ${fact('Land size', p.land ? fmtN(p.land, 2) + ' acres' : '')}
+      ${fact('Tenure', tenure)}
+      ${fact('Title status', p.titleStatus)}
+      ${fact('Deal', p.txType + (p.txDate ? ' · ' + p.txDate : ''))}
+      ${fact('Source', p.source)}
+      ${p.condition ? fact('Condition', p.condition) : ''}
+      ${p.contributorCode ? fact('Contributor', p.contributorCode) : ''}
+    </div>`;
+  const actions = `<div class="dr-acts">${canSeeFigures() ? `<button class="btn-p" onclick="findCompsFor('${p.id}')"><span class="msi">compare_arrows</span>Find comparables</button>` : ''}${old.querySelector('.insp-extra-actions') ? '' : ''}</div>`;
+  const reportAct = old.querySelector('.insp-extra-actions');
+  const overview = document.createElement('div'); overview.className = 'dr-pane'; overview.dataset.t = 'overview';
+  overview.innerHTML = loc + facts + actions;
+  if(reportAct) overview.querySelector('.dr-acts').appendChild(reportAct);
+  const lyBox = old.querySelector('.insp-layer'); if(lyBox) overview.insertBefore(lyBox, overview.firstChild);
+  const tabs = [['overview', 'Overview'], ['details', 'All details']].concat(canEdit() ? [['edit', 'Edit'], ['history', 'Change history']] : []);
+  body.innerHTML = hero + gal + `<div class="md-tabs dr-tabs">${tabs.map(([k, l]) => `<button data-t="${k}" onclick="drSetTab('${k}')">${l}</button>`).join('')}</div>`;
+  body.appendChild(overview); body.appendChild(old);
+  const hist = document.createElement('div'); hist.className = 'dr-pane'; hist.dataset.t = 'history'; hist.innerHTML = '<div class="md-empty">Loading…</div>'; body.appendChild(hist);
+  drSetTab(drTab === 'edit' || (drTab === 'history' && !canEdit()) ? 'overview' : drTab);
+  applyTips && applyTips(body);
+  document.getElementById('inspector').scrollTop = 0; const cb = document.querySelector('#inspector .card-body'); if(cb) cb.scrollTop = 0;
+};
+async function drSetTab(t){
+  if(t === 'edit'){ editCurrent(); return; }
+  drTab = t;
+  document.querySelectorAll('#inspBody .dr-tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  document.querySelectorAll('#inspBody .dr-pane').forEach(x => x.hidden = x.dataset.t !== t);
+  if(t === 'history'){
+    const box = document.querySelector('#inspBody .dr-pane[data-t="history"]');
+    try {
+      const { getDocs, collection, query, where, db } = window.FB;
+      const snap = await getDocs(query(collection(db, 'propertyHistory'), where('propertyId', '==', currentId)));
+      const rows = snap.docs.map(d => d.data()).sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+      box.innerHTML = rows.length ? histHtml(rows, false) : '<div class="md-empty"><span class="msi">history</span>No changes recorded yet.</div>';
+    } catch(e){ box.innerHTML = `<div class="md-alert err"><span class="msi">error</span>Could not load the history: ${escapeHtml(e.message)}</div>`; }
+  }
+}
+
+/* =====================================================================
+   Final Stitch screens: navigation, request report, approvals with a
+   detail panel, contributor submissions, data tools, the full add-record
+   form, toasts and locked/sign-in states.
+   ===================================================================== */
+NAV.length = 0;
+NAV.push(
+  ['Explore', [['map', 'map', 'Map'], ['comparables', 'compare_arrows', 'Comparables'], ['area', 'monitoring', 'Area dashboard']]],
+  ['Tools', [['yield', 'calculate', 'Yield calculator'], ['reports', 'description', 'Reports'], ['requests', 'request_quote', 'Request report', 'signed']]],
+  ['Contribute', [['add', 'add_location_alt', 'Add record', 'edit'], ['send', 'document_scanner', 'Report extractor', 'edit'], ['mymaps', 'pin_drop', 'My Maps import', 'edit'], ['sendc', 'outgoing_mail', 'Send valuation reports', 'contrib']]],
+  ['Admin', [['approvals', 'fact_check', 'Approvals', 'edit'], ['quality', 'rule', 'Data quality', 'edit'], ['users', 'group', 'Users', 'admin'], ['layers', 'layers', 'Layers'], ['import', 'database', 'Data tools']]]
+);
+Object.assign(NAV_TIPS, { requests: 'Ask for a full valuation report, or review requests and hide personal details before release.', send: 'Read valuation reports and turn them into records. Names and contact details are removed.', mymaps: 'Bring in placemarks exported from Google My Maps.', sendc: 'Send your valuation reports for the admin to approve.', import: 'Exports, backups, restore and map sharing.' });
+const _navAllowed1 = navAllowed;
+navAllowed = function(g){ if(g === 'signed') return !!currentUser; if(g === 'contrib') return isContributor && !canEdit(); return _navAllowed1(g); };
+PAGE_ROUTES.add('requests'); PAGE_ROUTES.add('mymaps');
+OVERLAY_ROUTES.sendc = 'vxModal';
+const _renderPage1 = renderPage;
+renderPage = function(r){
+  if(r === 'requests'){ try { renderRequests(); } catch(e){ console.error(e); } applyTips && applyTips(document.getElementById('pg-requests')); return; }
+  if(r === 'mymaps'){ renderMyMaps(); return; }
+  return _renderPage1(r);
+};
+const _shellGo1 = shellGo;
+shellGo = async function(r){
+  if(r === 'sendc'){ await _shellGo1('send'); shell.route = 'sendc'; markNav('sendc'); if(document.getElementById('vxModal').classList.contains('as-page')) vxMineInline(); return; }
+  await _shellGo1(r);
+  if(r === 'send' && document.getElementById('vxModal').classList.contains('as-page')) vxMineInline();
+};
+openAnalysis = function(){ shellGo('area'); };
+function figuresLockedSignIn(where){ return currentUser ? figuresLocked(where) : `<div class="lock"><span class="msi">login</span><h2>Sign in to continue</h2><p>${where} is for signed-in members. Sign in with your Google account. New members start as viewers.</p><button class="btn-p" onclick="signInWithGoogle()"><span class="msi">login</span>Sign in with Google</button></div>`; }
+figuresLocked = (function(orig){ return function(where){ return currentUser ? orig(where) : figuresLockedSignIn(where); }; })(figuresLocked);
+
+/* ---------- toasts: success and error look different ---------- */
+const _toast1 = toast;
+toast = function(msg){
+  _toast1(msg);
+  const t = document.getElementById('toast'), s = String(msg);
+  const err = /^⚠|^❌|fail|could not|cannot|error|not allowed|required/i.test(s), ok = /^✓|^✅|^📤|saved|added|approved|copied/i.test(s) && !err;
+  t.classList.toggle('t-err', err); t.classList.toggle('t-ok', ok);
+};
+
+/* ---------- request report ---------- */
+let rqTab = null;
+function renderRequests(){
+  const pg = document.getElementById('pg-requests');
+  if(!currentUser){ pg.innerHTML = figuresLockedSignIn('Requesting a report'); return; }
+  const admin = canEdit();
+  rqTab = rqTab || (admin ? 'review' : 'mine');
+  const pend = admin ? allReportRequests.filter(r => r.status === 'pending') : [];
+  const pill = s => ({ pending: '<span class="pill warn">Pending</span>', approved: '<span class="pill ok">Released</span>', rejected: '<span class="pill err">Rejected</span>' })[s] || escapeHtml(s || '');
+  const tabs = (admin ? [['review', `Admin review and censoring (${pend.length})`]] : []).concat([['mine', 'My requests'], ['new', 'Ask for a report']]);
+  let body = '';
+  if(rqTab === 'review'){
+    const list = [...allReportRequests].sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    body = list.length ? `<div class="md-tw"><table class="md-t"><thead><tr><th>Request</th><th>Record</th><th>Asked by</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody>${list.map(r => { const s = r.propertySnapshot || {};
+      return `<tr><td class="mono">#${escapeHtml((r.id || '').slice(-6).toUpperCase())}<div class="t-sub">${escapeHtml((r.createdAt || '').slice(0, 10))}</div></td><td class="w"><b>${escapeHtml(s.name || 'Property')}</b><div class="t-sub">${escapeHtml([s.area, s.region].filter(Boolean).join(', '))}</div></td>
+      <td class="w">${escapeHtml(r.requesterName || r.requesterEmail || '')}<div class="t-sub">${escapeHtml(r.requesterEmail || '')}</div></td><td class="w">${escapeHtml(String(r.reason || '').slice(0, 140))}</td><td>${pill(r.status)}</td>
+      <td>${r.status === 'pending' ? `<button class="btn-p" onclick="openReportReview('${r.id}')"><span class="msi">shield_person</span>Review and censor</button>` : `<button class="btn-s" onclick="openReportReview('${r.id}')">Open</button>`}</td></tr>`; }).join('')}</tbody></table></div>`
+      : '<div class="md-card"><div class="md-empty"><span class="msi">inbox</span>No report requests yet.</div></div>';
+    body = `<div class="md-note" style="margin-bottom:12px">Open a request, tick the details to hide (personal details are ticked for you), check the censored preview, then release it or reject it.</div>` + body;
+  } else if(rqTab === 'mine'){
+    const mine = [...myReportRequests].sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    body = mine.length ? `<div class="md-tw"><table class="md-t"><thead><tr><th>Asked</th><th>Record</th><th>Status</th><th>Note</th><th></th></tr></thead><tbody>${mine.map(r => { const s = r.propertySnapshot || {};
+      return `<tr><td>${escapeHtml((r.createdAt || '').slice(0, 10))}</td><td class="w"><b>${escapeHtml(s.name || 'Property')}</b><div class="t-sub">${escapeHtml([s.area, s.region].filter(Boolean).join(', '))}</div></td><td>${pill(r.status)}</td><td class="w">${escapeHtml(r.rejectionNote || '')}</td>
+      <td>${r.status === 'approved' ? `<button class="btn-p" onclick="viewReport('${r.id}')"><span class="msi">visibility</span>View report</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`
+      : '<div class="md-card"><div class="md-empty"><span class="msi">request_quote</span>You have not asked for a report yet.</div></div>';
+  } else {
+    const vals = props.filter(p => p.dataType === 'Valuation Opinion').sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    body = `<div class="md-card" style="max-width:720px"><h3><span class="msi">request_quote</span>Ask for a full valuation report</h3>
+      <p class="md-hint" style="font-size:13px">Full reports exist for valuation opinion records. Pick the record, then give your name, how to reach you and the business reason. An admin checks the request and hides personal details before the report is released to you.</p>
+      <div class="md-f"><label class="md-lbl">Record</label><input class="md-in" list="rqList" id="rqPick" placeholder="Type a name or area"><datalist id="rqList">${vals.map(p => `<option value="${escapeHtml((p.name || '(no name)') + ' · ' + (p.area || '') + ' · ' + p.id.slice(-5))}">`).join('')}</datalist>
+      <div class="md-hint">${vals.length} valuation opinion records. You can also open a record on the map and press <b>Request valuation report</b>.</div></div>
+      <button class="btn-p" onclick="rqStart()"><span class="msi">arrow_forward</span>Continue</button></div>`;
+  }
+  pg.innerHTML = `<div class="pg-head"><div><h1>Request report</h1><p>Viewers ask for full evidence records with a business reason. Admins hide personal details before releasing them.</p></div>${pend.length ? `<div class="pg-act"><span class="pill warn">${pend.length} pending request${pend.length === 1 ? '' : 's'}</span></div>` : ''}</div>
+    <div class="md-tabs">${tabs.map(([k, l]) => `<button class="${rqTab === k ? 'on' : ''}" onclick="rqTab='${k}';renderRequests()">${l}</button>`).join('')}</div>${body}`;
+}
+function rqStart(){
+  const v = document.getElementById('rqPick').value, id5 = v.split(' · ').pop();
+  const p = props.find(q => q.dataType === 'Valuation Opinion' && q.id.slice(-5) === id5);
+  if(!p){ toast('⚠️ Pick a record from the list'); return; }
+  openRequestReport(p.id);
+}
+
+/* ---------- approvals with a detail panel ---------- */
+let apAll = null, apSel = null;
+async function apLoadAll(){
+  try { const { getDocs, collection, db } = window.FB; const snap = await getDocs(collection(db, 'reportSubmissions')); apAll = snap.docs.map(d => ({ id: d.id, ...d.data() })); }
+  catch(e){ console.warn(e); await vxLoadSubs(); apAll = vxSubs.slice(); }
+}
+renderApprovals = async function(reload){
+  const pg = document.getElementById('pg-approvals');
+  if(apAll === null || reload){ pg.innerHTML = skeletonPage(); await apLoadAll(); }
+  const recOf = s => Object.assign({ id: '__sub_' + s.id }, s.record || {});
+  const all = apAll.map(s => ({ s, rec: recOf(s), checks: s.status === 'pending' ? apChecks(recOf(s)) : [] }));
+  const pending = all.filter(x => x.s.status === 'pending').sort((a, b) => b.checks.length - a.checks.length || String(a.s.createdAt).localeCompare(String(b.s.createdAt)));
+  const flagged = pending.filter(x => x.checks.length), clean = pending.filter(x => !x.checks.length);
+  const recent = x => x.s.reviewedAt && (Date.now() - new Date(x.s.reviewedAt)) / 864e5 <= 30;
+  const approved = all.filter(x => x.s.status === 'approved'), returned = all.filter(x => x.s.status === 'rejected');
+  const reqs = allReportRequests.filter(r => r.status === 'pending');
+  apSubs = pending.map(x => x.s);
+  const list = { pending, flagged, approved, returned }[apTab] || pending;
+  const tabs = [['pending', `Pending (${pending.length})`], ['flagged', `Flagged (${flagged.length})`], ['approved', `Approved (${approved.length})`], ['returned', `Returned (${returned.length})`], ['requests', `Report requests (${reqs.length})`]];
+  const kpi = (badge, v, f, cls) => `<div class="kpi"><div class="k-l">${badge}</div><div class="k-v ${cls || ''}">${v}</div><div class="k-f">${f}</div></div>`;
+  if(apSel && !list.some(x => x.s.id === apSel)) apSel = null;
+  if(!apSel && list.length && apTab !== 'requests') apSel = list[0].s.id;
+  const sel = all.find(x => x.s.id === apSel);
+  let table;
+  if(apTab === 'requests'){
+    table = `<div class="md-card"><div class="md-empty"><span class="msi">request_quote</span>${reqs.length} report request${reqs.length === 1 ? '' : 's'} waiting. <a href="#" onclick="event.preventDefault();rqTab='review';shellGo('requests')">Open Request report</a> to review them.</div></div>`;
+  } else if(!list.length){
+    table = `<div class="md-card"><div class="md-empty"><span class="msi">task_alt</span>Nothing here.</div></div>`;
+  } else {
+    table = `<div class="md-tw"><table class="md-t"><thead><tr><th>Record</th><th>Property and area</th><th class="r">Amount</th><th class="r">Per unit</th><th>Type</th><th>Check</th><th>Sent by</th></tr></thead><tbody>${list.map(({ s, rec, checks }) => { const u = unitPrice(rec);
+      return `<tr class="click ${apSel === s.id ? 'sel' : ''}" onclick="apSel='${s.id}';renderApprovals()"><td class="mono">#${escapeHtml(s.id.slice(-6).toUpperCase())}</td><td class="w"><b>${escapeHtml(rec.name || s.fileName || '(no name)')}</b><div class="t-sub">${escapeHtml([rec.area, rec.gps].filter(Boolean).join(' · '))}</div></td>
+      <td class="r">${ghsValue(rec) != null ? money(ghsValue(rec), true) : '–'}</td><td class="r">${u ? money(u.v) : '–'}</td><td>${dtBadge(rec.dataType)}</td>
+      <td class="w">${s.status !== 'pending' ? (s.status === 'approved' ? '<span class="pill ok">Approved</span>' : '<span class="pill err">Returned</span>') : checks.length ? checks.map(([c, t]) => `<span class="pill ${c}" style="white-space:normal;margin:1px 0">${escapeHtml(t)}</span>`).join(' ') : '<span class="pill ok">Clean</span>'}</td>
+      <td class="w">${escapeHtml(s.submittedBy?.email || '')}${rec.contributorCode ? '<div class="t-sub mono">' + escapeHtml(rec.contributorCode) + '</div>' : ''}</td></tr>`; }).join('')}</tbody></table></div>`;
+  }
+  let detail = '';
+  if(sel && apTab !== 'requests'){
+    const { s, rec, checks } = sel, o = (() => { try { return outlierInfo(rec); } catch(e){ return null; } })();
+    const u = unitPrice(rec);
+    const note = rec.valuationNotes || rec.desc || '';
+    detail = `<div class="md-card ap-panel"><div class="ap-h"><span class="mono t-sub">#${escapeHtml(s.id.slice(-6).toUpperCase())}</span>${checks.length ? `<span class="pill ${checks[0][0]}">${checks.length} warning${checks.length === 1 ? '' : 's'}</span>` : ''}</div>
+      <h3 style="margin:4px 0 12px">${escapeHtml(rec.name || s.fileName || 'Submission')}</h3>
+      <div class="ap-grid"><div><span>Amount</span><b>${ghsValue(rec) != null ? money(ghsValue(rec)) : rec.amountUsd ? 'USD ' + fmtN(rec.amountUsd) : '–'}</b></div><div><span>Floor area</span><b>${rec.floorArea ? fmtN(rec.floorArea) + ' sqm' : rec.land ? fmtN(rec.land, 2) + ' acres' : '–'}</b></div>
+        <div><span>Area median</span><b>${o ? money(o.med) + '/' + (u && u.kind === 'Sale|acre' ? 'acre' : 'sqm') : '–'}</b></div><div><span>Submitted</span><b>${escapeHtml(s.createdAt ? new Date(s.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '–')}</b></div></div>
+      ${checks.map(([c, t]) => `<div class="md-alert ${c === 'err' ? 'err' : 'warn'}"><span class="msi">${c === 'err' ? 'content_copy' : 'trending_up'}</span><div>${escapeHtml(t)}</div></div>`).join('')}
+      ${note ? `<div class="ap-just"><b>CONTRIBUTOR NOTES</b><div>${escapeHtml(note.slice(0, 600))}</div></div>` : ''}
+      ${s.fileName ? `<div class="ap-file"><span class="msi">description</span><span>${escapeHtml(s.fileName)}</span><span class="t-sub">names removed</span></div>` : ''}
+      ${s.reviewNote ? `<div class="md-note">Reviewer note: ${escapeHtml(s.reviewNote)}</div>` : ''}
+      ${s.status === 'pending' ? `<div class="ap-btns"><button class="btn-s" onclick="apReturn('${s.id}')"><span class="msi">undo</span>Return</button><button class="btn-p" onclick="apReview('${s.id}')"><span class="msi">fact_check</span>Check and approve</button></div>
+      <div class="md-hint">Approving opens the report text beside the extracted details so you can correct them first. Your corrections teach the extractor.</div>` : ''}</div>`;
+  }
+  pg.innerHTML = `
+  <div class="pg-head"><div><h1>Approvals</h1><p>Valuation reports sent in by contributors wait here before they join the market data.</p></div>
+    <div class="pg-act"><button class="btn-s" onclick="apAudit()"><span class="msi">download</span>Export audit log</button><button class="btn-s" onclick="renderApprovals(true)"><span class="msi">refresh</span>Refresh</button><button class="btn-p" onclick="apReviewClean()" ${clean.length ? '' : 'disabled'}><span class="msi">playlist_add_check</span>Check ${clean.length} clean record${clean.length === 1 ? '' : 's'}</button></div></div>
+  <div class="kpis">${kpi(`<span class="gr ${pending.length > 10 ? 'B' : 'A'}">Queue</span>`, pending.length, 'Waiting for review')}${kpi('<span class="pill err">Warnings</span>', flagged.length, 'Duplicates, unusual prices or details that disagree')}${kpi('<span class="pill ok">Approved</span>', approved.filter(recent).length, 'Approved in the last 30 days', 'tealv')}${kpi('<span class="pill mut">Returned</span>', returned.length, 'Sent back to the contributor')}</div>
+  <div class="md-tabs">${tabs.map(([k, l]) => `<button class="${apTab === k ? 'on' : ''}" onclick="apTab='${k}';apSel=null;renderApprovals()">${l}</button>`).join('')}</div>
+  <div class="md-grid ${detail ? 'g-main-side' : ''}"><div>${table}</div>${detail}</div>`;
+  shellPendingSubs = pending.length; updateApprCount();
+};
+async function apReturn(id){
+  const note = prompt('Why are you returning it? The contributor sees this note.', '');
+  if(note === null) return;
+  try { await window.FB.updateDoc(window.FB.doc(window.FB.db, 'reportSubmissions', id), { status: 'rejected', reviewNote: note.slice(0, 300), reviewedBy: currentUser.email, reviewedAt: new Date().toISOString() }); toast('✓ Returned to the contributor'); }
+  catch(e){ toast('Could not return it: ' + e.message); return; }
+  renderApprovals(true);
+}
+async function apReviewClean(){
+  const ids = apAll.filter(s => s.status === 'pending' && !apChecks(Object.assign({ id: '__sub_' + s.id }, s.record || {})).length).map(s => s.id);
+  for(let i = 0; i < ids.length; i++){
+    const s = apAll.find(x => x.id === ids[i]);
+    const item = { id: s.id, fp: s.fp, fileName: s.fileName, deid: s.deid, pred: s.pred, record: Object.assign({}, s.viewerValues || s.record) };
+    const out = await vxReview(item, `${i + 1} of ${ids.length}, sent by ${s.submittedBy?.email || 'a contributor'}: ${s.fileName || ''}`, 'approve');
+    if(out === 'stop') break;
+  }
+  renderApprovals(true);
+}
+function apAudit(){
+  const head = ['Submission', 'Status', 'Record', 'Area', 'Sent by', 'Sent at', 'Reviewed by', 'Reviewed at', 'Note', 'File'];
+  const rows = (apAll || []).map(s => [s.id, s.status, s.record?.name || '', s.record?.area || '', s.submittedBy?.email || '', s.createdAt || '', s.reviewedBy || '', s.reviewedAt || '', s.reviewNote || '', s.fileName || '']);
+  downloadBlob('﻿' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n'), 'approvals-audit-log.csv', 'text/csv;charset=utf-8');
+}
+function skeletonPage(){ return `<div class="pg-head"><div><div class="sk" style="width:220px;height:28px"></div><div class="sk sk-line" style="width:420px;margin-top:10px"></div></div></div><div class="kpis">${'<div class="kpi"><div class="sk sk-line" style="width:50%"></div><div class="sk" style="width:40%;height:26px;margin-top:8px"></div></div>'.repeat(4)}</div><div class="md-card">${'<div class="sk sk-line" style="margin:12px 0"></div>'.repeat(6)}</div>`; }
+
+/* ---------- contributor: own submissions under the upload area ---------- */
+async function vxMineInline(){
+  const body = document.querySelector('#vxModal .card-body'); if(!body || !currentUser) return;
+  let box = document.getElementById('vxMineBox');
+  if(!box){ box = document.createElement('div'); box.id = 'vxMineBox'; body.appendChild(box); }
+  const code = myContributorCode || (vxModel && vxModel.settings && vxModel.settings.contributorCode) || '';
+  const head = document.querySelector('#vxModal .card-head .ttl');
+  if(head && code && !head.querySelector('.chip')) head.insertAdjacentHTML('beforeend', ` <span class="chip mono">Contributor: ${escapeHtml(code)}</span>`);
+  box.innerHTML = '<div class="md-card"><div class="sk sk-line"></div><div class="sk sk-line"></div></div>';
+  let rows = [];
+  try { const { getDocs, collection, query, where, db } = window.FB; const snap = await getDocs(query(collection(db, 'reportSubmissions'), where('submittedBy.uid', '==', currentUser.uid)));
+    rows = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))); } catch(e){ box.innerHTML = ''; return; }
+  const pill = s => ({ pending: '<span class="pill warn">Pending</span>', approved: '<span class="pill ok">Approved</span>', rejected: '<span class="pill err">Returned</span>' })[s] || escapeHtml(s || '');
+  box.innerHTML = `<div class="md-card" style="margin-top:16px;padding:0"><div style="padding:16px 16px 8px;display:flex;align-items:flex-end;gap:12px"><div><h3 style="margin:0">Submitted for approval</h3><div class="md-hint">Follow each report through the admin's review.</div></div><span class="t-sub" style="margin-left:auto">${rows.length} submission${rows.length === 1 ? '' : 's'}</span></div>
+    ${rows.length ? `<div class="md-tw" style="border:none;border-top:1px solid var(--md-line);border-radius:0 0 8px 8px"><table class="md-t"><thead><tr><th>Submission</th><th>Report file</th><th>Sent</th><th>Status</th><th>Reviewer note</th></tr></thead><tbody>${rows.map(r =>
+      `<tr><td class="mono">#${escapeHtml(r.id.slice(-6).toUpperCase())}</td><td class="w">${escapeHtml(r.fileName || r.record?.name || '')}</td><td>${escapeHtml((r.createdAt || '').slice(0, 10))}</td><td>${pill(r.status)}</td><td class="w ${r.status === 'rejected' ? 'red' : ''}">${escapeHtml(r.reviewNote || (r.status === 'pending' ? 'Waiting in the admin\'s queue' : r.status === 'approved' ? 'Added to the market data' : ''))}</td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="md-empty">Nothing sent yet.</div>'}</div>`;
+}
+
+/* ---------- data tools (replaces the Import page) ---------- */
+renderImport = function(){
+  const pg = document.getElementById('pg-import');
+  const card = (icon, t, d, btn, fn, show, primary) => show ? `<div class="md-card tool"><div class="tool-i"><span class="msi">${icon}</span></div><div><b>${t}</b><div class="md-hint" style="margin:2px 0 10px">${d}</div><button class="${primary ? 'btn-p' : 'btn-s'}" onclick="${fn}">${btn}</button></div></div>` : '';
+  pg.innerHTML = `<div class="pg-head"><div><h1>Data tools</h1><p>Export the records, make and restore backups, and share the map.</p></div></div>
+  <h2 class="md-sec-t">Export</h2><div class="md-grid g3">
+    ${card('table_view', 'Excel or CSV', 'Every record shown on the map, with all fields. Opens in Excel and Google My Maps.', 'Download CSV', 'exportCSV()', true, true)}
+    ${card('travel_explore', 'KMZ for Google Earth and My Maps', 'Pins with their details, zipped.', 'Download KMZ', 'exportKMZ()', true)}
+    ${card('polyline', 'GeoJSON for GIS tools', 'For QGIS and ArcGIS.', 'Download GeoJSON', 'exportGeoJSON()', true)}
+  </div>
+  <h2 class="md-sec-t">Backup and restore</h2><div class="md-grid g3">
+    ${card('cloud_download', 'Backup (JSON)', 'Every record in one file. Keep a copy somewhere safe.', 'Download backup', 'exportJSON()', true, true)}
+    ${card('settings_backup_restore', 'Restore (JSON)', 'Records keep their IDs, so restoring the same file again replaces them instead of adding copies.', 'Choose a backup', 'importJSON()', isAdmin)}
+    ${card('schedule', 'Automatic backups', 'Steps to switch on daily Firestore backups.', 'Show the steps', 'openBackupHelp()', isAdmin)}
+    ${card('history', 'Change history', 'Who changed what, and when, across all records.', 'Open history', 'openHistory()', isAdmin)}
+    ${card('pin_drop', 'Google My Maps', 'Import a KML or KMZ export from My Maps.', 'Import from My Maps', "shellGo('mymaps')", canEdit())}
+    ${card('location_searching', 'Find missing pins', 'Look up positions for records that have none.', 'Find positions', 'pinMissingPositions()', canEdit())}
+  </div>
+  <h2 class="md-sec-t">Share</h2><div class="md-grid g3">
+    ${card('link', 'Copy map link', 'A link to this map.', 'Copy link', 'copyMap()', true)}
+    ${card('code', 'Embed on a website', 'Copy the code for a web page.', 'Copy code', 'embedMap()', true)}
+    ${card('print', 'Print the map', 'Print or save the current map as PDF.', 'Print', "shellGo('map');setTimeout(printMap,300)", true)}
+  </div>`;
+};
+
+/* ---------- My Maps import page ---------- */
+function renderMyMaps(){
+  const pg = document.getElementById('pg-mymaps');
+  const n = props.filter(p => p.importKey).length;
+  pg.innerHTML = `<div class="md-card mm-head"><div><h1 style="margin:0;font-size:22px">Google My Maps import <span class="chip">KML / KMZ</span></h1><p class="md-hint" style="font-size:13px;margin:6px 0 0">Every placemark is checked before anything is saved. Fields guessed from the title or notes are shown in amber, and duplicates in the file or already in the database are skipped.</p></div>
+    <div class="pg-act"><button class="btn-p" onclick="openKmlImport()"><span class="msi">upload_file</span>Upload KML or KMZ</button></div></div>
+  <div class="md-grid g3" style="margin-top:16px">
+    <div class="md-card"><h3><span class="msi">looks_one</span>Export from My Maps</h3><p class="md-hint" style="font-size:13px">Open your map in Google My Maps, press the ⋮ menu beside the map name and choose <b>Export to KML/KMZ</b>. Pick the entire map and tick <b>Export to a .KML file</b> if you want KML.</p></div>
+    <div class="md-card"><h3><span class="msi">looks_two</span>Upload it here</h3><p class="md-hint" style="font-size:13px">Press <b>Upload KML or KMZ</b>. You'll see how many places are new, which are duplicates, and which have guessed fields.</p></div>
+    <div class="md-card"><h3><span class="msi">looks_3</span>Check and import</h3><p class="md-hint" style="font-size:13px">Import the new places. Guessed fields are listed in Data quality so you can check them later.</p></div>
+  </div>
+  <div class="kpis" style="margin-top:16px"><div class="kpi"><div class="k-l">Records from My Maps</div><div class="k-v">${n}</div><div class="k-f">Imported so far</div></div><div class="kpi"><div class="k-l">All records</div><div class="k-v">${props.length}</div><div class="k-f">In the database</div></div></div>`;
+}
+
+/* ---------- Add record: 4 cards on wide screens, steps on small ones ---------- */
+const ED_TITLES = ['Location', 'Property', 'Transaction', 'Source'];
+let edDraftKey = 'md_record_draft_v1', edPhotoFiles = [], edDupOk = false;
+function stageEditor(){
+  const ov = document.getElementById('editor');
+  let wrap = ov.querySelector('.ed-cards');
+  if(!wrap){
+    const grid = ov.querySelector('.form-grid');
+    edExtraFields(grid);
+    let st = 1; const kids = [...grid.children];
+    wrap = document.createElement('div'); wrap.className = 'ed-cards';
+    const cards = ED_TITLES.map((t, i) => { const c = document.createElement('div'); c.className = 'ed-card'; c.dataset.stage = i + 1; c.innerHTML = `<h3 class="ed-ct">${i + 1}. ${t}</h3>`; const g = document.createElement('div'); g.className = 'form-grid'; c.appendChild(g); wrap.appendChild(c); return g; });
+    kids.forEach(el => { if(el.classList.contains('section-title')){ const s = edStageOf(el.textContent); if(s) st = s; } cards[st - 1].appendChild(el); });
+    grid.replaceWith(wrap);
+    const body = wrap.parentNode;
+    body.insertAdjacentHTML('afterbegin', `<div class="ed-top"><div class="ed-steps" id="edSteps">${ED_TITLES.map((l, i) => `<button type="button" data-s="${i + 1}" onclick="edGo(${i + 1},true)"><div class="bar"></div><span>${i + 1}. ${l}</span></button>`).join('')}</div></div>`);
+    body.insertAdjacentHTML('beforeend', '<aside class="ed-side"><div id="edDraft"></div><div id="edChecks"></div></aside>');
+    const foot = ov.querySelector('.card-foot');
+    foot.insertAdjacentHTML('afterbegin', `<span class="ed-navbtns"><button type="button" class="b-grey" id="edBack" onclick="edGo(edStage-1)">‹ Back</button><button type="button" class="b-grey" id="edNext" onclick="edGo(edStage+1)">Next ›</button></span><button type="button" class="b-grey" id="edDraftBtn" onclick="edSaveDraft()">Save draft</button>`);
+    const save = foot.querySelector('.b-green'); if(save) save.innerHTML = '<span class="msi">check</span> Save record';
+    ov.addEventListener('input', () => { clearTimeout(edCheck._t); edCheck._t = setTimeout(edCheck, 250); });
+    ov.addEventListener('change', () => edCheck());
+    window.addEventListener('resize', () => { if(ov.classList.contains('open')) edGo(edStage); });
+  }
+}
+function edExtraFields(grid){
+  const fa = document.getElementById('eFloorArea'); const faField = fa && fa.closest('.field');
+  const cond = document.createElement('div'); cond.className = 'field';
+  cond.innerHTML = `<label>Condition</label><select id="eCondition"><option value="">— select —</option><option>New</option><option>Very good</option><option>Good</option><option>Fair</option><option>Poor</option><option>Needs renovation</option></select>`;
+  const ph = document.createElement('div'); ph.className = 'field full';
+  ph.innerHTML = `<label>Photos</label><label class="ed-drop"><input type="file" id="ePhotos" accept="image/*" multiple hidden onchange="edPhotosPicked(this)"><span class="msi">add_a_photo</span><span id="ePhotosTxt">Add photos (up to ${PHOTO_MAX}). They are shrunk before upload.</span></label>`;
+  if(faField){ const after = document.getElementById('resLandWrapper') || faField; after.after(cond); cond.after(ph); }
+  else { grid.appendChild(cond); grid.appendChild(ph); }
+  const ver = document.getElementById('eVerification'); const vf = ver && ver.closest('.field');
+  const lay = document.createElement('div'); lay.className = 'field';
+  lay.innerHTML = `<label>Layer</label><select id="eLayer"></select>`;
+  const cc = document.createElement('div'); cc.className = 'field';
+  cc.innerHTML = `<label>Contributor code</label><input id="eContribCode" class="mono" maxlength="20" placeholder="e.g. GHIS-VAL-042" autocomplete="off">`;
+  if(vf){ vf.after(lay); lay.after(cc); } else { grid.appendChild(lay); grid.appendChild(cc); }
+}
+function edPhotosPicked(inp){ edPhotoFiles = [...inp.files].slice(0, PHOTO_MAX); document.getElementById('ePhotosTxt').textContent = edPhotoFiles.length ? `${edPhotoFiles.length} photo${edPhotoFiles.length === 1 ? '' : 's'} ready to upload when you save` : `Add photos (up to ${PHOTO_MAX}).`; }
+function edWide(){ const ov = document.getElementById('editor'); return ov.classList.contains('as-page') && window.innerWidth >= 1100; }
+function edStageDone(n){
+  const c = document.querySelector(`#editor .ed-card[data-stage="${n}"]`); if(!c) return false;
+  const req = [...c.querySelectorAll('.field')].filter(f => f.offsetParent !== null || edWide()).filter(f => f.querySelector('.required-star') && getComputedStyle(f.querySelector('.required-star')).display !== 'none');
+  return req.every(f => { const i = f.querySelector('input,select,textarea'); return !i || String(i.value).trim() !== ''; }) && (n !== 2 || !!currentType);
+}
+function edGo(n, scroll){
+  n = Math.max(1, Math.min(4, n)); edStage = n;
+  const wide = edWide(), ov = document.getElementById('editor');
+  ov.classList.toggle('ed-all', wide);
+  document.querySelectorAll('#editor .ed-card').forEach(c => c.classList.toggle('st-off', !wide && +c.dataset.stage !== n));
+  document.querySelectorAll('#edSteps button').forEach(b => { const s = +b.dataset.s; b.classList.toggle('on', s === n); b.classList.toggle('done', edStageDone(s)); });
+  const back = document.getElementById('edBack'), next = document.getElementById('edNext');
+  if(back){ back.disabled = n === 1; back.style.display = wide ? 'none' : ''; }
+  if(next) next.style.display = wide || n === 4 ? 'none' : '';
+  const db = document.getElementById('edDraftBtn'); if(db) db.style.display = ov.dataset.editId ? 'none' : '';
+  if(wide && scroll){ const c = document.querySelector(`#editor .ed-card[data-stage="${n}"]`); if(c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  else if(!wide){ ov.scrollTop = 0; const cb = ov.querySelector('.card-body'); if(cb) cb.scrollTop = 0; }
+  edCheck();
+}
+edCheck = function(){
+  const box = document.getElementById('edChecks'); if(!box || !document.getElementById('editor').classList.contains('open')) return;
+  const r = edRecord(); let h = '';
+  if(!edDupOk && (r.area || r.lat != null)){
+    try { const d = findDuplicates(r); if(d.length) h += `<div class="ed-alert dup"><div class="ea-h"><span class="msi">content_copy</span>Duplicate check</div><p>This looks like ${d.length === 1 ? 'a record' : d.length + ' records'} already in the database: ${d.slice(0, 3).map(q => `<b>${escapeHtml(q.name || '')}</b> (${escapeHtml(q.area || '')}, ${escapeHtml(q.txDate || 'no date')})`).join('; ')}.</p><div class="ea-a"><button type="button" class="btn-s sm" onclick="edDupOk=true;edCheck()">It's a different record</button></div></div>`; } catch(e){}
+  }
+  if(r.amount != null || r.amountUsd != null){
+    try { const o = outlierInfo(r); if(o) h += `<div class="ed-alert out"><div class="ea-h"><span class="msi">warning</span>Price outlier detected</div><p>${escapeHtml(o.text)}. Check the amount, the size and the rent period, or give a reason.</p><div class="ea-a"><button type="button" class="btn-s sm" onclick="edJustify()">Add a note with the reason</button></div></div>`; } catch(e){}
+  }
+  if(!h && edWide()) h = `<div class="ed-alert ok"><div class="ea-h"><span class="msi">verified</span>Checks</div><p>No duplicates or unusual prices found so far. The checks update as you type.</p></div>`;
+  box.innerHTML = h;
+  document.querySelectorAll('#edSteps button').forEach(b => b.classList.toggle('done', edStageDone(+b.dataset.s)));
+};
+function edJustify(){ const d = document.getElementById('eDesc'); edGo(4, true); setTimeout(() => { d.focus(); if(!/Price note:/.test(d.value)) d.value = (d.value ? d.value + '\n' : '') + 'Price note: '; }, 200); }
+const ED_DRAFT_IDS = () => [...document.querySelectorAll('#editor input[id], #editor select[id], #editor textarea[id]')].filter(e => e.type !== 'file' && e.type !== 'radio');
+function edSaveDraft(){
+  const d = { at: new Date().toISOString(), type: currentType, v: {} };
+  ED_DRAFT_IDS().forEach(e => { d.v[e.id] = e.type === 'checkbox' ? e.checked : e.value; });
+  localStorage.setItem(edDraftKey, JSON.stringify(d)); toast('✓ Draft saved on this computer');
+}
+function edLoadDraft(){
+  let d; try { d = JSON.parse(localStorage.getItem(edDraftKey)); } catch(e){} if(!d) return;
+  if(d.type) pickType(d.type);
+  for(const [id, v] of Object.entries(d.v)){ const e = document.getElementById(id); if(!e) continue; if(e.type === 'checkbox') e.checked = v; else e.value = v; }
+  if(d.v.eResSub || d.v.eComSub) onSubTypePick();
+  onTxTypeChange(); onDataTypeChange && onDataTypeChange(); fxSync();
+  ['eResSub', 'eComSub'].forEach(id => { if(d.v[id]) document.getElementById(id).value = d.v[id]; });
+  document.getElementById('edDraft').innerHTML = ''; edGo(1); toast('✓ Draft loaded');
+}
+function edDraftBanner(){
+  const box = document.getElementById('edDraft'); if(!box) return;
+  let d; try { d = JSON.parse(localStorage.getItem(edDraftKey)); } catch(e){}
+  box.innerHTML = d && !document.getElementById('editor').dataset.editId ? `<div class="ed-alert info"><div class="ea-h"><span class="msi">draft</span>You have a saved draft</div><p>Saved ${escapeHtml(new Date(d.at).toLocaleString())}${d.v.eName ? ': ' + escapeHtml(d.v.eName) : ''}.</p><div class="ea-a"><button type="button" class="btn-p sm" onclick="edLoadDraft()">Continue the draft</button><button type="button" class="btn-t" onclick="localStorage.removeItem(edDraftKey);edDraftBanner()">Discard</button></div></div>` : '';
+}
+function edFillExtra(p){
+  const g = id => document.getElementById(id);
+  if(g('eCondition')) g('eCondition').value = p?.condition || '';
+  if(g('eLayer')){ g('eLayer').innerHTML = `<option value="">Main data</option>` + mapLayers.map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.name)}</option>`).join(''); g('eLayer').value = p ? (layerOf(p) || '') : ''; g('eLayer').disabled = !isAdmin; }
+  if(g('eContribCode')) g('eContribCode').value = p ? (p.contributorCode || '') : (myContributorCode || '');
+  edPhotoFiles = []; if(g('ePhotos')) g('ePhotos').value = ''; if(g('ePhotosTxt')) g('ePhotosTxt').textContent = `Add photos (up to ${PHOTO_MAX}). They are shrunk before upload.`;
+  edDupOk = false;
+}
+async function uploadPhotoFiles(id, files){
+  if(!files.length || !window.FB || !window.FB.storage) return;
+  for(let t = 0; t < 25 && !props.find(x => x.id === id); t++) await new Promise(r => setTimeout(r, 200));
+  const p = props.find(x => x.id === id); if(!p) return;
+  const added = []; files = files.slice(0, PHOTO_MAX - photosOf(p).length);
+  for(let i = 0; i < files.length; i++){
+    toast(`Uploading photo ${i + 1} of ${files.length}…`);
+    try { const { blob, w, h } = await shrinkImage(files[i]); const pid = 'ph_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); const path = `propertyPhotos/${id}/${pid}.jpg`;
+      const r = window.FB.sRef(window.FB.storage, path); await window.FB.uploadBytes(r, blob, { contentType: 'image/jpeg', customMetadata: { propertyId: id, uploadedBy: currentUser ? currentUser.email : '' } });
+      added.push({ id: pid, path, url: await window.FB.getDownloadURL(r), w, h, by: currentUser ? currentUser.email : '', at: new Date().toISOString(), caption: '' }); } catch(e){ console.warn(e); }
+  }
+  if(added.length){ const now = props.find(x => x.id === id) || p;
+    try { await window.FB.updateDoc(window.FB.doc(window.FB.db, 'properties', id), { photos: photosOf(now).concat(added), updatedAt: new Date().toISOString(), updatedBy: currentUser ? currentUser.email : '' }); toast(`✓ Added ${added.length} photo(s)`); }
+    catch(e){ toast('Photos uploaded but not linked: ' + e.message); } }
+}
+(function editorHooks(){
+  const _open = openEdit;
+  openEdit = function(p){ const r = _open.apply(this, arguments); if(document.getElementById('editor').classList.contains('open')){ edFillExtra(p); edDraftBanner(); setTimeout(() => edGo(1), 0); } return r; };
+  const _save = saveEditor;
+  saveEditor = async function(){
+    const ov = document.getElementById('editor'), files = edPhotoFiles.slice();
+    if(files.length && !ov.dataset.editId) ov.dataset.editId = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    const id = ov.dataset.editId;
+    const r = await _save.apply(this, arguments);
+    if(!ov.classList.contains('open')){ if(!props.some(x => x.id === id) || true) localStorage.removeItem(edDraftKey); if(files.length && id) uploadPhotoFiles(id, files); }
+    return r;
+  };
+})();
+
+/* ---------- start ---------- */
+mapExplorerInit();
+buildNav();
+(function iconButtons(){
+  const map = { '✏️': 'edit', '↗️': 'open_in_new', '🗑️': 'delete', '🕘': 'history', '✕': 'close' };
+  document.querySelectorAll('#inspector .card-head .actions button').forEach(b => { const t = b.textContent.trim(); if(map[t]) b.innerHTML = `<span class="msi">${map[t]}</span>`; });
+})();
 
 </script>
 </body>
