@@ -283,6 +283,8 @@ body.role-editor [data-requires-admin]{display:none!important}
 .hist-head{display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}.hist-head span{color:#777;margin-left:auto;font-size:11px}
 .hist-row ul{margin:4px 0 0;padding-left:18px;color:#333}
 .help-ol{font-size:12.5px;line-height:1.55;padding-left:20px}
+.copy-coords{border:1px solid #c6d4ea;background:#f1f5fb;color:#1a4d8f;border-radius:6px;font-size:11px;font-weight:600;padding:1px 7px;margin:0 4px;cursor:pointer}
+.copy-coords:hover{background:#e2ebf8}
 </style>
 </head>
 <body>
@@ -313,6 +315,7 @@ body.role-editor [data-requires-admin]{display:none!important}
       <div class="menu-section">
         <h4>Market</h4>
         <button class="menu-item" onclick="closeMenu();openAnalysis()"><span class="mi-icon">📈</span><span class="mi-label">Market Analysis<span class="mi-hint">Prices, rents and yields per sqm</span></span></button>
+        <button class="menu-item" onclick="closeMenu();openKmlImport()" data-requires-edit data-tip="Bring in placemarks from a Google My Maps export (KML or KMZ). You check them before anything is saved."><span class="mi-icon">🗺</span><span class="mi-label">Import Google My Maps<span class="mi-hint">KML or KMZ file from My Maps</span></span></button>
         <button class="menu-item" onclick="closeMenu();openDataQuality()" data-requires-edit><span class="mi-icon">🧹</span><span class="mi-label">Data Quality<span class="mi-hint">Missing pins, duplicates, odd prices</span></span></button>
       </div>
       <div class="menu-section">
@@ -328,7 +331,7 @@ body.role-editor [data-requires-admin]{display:none!important}
       </div>
       <div class="menu-section">
         <h4>Reports</h4>
-        <button class="menu-item primary" onclick="closeMenu();vxOpen()"><span class="mi-icon">📤</span><span class="mi-label">Send Valuation Reports<span class="mi-hint">Extract market data from your reports</span><span class="badge-count" id="vxSubsCount" style="display:none" title="Reports waiting for your approval">0</span></span></button>
+        <button class="menu-item primary" onclick="closeMenu();vxOpen()" data-requires-contrib style="display:none"><span class="mi-icon">📤</span><span class="mi-label">Send Valuation Reports<span class="mi-hint">Extract market data from your reports</span><span class="badge-count" id="vxSubsCount" style="display:none" title="Reports waiting for your approval">0</span></span></button>
         <button class="menu-item" onclick="closeMenu();openMyReportRequests()" data-requires-viewer-only><span class="mi-icon">📄</span><span class="mi-label">My Report Requests<span class="mi-hint">Track your requests</span></span></button>
         <button class="menu-item" onclick="closeMenu();openReportRequests()" data-requires-report-review><span class="mi-icon">📋</span><span class="mi-label">Report Requests<span class="mi-hint">Review viewer requests</span><span class="badge-count" id="pendingReportsCount" style="display:none">0</span></span></button>
       </div>
@@ -439,6 +442,7 @@ body.role-editor [data-requires-admin]{display:none!important}
           <input id="eGps" placeholder="GA-123-4567" autocomplete="off" maxlength="12" oninput="formatGps(this)">
           <div class="hint-line" id="gpsHint">Format: AA-###-####</div>
         </div>
+        <div class="field" style="grid-column:1/-1"><label>Paste coordinates <span class="tip-i" tabindex="0" data-tip="Paste a position from Google Maps (right-click the map and click the numbers), a phone, a report, or a Google Maps link. Latitude and longitude are filled in for you, and fixed if they are the wrong way round.">i</span></label><input id="eCoordPaste" placeholder="e.g. 5.603700, -0.187000 or a Google Maps link" autocomplete="off" oninput="onCoordPaste(this)"><div class="hint-line" id="coordPasteHint">Paste from Google Maps, a phone, or a report. The order is checked for you.</div></div>
         <div class="field"><label>Latitude</label><input id="eLat" type="number" step="0.000001" min="4.5" max="11.3" placeholder="5.6037"><div class="err" id="errLat">Must be inside Ghana (4.5 to 11.3)</div></div>
         <div class="field"><label>Longitude</label><input id="eLng" type="number" step="0.000001" min="-3.4" max="1.4" placeholder="-0.1870"><div class="err" id="errLng">Must be inside Ghana (-3.4 to 1.4)</div></div>
 
@@ -868,6 +872,7 @@ let suppressAmountSync = false;
    ===================================================== */
 let currentUser = null;
 let isAdmin = false;
+let myRoleName = '';
 let isEditor = false;
 let isContributor = false;     // granted and removed by an admin in Manage Users
 let myContributorCode = '';
@@ -2045,7 +2050,8 @@ window.addEventListener('fb-ready', () => {
         const snap = await getDoc(userRef);
         if(snap.exists()){
           const role = snap.data().role;
-          isAdmin = role === 'admin';
+          isAdmin = role === 'admin' || role === 'editor';   // editors have the same rights as admins for now
+          myRoleName = role;
           isEditor = role === 'editor';
           isContributor = role === 'contributor';
           myContributorCode = snap.data().contributorCode || '';
@@ -2098,7 +2104,7 @@ function updateAuthUI(){
   if(!box) return;
   if(currentUser){
     let badge = '';
-    if(isAdmin) badge = '<span class="badge admin">ADMIN</span>';
+    if(isAdmin) badge = myRoleName === 'editor' ? '<span class="badge editor">EDITOR</span>' : '<span class="badge admin">ADMIN</span>';
     else if(isEditor) badge = '<span class="badge editor">EDITOR</span>';
     else if(isContributor) badge = '<span class="badge contributor">CONTRIBUTOR</span>';
     else badge = '<span class="badge viewer">VIEWER</span>';
@@ -4512,7 +4518,9 @@ function openInspector(id){
     ['Property Name', p.name], ['Developer', p.developer], ['Property Type', p.type], ['Sub-Type', subOf(p)],
     ['Property Region', p.region], ['City / Town', p.city], ['Neighbourhood', p.area],
     ['Street Name', p.street], ['Ghana Post GPS', p.gps],
-    ['Longitude', p.lng != null ? Number(p.lng).toFixed(7) : null], ['Latitude', p.lat != null ? Number(p.lat).toFixed(7) : null]
+    // Latitude first: Google Maps reads "latitude, longitude". Longitude first puts the point in the sea south of Ghana.
+    ['Latitude', p.lat != null ? Number(p.lat).toFixed(6) : null], ['Longitude', p.lng != null ? Number(p.lng).toFixed(6) : null],
+    ['Coordinates for Google Maps', p.lat != null && p.lng != null ? fmtLatLng(p) : null]
   ];
   if(p.type === 'Residential') rows.push(['Bedrooms', p.bed], ['Bathrooms', p.bath], ['Washrooms', p.wash], ['Total Floors', p.floors]);
   else if(p.type !== 'Land') rows.push(['Washrooms', p.wash], ['Total Floors', p.floors]);
@@ -4535,7 +4543,7 @@ function openInspector(id){
   rows.forEach(([k, v]) => { const has = v != null && String(v).trim() !== ''; html += `<tr><td class="k">${escapeHtml(k)}</td><td class="v">${has ? escapeHtml(v) : '<span class="no-val">No value</span>'}</td></tr>`; });
   html += '</table>';
   if(p.dataType === 'Valuation Opinion') html += renderReportActionsForInspector(p);
-  if(p.lat != null && p.lng != null) html += `<div class="loc-bar"><div>📍 near ${escapeHtml(p.area || 'unknown')}, ${escapeHtml(p.region || '')}</div><div class="coords">${Number(p.lat).toFixed(6)}, ${Number(p.lng).toFixed(6)} <a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a></div></div>`;
+  if(p.lat != null && p.lng != null) html += `<div class="loc-bar"><div>📍 near ${escapeHtml(p.area || 'unknown')}, ${escapeHtml(p.region || '')}</div><div class="coords"><span title="Latitude, longitude: the order Google Maps expects">${fmtLatLng(p)}</span> <button type="button" class="copy-coords" onclick="copyCoords('${p.id}')" data-tip="Copy as 'latitude, longitude'. Paste it straight into the Google Maps search box.">📋 Copy</button> <a href="${gmapsUrl(p)}" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a></div></div>`;
   document.getElementById('inspBody').innerHTML = html;
   document.getElementById('inspector').classList.add('open');
   updatePermissions();
@@ -4588,6 +4596,7 @@ function sanitizeImportedRecord(raw){
   out.verification = String(out.verification || '').startsWith('Verified') ? str(out.verification, 80) : 'Not verified';
   out.verified = out.verification.startsWith('Verified');
   const num = (v, min, max) => { const n = parseLooseNumber(v); return (n != null && n >= min && n <= max) ? n : null; };
+  { const fixed = fixLatLngOrder(parseLooseNumber(out.lat), parseLooseNumber(out.lng)); if(fixed){ out.lat = fixed.lat; out.lng = fixed.lng; } }   // swapped columns
   out.lat = num(out.lat, GH_BOUNDS.latMin, GH_BOUNDS.latMax); out.lng = num(out.lng, GH_BOUNDS.lngMin, GH_BOUNDS.lngMax);
   if(out.lat == null || out.lng == null){ out.lat = null; out.lng = null; }
   out.bed = num(out.bed, 0, 20); out.bath = num(out.bath, 0, 20); out.wash = num(out.wash, 0, 20); out.floors = num(out.floors, 0, 50);
@@ -4773,6 +4782,9 @@ function findDuplicates(rec, pool){
   return pool.filter(q =>
     (rec.reportFingerprint && q.reportFingerprint === rec.reportFingerprint) ||
     (rec.gps && q.gps && gpNorm(q.gps) === gpNorm(rec.gps) && q.txType === rec.txType && days(q.txDate, rec.txDate) <= 31) ||
+    // same spot (within about 20 m), same deal, same price: very likely the same record (dates must agree when both have one)
+    (rec.lat != null && q.lat != null && kmBetween([rec.lat, rec.lng], [q.lat, q.lng]) < 0.02 && q.txType === rec.txType &&
+      close(q.amount ?? q.amountUsd, rec.amount ?? rec.amountUsd, 0.02) && (!q.txDate || !rec.txDate || days(q.txDate, rec.txDate) <= 31)) ||
     (areaKey(q.area) === areaKey(rec.area) && q.type === rec.type && q.txType === rec.txType && close(q.amount, rec.amount, 0.02) &&
       days(q.txDate, rec.txDate) <= 31 && (rec.floorArea == null || close(q.floorArea, rec.floorArea, 0.05))));
 }
@@ -5198,6 +5210,490 @@ async function setRentPeriodAll(period){
   for(const p of list){ try { await window.FB.updateDoc(window.FB.doc(window.FB.db, 'properties', p.id), { rentPeriod: period, updatedAt: new Date().toISOString(), updatedBy: currentUser ? currentUser.email : '' }); n++; } catch(e){} }
   toast(`Updated ${n} rental record(s)`); openDataQuality();
 }
+
+</script>
+<script>
+
+/* =====================================================
+   GOOGLE MY MAPS IMPORT (KML / KMZ)
+   In My Maps: ⋮ menu → Export to KML/KMZ → Entire map → Download.
+   Each placemark becomes a property record. Columns and
+   "Key: value" lines in the description are matched to fields,
+   prices written as text are read, guesses are marked for review,
+   and records already in the database are skipped.
+   ===================================================== */
+
+/* ---------- reading the file ---------- */
+async function unzipFirstKml(buf){
+  const u8 = new Uint8Array(buf), dv = new DataView(buf);
+  let eocd = -1;
+  for(let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if(dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  if(eocd < 0) throw new Error('Not a valid KMZ file');
+  let p = dv.getUint32(eocd + 16, true); const n = dv.getUint16(eocd + 10, true);
+  const entries = [];
+  for(let k = 0; k < n; k++){
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const fl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u8.slice(p + 46, p + 46 + fl));
+    entries.push({ name, method, csize, off }); p += 46 + fl + xl + cl;
+  }
+  const e = entries.find(x => /(^|\/)doc\.kml$/i.test(x.name)) || entries.find(x => /\.kml$/i.test(x.name));
+  if(!e) throw new Error('No KML inside the KMZ file');
+  const lf = dv.getUint16(e.off + 26, true), lx = dv.getUint16(e.off + 28, true);
+  const data = u8.slice(e.off + 30 + lf + lx, e.off + 30 + lf + lx + e.csize);
+  if(e.method === 0) return new TextDecoder().decode(data);
+  if(e.method !== 8) throw new Error('Unsupported compression in KMZ');
+  const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return await new Response(stream).text();
+}
+async function readKmlFile(file){
+  const buf = await file.arrayBuffer();
+  const head = new Uint8Array(buf.slice(0, 2));
+  return head[0] === 0x50 && head[1] === 0x4b ? unzipFirstKml(buf) : new TextDecoder().decode(buf);
+}
+
+/* ---------- KML → placemarks ---------- */
+const htmlToText = h => {
+  const d = document.createElement('div');
+  d.innerHTML = String(h || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|tr|li|h\d)>/gi, '\n').replace(/<\/t[dh]>/gi, ': ');
+  return d.textContent.replace(/ /g, ' ').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
+};
+function polygonCentreAndArea(ring){
+  // ring: [[lng,lat],...]. Area in sqm (local flat approximation, fine for plots)
+  if(ring.length < 3) return null;
+  const lat0 = ring.reduce((s, p) => s + p[1], 0) / ring.length, k = Math.cos(lat0 * Math.PI / 180) * 111320;
+  let a = 0, cx = 0, cy = 0;
+  for(let i = 0; i < ring.length; i++){
+    const [x1, y1] = ring[i], [x2, y2] = ring[(i + 1) % ring.length];
+    const f = x1 * y2 - x2 * y1; a += f; cx += (x1 + x2) * f; cy += (y1 + y2) * f;
+  }
+  if(Math.abs(a) < 1e-12) return { lat: lat0, lng: ring.reduce((s, p) => s + p[0], 0) / ring.length, sqm: 0 };
+  return { lng: cx / (3 * a), lat: cy / (3 * a), sqm: Math.abs(a / 2) * k * 110574 };
+}
+function parseKml(text){
+  const xml = new DOMParser().parseFromString(text, 'application/xml');
+  if(xml.querySelector('parsererror')) throw new Error('The file is not valid KML');
+  const out = [];
+  const coordsOf = el => (el ? el.textContent.trim().split(/\s+/).map(c => c.split(',').map(Number)).filter(c => c.length >= 2 && !isNaN(c[0]) && !isNaN(c[1])) : []);
+  for(const pm of xml.getElementsByTagName('Placemark')){
+    const folders = []; let el = pm.parentElement;
+    while(el){ if(el.tagName === 'Folder'){ const nm = [...el.children].find(c => c.tagName === 'name'); if(nm) folders.unshift(nm.textContent.trim()); } el = el.parentElement; }
+    const child = tag => [...pm.children].find(c => c.tagName === tag);
+    const data = {};
+    for(const d of pm.getElementsByTagName('Data')){ const v = d.getElementsByTagName('value')[0]; if(d.getAttribute('name')) data[d.getAttribute('name')] = v ? v.textContent.trim() : ''; }
+    for(const d of pm.getElementsByTagName('SimpleData')) if(d.getAttribute('name')) data[d.getAttribute('name')] = d.textContent.trim();
+    let geom = null;
+    const pt = pm.getElementsByTagName('Point')[0];
+    if(pt){ const c = coordsOf(pt.getElementsByTagName('coordinates')[0])[0]; if(c) geom = { kind: 'point', lng: c[0], lat: c[1] }; }
+    else {
+      const poly = pm.getElementsByTagName('Polygon')[0];
+      if(poly){ const ring = coordsOf(poly.getElementsByTagName('outerBoundaryIs')[0]?.getElementsByTagName('coordinates')[0] || poly.getElementsByTagName('coordinates')[0]);
+        const r = polygonCentreAndArea(ring); if(r) geom = { kind: 'polygon', lng: r.lng, lat: r.lat, sqm: r.sqm }; }
+      else { const ln = pm.getElementsByTagName('LineString')[0]; if(ln){ const cs = coordsOf(ln.getElementsByTagName('coordinates')[0]); if(cs.length) geom = { kind: 'line', lng: cs[0][0], lat: cs[0][1] }; } }
+    }
+    out.push({ name: child('name') ? child('name').textContent.trim() : '', descHtml: child('description') ? child('description').textContent : '', data, folders, geom });
+  }
+  return out;
+}
+
+/* ---------- matching columns to fields ---------- */
+const KML_FIELD_NAMES = {
+  name: ['property name', 'name', 'title', 'property'], developer: ['developer', 'estate developer'],
+  type: ['property type', 'type', 'category', 'class'], sub: ['sub type', 'subtype', 'sub-type', 'property sub type', 'style'],
+  region: ['region', 'property region'], city: ['city', 'town', 'city town', 'district'], area: ['neighbourhood', 'neighborhood', 'area', 'location', 'locality', 'suburb', 'community'],
+  street: ['street', 'street name', 'road', 'address'], gps: ['ghana post gps', 'gps', 'digital address', 'gps address', 'ghanapost'],
+  lat: ['latitude', 'lat'], lng: ['longitude', 'lng', 'long', 'lon'],
+  bed: ['bedrooms', 'bedroom', 'bed', 'beds', 'no of bedrooms'], bath: ['bathrooms', 'bathroom', 'bath', 'baths'], wash: ['washrooms', 'washroom', 'wash', 'toilets'],
+  floors: ['total floors', 'floors', 'storeys', 'stories', 'no of floors'], floorArea: ['floor area', 'floor area sqm', 'gfa', 'built up area', 'building size'],
+  land: ['land size', 'land size acre', 'land area', 'plot size', 'site area', 'land'], txType: ['transaction type', 'transaction', 'deal type', 'offer type', 'status'],
+  rentPeriod: ['rent period', 'period', 'payment period'], term: ['unexpired term', 'term', 'lease term'], interest: ['interest', 'tenure'],
+  titleStatus: ['title status', 'title'], txDate: ['date of transaction', 'date', 'transaction date', 'sale date', 'listing date', 'valuation date'],
+  arms: ['arms length', 'arms length transaction'], amount: ['amount ghs', 'amount', 'price', 'price ghs', 'sale price', 'rent', 'value', 'cost', 'amount (ghs)'],
+  amountUsd: ['amount usd', 'price usd', 'usd', 'amount (usd)'], desc: ['description', 'brief description', 'details', 'notes', 'remarks', 'comment'],
+  source: ['source', 'source of data', 'data source'], dataType: ['data type', 'type of data', 'evidence type'],
+  purposeOfValuation: ['purpose', 'purpose of valuation'], basisOfValue: ['basis', 'basis of value'], methodOfValuation: ['method', 'method of valuation'],
+  marketRent: ['market rent', 'market rent ghs'], valuationNotes: ['valuation notes']
+};
+const keyNorm = s => String(s || '').toLowerCase().replace(/\(.*?\)/g, m => ' ' + m.slice(1, -1) + ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+const KML_LOOKUP = (() => { const m = new Map(); for(const [f, names] of Object.entries(KML_FIELD_NAMES)) for(const n of names) if(!m.has(keyNorm(n))) m.set(keyNorm(n), f); return m; })();
+function descPairs(text){
+  const pairs = {}, rest = [];
+  for(const line of text.split('\n')){
+    const m = /^\s*([A-Za-z][A-Za-z0-9 ()\/&'.\-]{1,40}?)\s*:\s*(.+)$/.exec(line);
+    if(m && KML_LOOKUP.has(keyNorm(m[1]))) pairs[m[1]] = m[2].trim(); else if(line.trim()) rest.push(line.trim());
+  }
+  return { pairs, rest: rest.join('\n') };
+}
+
+/* ---------- guessing from free text ---------- */
+function guessType(text){
+  const t = text.toLowerCase();
+  if(/\b(vacant|bare|undeveloped|serviced)?\s*(land|plots?|acres? of land|farmland|parcel)\b/.test(t) && !/\b(bedroom|house|apartment|flat|office|shop|warehouse)\b/.test(t)) return ['Land', /\bfarm|agric/.test(t) ? 'Agricultural Land' : /\bcommercial\b/.test(t) ? 'Commercial Plot' : /\bindustrial\b/.test(t) ? 'Industrial Plot' : 'Residential Plot'];
+  if(/\b(warehouse|factory|workshop|industrial)\b/.test(t)) return ['Industrial', /\bfactory\b/.test(t) ? 'Factory' : /\bworkshop\b/.test(t) ? 'Workshop' : 'Warehouse'];
+  if(/\bmixed[\s-]?use\b/.test(t)) return ['Mixed Use', 'Residential & Commercial'];
+  if(/\b(office|retail|shop|shops|mall|store|commercial)\b/.test(t)) return ['Commercial', /\bmall\b/.test(t) ? 'Mall' : /\bshops\b/.test(t) ? 'Shops' : /\b(shop|retail|store)\b/.test(t) ? 'Retail' : 'Office'];
+  if(/\b(apartment|flat|condo|studio)\b/.test(t)) return ['Residential', 'Apartment'];
+  if(/\btownhouse|town house\b/.test(t)) return ['Residential', 'Townhouse'];
+  if(/\bsemi[\s-]?detached\b/.test(t)) return ['Residential', 'Semi-Detached'];
+  if(/\b(detached|bungalow|villa|mansion)\b/.test(t)) return ['Residential', 'Detached'];
+  if(/\b(house|home|bedroom|chamber and hall|self[\s-]?contain)\b/.test(t)) return ['Residential', 'House'];
+  return ['', ''];
+}
+function guessDataTypeSource(text){
+  const t = text.toLowerCase();
+  let dataType = '', source = '';
+  if(/\b(valuation|valued at|market value|opinion of value|forced sale value)\b/.test(t)) dataType = 'Valuation Opinion';
+  else if(/\b(sold|sale price|purchase price|transacted|bought|completed sale|deed)\b/.test(t)) dataType = 'Actual Transaction';
+  else if(/\b(asking|for sale|for rent|to let|listed|listing|negotiable|offer)\b/.test(t)) dataType = 'Asking Price';
+  if(/lands commission/.test(t)) source = 'Lands Commission';
+  else if(/\b(meqasa|jiji|tonaton|property ?pro|ghanapropertycentre|listing|portal|website)\b/.test(t)) source = 'Listing Portal';
+  else if(/\b(agent|broker|realtor|realty)\b/.test(t)) source = 'Real Estate Broker';
+  else if(/\bvaluer|valuation firm|surveyor\b/.test(t)) source = dataType === 'Valuation Opinion' ? 'Valuation Firm' : 'Valuer';
+  return { dataType, source };
+}
+const PLOT_ACRES = 0.1607;   // a standard Ghana plot, 100 × 70 ft
+function areaFromText(s, unitDefault){
+  const t = String(s || '').toLowerCase();
+  const n = parseLooseNumber(t); if(n == null) return null;
+  if(/acre/.test(t)) return { acres: n }; if(/hectare|\bha\b/.test(t)) return { acres: n * 2.4711 };
+  if(/plot/.test(t)) return { acres: n * PLOT_ACRES, note: `${n} plot(s) taken as 100×70 ft each` };
+  if(/sq\.?\s?ft|square feet|ft2|ft²/.test(t)) return { sqm: n * 0.0929 };
+  if(/sq\.?\s?m|sqm|m2|m²|square met/.test(t)) return { sqm: n };
+  return unitDefault === 'acres' ? { acres: n } : { sqm: n };
+}
+
+/* ---------- one placemark → one record ---------- */
+function placemarkToRecord(pm, opts){
+  const descText = htmlToText(pm.descHtml);
+  const { pairs, rest } = descPairs(descText);
+  const raw = {}, unmapped = [];
+  for(const [k, v] of Object.entries(Object.assign({}, pairs, pm.data))){
+    const f = KML_LOOKUP.get(keyNorm(k));
+    if(f && v !== '' && raw[f] == null) raw[f] = v; else if(!f && v) unmapped.push(`${k}: ${v}`);
+  }
+  const allText = [pm.name, descText, Object.values(pm.data).join(' '), pm.folders.join(' ')].join('\n');
+  const review = [];   // fields the import had to guess
+  const r = { name: raw.name || pm.name || '' };
+  // type and sub-type
+  let type = ALL_TYPES.find(t => keyNorm(t) === keyNorm(raw.type)) || '', sub = raw.sub || '';
+  if(!type){ const [gt, gs] = guessType([raw.type, raw.sub, pm.name, pm.folders.join(' '), descText].join(' ')); type = gt; if(!sub) sub = gs; if(gt) review.push('type'); }
+  if(!type){ type = opts.defaultType || ''; if(type) review.push('type'); }
+  if(sub && !TYPE_SUBS[type]?.includes(sub)){ const g = guessType(sub); sub = g[0] === type ? g[1] : ''; }
+  if(!sub && type){ const g = guessType(allText); if(g[0] === type) sub = g[1]; }
+  r.type = type; r.resSub = type === 'Residential' ? sub : ''; r.comSub = type && type !== 'Residential' ? sub : '';
+  // position
+  let lat = parseLooseNumber(raw.lat), lng = parseLooseNumber(raw.lng);
+  if(pm.geom){ lat = pm.geom.lat; lng = pm.geom.lng; }
+  const inGh = lat != null && lng != null && lat >= GH_BOUNDS.latMin && lat <= GH_BOUNDS.latMax && lng >= GH_BOUNDS.lngMin && lng <= GH_BOUNDS.lngMax;
+  r.lat = inGh ? +lat.toFixed(7) : null; r.lng = inGh ? +lng.toFixed(7) : null;
+  if(lat != null && !inGh) review.push('position outside Ghana');
+  // location names
+  r.region = REGIONS.find(x => keyNorm(x) === keyNorm(raw.region)) || '';
+  r.city = raw.city || ''; r.area = raw.area || ''; r.street = raw.street || ''; r.gps = String(raw.gps || '').toUpperCase().replace(/\s+/g, '');
+  if(!/^[A-Z]{2}-\d{3,4}-\d{3,4}$/.test(r.gps)){ const m = /\b([A-Z]{2}-\d{3,4}-\d{3,4})\b/.exec(allText.toUpperCase()); r.gps = m ? m[1] : ''; }
+  if(!r.area){ const m = /\b(?:at|in)\s+([A-Z][A-Za-z' -]{2,30}?)\s*(?:\(|,|$)/.exec(r.name || ''); if(m){ r.area = m[1].trim(); review.push('area'); } }   // "Plot at Oyarifa"
+  if(r.area){ const fixed = [...knownAreas().values()].find(e => areaKey(e.name) === areaKey(r.area)); if(fixed){ r.area = fixed.name; if(!r.region) r.region = fixed.region; } }
+  if((!r.area || !r.region) && r.lat != null){   // nearest known place within 4 km
+    let best = null;
+    for(const e of opts.places){ const km = kmBetween([r.lat, r.lng], [e.lat, e.lng]); if(km <= 4 && (!best || km < best[0])) best = [km, e]; }
+    if(best){ if(!r.area){ r.area = best[1].area; review.push('area'); } if(!r.region){ r.region = best[1].region; review.push('region'); } if(!r.city) r.city = best[1].city || ''; }
+  }
+  if(!r.region && r.gps && GP_REGION_LETTER[r.gps[0]]){ r.region = GP_REGION_LETTER[r.gps[0]][0]; review.push('region'); }
+  if(!r.region && r.lat != null){ let best = null; for(const [reg, c] of Object.entries(REGION_CENTRES)){ const km = kmBetween([r.lat, r.lng], c); if(!best || km < best[0]) best = [km, reg]; } if(best){ r.region = best[1]; review.push('region'); } }
+  if(!r.area && pm.folders.length && !/untitled|layer/i.test(pm.folders[pm.folders.length - 1])){ /* folder names are usually categories, not areas */ }
+  // sizes and rooms
+  const intOf = v => { const n = parseLooseNumber(v); return n != null && n >= 0 && n <= 50 ? Math.round(n) : null; };
+  const textInt = re => { const m = re.exec(allText.toLowerCase()); return m ? (NUMWORDS[m[1]] || parseInt(m[1], 10)) : null; };
+  r.bed = intOf(raw.bed) ?? (type === 'Residential' ? textInt(/\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)[\s-]*(?:no\.?\s*)?bed(?:room)?s?\b/) : null);
+  r.bath = intOf(raw.bath) ?? textInt(/\b(\d{1,2}|one|two|three|four|five|six)[\s-]*bath(?:room)?s?\b/);
+  r.wash = intOf(raw.wash); r.floors = intOf(raw.floors) ?? textInt(/\b(\d{1,2}|one|two|three|four|five|six)[\s-]*(?:storey|story|floor)s?\b/);
+  const notes = [];
+  const fa = raw.floorArea != null ? areaFromText(raw.floorArea, 'sqm') : null;
+  r.floorArea = type === 'Land' ? null : (fa ? (fa.sqm ?? fa.acres * ACRE_TO_SQM) : null);
+  let land = raw.land != null ? areaFromText(raw.land, 'acres') : null;
+  if(!land){ const m = /(\d[\d,.]*\s*(?:acres?|hectares?|ha|plots?))\b/i.exec(allText); if(m) land = areaFromText(m[1], 'acres'); }
+  if(!land && pm.geom && pm.geom.kind === 'polygon' && pm.geom.sqm > 20){ land = { sqm: pm.geom.sqm, note: 'Land size measured from the shape drawn on the map' }; }
+  if(land){ r.land = +((land.acres ?? land.sqm / ACRE_TO_SQM)).toFixed(4); if(land.note) notes.push(land.note); }
+  else r.land = null;
+  if(r.floorArea != null) r.floorArea = +r.floorArea.toFixed(2);
+  // the deal
+  const txText = [raw.txType, pm.folders.join(' '), pm.name, descText].join(' ').toLowerCase();
+  r.txType = /\b(rent|rental|to let|for rent|lease|letting)\b/.test(String(raw.txType || '').toLowerCase()) ? 'Rental'
+    : raw.txType && /sale|sold|buy/i.test(raw.txType) ? 'Sale' : /\b(rent|rental|to let|for rent|per month|monthly)\b/.test(txText) ? 'Rental' : 'Sale';
+  if(!raw.txType) review.push('transaction type');
+  r.rentPeriod = r.txType === 'Rental' ? (normRentPeriod(raw.rentPeriod) || normRentPeriod(raw.amount) || normRentPeriod(descText)) : '';
+  r.txDate = '';
+  if(raw.txDate){ const iso = /^\d{4}-\d{2}-\d{2}/.exec(raw.txDate) ? raw.txDate.slice(0, 10) : (window.ValuEngine ? window.ValuEngine.toIsoDate(raw.txDate) : ''); r.txDate = iso; }
+  r.term = intOf(raw.term); r.termUnit = /month/i.test(raw.term || '') ? 'months' : 'years';
+  r.interest = ['Freehold', 'Leasehold', 'Sub-Lease', 'Tenancy'].find(x => new RegExp(x.replace('-', '[\\s-]?'), 'i').test(raw.interest || '')) || '';
+  r.titleStatus = ['Registered', 'Unregistered', 'In Progress', 'Disputed'].find(x => keyNorm(x) === keyNorm(raw.titleStatus)) || '';
+  r.arms = /^y/i.test(raw.arms || '') ? 'Yes' : /^n/i.test(raw.arms || '') ? 'No' : '';
+  let amount = raw.amount != null ? parseLooseNumber(raw.amount) : null, amountUsd = raw.amountUsd != null ? parseLooseNumber(raw.amountUsd) : null;
+  if(amount != null && looksUsd(raw.amount) && amountUsd == null){ amountUsd = amount; amount = null; }
+  if(amount == null && amountUsd == null){   // a price written only in the text
+    const m = /(GH\s?[S¢₵C]|GHS|GH¢|₵|¢|US\s?\$|USD|\$)\s?(\d[\d,.]*\s*(?:k|m|million|bn)?)/i.exec(allText);
+    if(m){ const v = parseLooseNumber(m[2]); if(/US|\$/i.test(m[1])) amountUsd = v; else amount = v; review.push('amount'); if(r.txType === 'Rental' && !r.rentPeriod) r.rentPeriod = normRentPeriod(allText.slice(m.index, m.index + 60)); }
+  }
+  r.currency = amount == null && amountUsd != null ? 'USD' : (amount != null ? 'GHS' : '');
+  r.fxRate = null; r.amount = amount; r.amountUsd = r.currency === 'GHS' ? null : amountUsd;
+  if(r.currency === 'GHS' && amountUsd != null) r.amountUsd = amountUsd;
+  // where it came from
+  const g = guessDataTypeSource(allText);
+  r.dataType = ['Actual Transaction', 'Asking Price', 'Valuation Opinion'].find(x => keyNorm(x) === keyNorm(raw.dataType)) || g.dataType || opts.defaultDataType || '';
+  r.source = ['Lands Commission', 'Valuation Firm', 'Valuer', 'Real Estate Broker', 'Listing Portal'].find(x => keyNorm(x) === keyNorm(raw.source)) || g.source || opts.defaultSource || '';
+  if(!raw.dataType && r.dataType) review.push('data type'); if(!raw.source && r.source) review.push('source');
+  r.purposeOfValuation = raw.purposeOfValuation || ''; r.basisOfValue = raw.basisOfValue || ''; r.methodOfValuation = raw.methodOfValuation || '';
+  r.dataSubtype = r.dataType === 'Valuation Opinion' ? (r.basisOfValue ? 'Basis' : r.purposeOfValuation ? 'Purpose' : r.methodOfValuation ? 'Method' : '') : '';
+  r.marketRent = raw.marketRent != null ? parseLooseNumber(raw.marketRent) : null;
+  r.desc = (raw.desc || rest || '').slice(0, 1000);
+  r.valuationNotes = (raw.valuationNotes || '').slice(0, 2000);
+  r.developer = raw.developer || '';
+  r.verification = 'Not verified'; r.verified = false;
+  if(!r.name) r.name = [sub || type || 'Property', r.area].filter(Boolean).join(', ') || 'Imported place';
+  r.name = r.name.slice(0, 120);
+  const extra = unmapped.concat(pm.folders.length ? ['My Maps layer: ' + pm.folders.join(' / ')] : [], notes);
+  r.importNote = extra.join(' · ').slice(0, 1500);
+  r.importReview = [...new Set(review)];
+  r.importedFrom = 'Google My Maps';
+  r.importKey = 'mm_' + hashStr([r.name, r.lat != null ? r.lat.toFixed(5) : '', r.lng != null ? r.lng.toFixed(5) : '', descText.slice(0, 300)].join('|'));
+  r.landSqm = r.land != null ? +(r.land * ACRE_TO_SQM).toFixed(2) : null;
+  // what is still missing for a complete record
+  r._missing = [!r.type && 'type', !r.region && 'region', !r.area && 'area', r.lat == null && 'position', !r.txDate && 'date', !r.source && 'source', !r.dataType && 'data type',
+    r.amount == null && r.amountUsd == null && 'amount', r.txType === 'Rental' && !r.rentPeriod && 'rent period', r.type && r.type !== 'Land' && r.floorArea == null && 'floor area'].filter(Boolean);
+  return r;
+}
+function hashStr(s){ let h1 = 0x811c9dc5, h2 = 0x01000193; for(let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619); h2 = Math.imul(h2 + c, 2654435761); } return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36); }
+
+/* ---------- the import screen ---------- */
+let kmlState = null;
+function openKmlImport(){
+  if(!canEdit()){ toast('Editor or admin required'); return; }
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.kml,.kmz,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz';
+  inp.onchange = async e => {
+    const file = e.target.files[0]; if(!file) return;
+    try {
+      toast('Reading ' + file.name + '…');
+      const pms = parseKml(await readKmlFile(file));
+      if(!pms.length){ toast('No places found in this file'); return; }
+      kmlState = { file: file.name, pms, opts: { defaultSource: '', defaultDataType: '', defaultType: '' } };
+      kmlBuild(); kmlRender();
+    } catch(err){ console.error(err); toast('Could not read the file: ' + err.message); }
+  };
+  inp.click();
+}
+function kmlBuild(){
+  const places = buildPlaceList();
+  const opts = Object.assign({ places }, kmlState.opts);
+  const keys = new Set(props.map(p => p.importKey).filter(Boolean));
+  const seen = new Set(), earlier = [];   // earlier places in the same file count for the duplicate check
+  kmlState.rows = kmlState.pms.map(pm => {
+    const r = placemarkToRecord(pm, opts);
+    let status = 'new', dupOf = '';
+    if(keys.has(r.importKey) || seen.has(r.importKey)){ status = 'already'; }
+    else { const d = findDuplicates(r, props.concat(earlier)); if(d.length){ status = 'duplicate'; dupOf = d[0].name; } }
+    seen.add(r.importKey); earlier.push(Object.assign({ id: '_row' + earlier.length }, r));
+    if(status === 'new' && (!r.type || !r.region || !r.area)) status = 'incomplete';
+    return { r, status, dupOf, kind: pm.geom ? pm.geom.kind : 'none' };
+  });
+}
+function buildPlaceList(){
+  const list = [];
+  for(const [reg, cities] of Object.entries(GH_LOCS)) for(const [city, areas] of Object.entries(cities)) for(const [area, streets] of Object.entries(areas)){ const pt = Object.values(streets)[0]; if(pt) list.push({ area, city, region: reg, lat: pt[0], lng: pt[1] }); }
+  const by = new Map();
+  for(const p of props) if(p.area && p.region && p.lat != null){ const k = areaKey(p.area) + '|' + p.region; if(!by.has(k)) by.set(k, { area: p.area, city: p.city, region: p.region, pts: [] }); by.get(k).pts.push([p.lat, p.lng]); }
+  for(const e of by.values()) list.push({ area: e.area, city: e.city, region: e.region, lat: e.pts.reduce((s, x) => s + x[0], 0) / e.pts.length, lng: e.pts.reduce((s, x) => s + x[1], 0) / e.pts.length });
+  return list;
+}
+function kmlRender(){
+  const rows = kmlState.rows, c = s => rows.filter(x => x.status === s).length;
+  const ready = c('new'), inc = c('incomplete'), dup = c('duplicate'), already = c('already');
+  const sel = (key, opts, label) => `<label class="kml-opt">${label}<select onchange="kmlState.opts.${key}=this.value;kmlBuild();kmlRender()"><option value="">— leave empty —</option>${opts.map(o => `<option${kmlState.opts[key] === o ? ' selected' : ''}>${o}</option>`).join('')}</select></label>`;
+  const pill = s => ({ new: '<span class="vx-pill ok">Ready</span>', incomplete: '<span class="vx-pill todo">Needs type, region or area</span>', duplicate: '<span class="vx-pill no">Possible duplicate</span>', already: '<span class="vx-pill skip">Already imported</span>' })[s];
+  const shown = rows.slice(0, 300);
+  vxShowPanel(`🗺 Import from Google My Maps: ${kmlState.file}`, `
+    <div class="vx-kpi"><div><b>${rows.length}</b>places in the file</div><div><b>${ready}</b>ready</div><div><b>${inc}</b>need type, region or area</div><div><b>${dup}</b>possible duplicates</div><div><b>${already}</b>already imported</div></div>
+    <p style="font-size:12px;color:#555;margin:0 0 8px">Columns and "Key: value" lines from each place were matched to the property fields. Anything the import had to guess is marked for checking in <b>Data Quality</b>. When a value is not in the file, you can set one for all places here:</p>
+    <div class="kml-opts">${sel('defaultSource', ['Lands Commission', 'Valuation Firm', 'Valuer', 'Real Estate Broker', 'Listing Portal'], 'Source')}${sel('defaultDataType', ['Actual Transaction', 'Asking Price', 'Valuation Opinion'], 'Data type')}${sel('defaultType', ALL_TYPES, 'Property type')}</div>
+    <label class="vx-check"><input type="checkbox" id="kmlInclIncomplete" checked> Also import places that still need a type, region or area (they are listed in Data Quality to finish)</label>
+    <label class="vx-check"><input type="checkbox" id="kmlInclDup"> Also import possible duplicates</label>
+    <div style="max-height:46vh;overflow:auto"><table class="vx-table"><thead><tr><th>Status</th><th>Name</th><th>Type</th><th>Area, region</th><th>Amount</th><th>Missing</th></tr></thead><tbody>
+    ${shown.map(({ r, status, dupOf, kind }) => `<tr><td>${pill(status)}</td><td>${escapeHtml(r.name)}${kind === 'polygon' ? ' <small>(shape)</small>' : ''}${dupOf ? `<br><small>like ${escapeHtml(dupOf)}</small>` : ''}</td>
+      <td>${escapeHtml([r.type, subOf(r)].filter(Boolean).join(' · '))}</td><td>${escapeHtml([r.area, r.region].filter(Boolean).join(', '))}</td>
+      <td>${r.amount != null ? 'GHS ' + fmt0(r.amount) : r.amountUsd != null ? 'USD ' + fmt0(r.amountUsd) : ''}${r.txType === 'Rental' ? ' <small>' + (RENT_PERIOD_LABEL[r.rentPeriod] || 'rent, period?') + '</small>' : ''}</td>
+      <td><small>${escapeHtml(r._missing.join(', '))}</small></td></tr>`).join('')}
+    </tbody></table>${rows.length > 300 ? `<div class="dq-more">Showing the first 300 of ${rows.length}.</div>` : ''}</div>`,
+    `<button class="b-green" onclick="kmlImportNow()">⬆ Import into the database</button><button class="b-grey" onclick="vxClosePanel()">Cancel</button>`);
+}
+async function kmlImportNow(){
+  const inclInc = document.getElementById('kmlInclIncomplete').checked, inclDup = document.getElementById('kmlInclDup').checked;
+  const todo = kmlState.rows.filter(x => x.status === 'new' || (x.status === 'incomplete' && inclInc) || (x.status === 'duplicate' && inclDup));
+  if(!todo.length){ toast('Nothing to import'); return; }
+  if(!confirm(`Add ${todo.length} record(s) to the database?`)) return;
+  const btn = document.querySelector('#vxPanelFoot .b-green'); if(btn){ btn.disabled = true; }
+  let done = 0, failed = 0; const now = new Date().toISOString();
+  for(const { r } of todo){
+    const { _missing, ...rec } = r;
+    rec.id = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    rec.createdAt = now; rec.updatedAt = now; rec.updatedBy = currentUser ? currentUser.email : '';
+    if(_missing.length) rec.importReview = [...new Set(rec.importReview.concat(_missing.map(m => 'missing ' + m)))];
+    try { await window.FB.setDoc(window.FB.doc(window.FB.db, 'properties', rec.id), JSON.parse(JSON.stringify(rec)), { merge: true }); done++; }
+    catch(e){ failed++; console.warn('Import failed for', rec.name, e.message); }
+    if(btn && done % 10 === 0) btn.textContent = `Importing… ${done} of ${todo.length}`;
+  }
+  vxClosePanel();
+  toast(`✓ Imported ${done} record(s)` + (failed ? `, ${failed} failed` : '') + '. Open Data Quality to finish the ones marked for checking.');
+}
+
+/* ---------- Data Quality: imported records to check ---------- */
+const _dqOpen = openDataQuality;
+openDataQuality = function(){
+  _dqOpen();
+  const list = props.filter(p => p.importReview && p.importReview.length);
+  if(!list.length) return;
+  const link = p => `<a href="#" onclick="event.preventDefault();closeDataQuality();openInspector('${p.id}')">${escapeHtml(p.name || p.id)}</a>`;
+  document.getElementById('dqBody').insertAdjacentHTML('beforeend', `<div class="dq-sec"><h4>🗺 Imported from My Maps: check these <span class="dq-n bad">${list.length}</span>
+    <span class="tip-i" tabindex="0" data-tip="Values the import had to guess or could not find. Open the record, check it and save it; then press 'Mark as checked'.">i</span></h4>
+    <ul>${list.slice(0, 80).map(p => `<li>${link(p)} <small>${escapeHtml(p.importReview.join(', '))}</small> <a href="#" onclick="event.preventDefault();markImportChecked('${p.id}')">Mark as checked</a></li>`).join('')}</ul>
+    ${list.length > 80 ? `<div class="dq-more">…and ${list.length - 80} more</div>` : ''}</div>`);
+};
+async function markImportChecked(id){
+  try { await window.FB.updateDoc(window.FB.doc(window.FB.db, 'properties', id), { importReview: [], updatedAt: new Date().toISOString(), updatedBy: currentUser ? currentUser.email : '' }); toast('Marked as checked'); openDataQuality(); }
+  catch(e){ toast('Failed: ' + e.message); }
+}
+// Saving a record in the editor counts as checking it
+window.addEventListener('fb-ready', () => {
+  const sd = window.FB.setDoc;
+  window.FB.setDoc = (ref, data, opts) => {
+    if(document.getElementById('editor').classList.contains('open') && (ref.path || '').startsWith('properties/') && data && data.updatedBy !== undefined) data = Object.assign({}, data, { importReview: [] });
+    return sd(ref, data, opts);
+  };
+});
+
+/* ---------- KMZ export: write a valid zip (the old one used the wrong checksum) ---------- */
+async function exportKMZ(){
+  if(!getVisible().length){ toast('No properties'); return; }
+  const data = new TextEncoder().encode(buildKML()), name = new TextEncoder().encode('doc.kml');
+  const crc = crc32(data);
+  const local = new Uint8Array(30 + name.length + data.length), dv = new DataView(local.buffer);
+  dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(8, 0, true);   // stored, no compression
+  dv.setUint32(14, crc, true); dv.setUint32(18, data.length, true); dv.setUint32(22, data.length, true); dv.setUint16(26, name.length, true);
+  local.set(name, 30); local.set(data, 30 + name.length);
+  const central = new Uint8Array(46 + name.length), cv = new DataView(central.buffer);
+  cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(10, 0, true);
+  cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true); cv.setUint16(28, name.length, true); cv.setUint32(42, 0, true);
+  central.set(name, 46);
+  const end = new Uint8Array(22), ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, 1, true); ev.setUint16(10, 1, true); ev.setUint32(12, central.length, true); ev.setUint32(16, local.length, true);
+  downloadBlob(new Blob([local, central, end]), 'ghana-properties.kmz', 'application/vnd.google-earth.kmz');
+  toast('KMZ downloaded');
+}
+
+</script>
+<script>
+/* =====================================================================
+   Coordinates: copy in the order Google Maps expects, paste in any form
+   Google Maps reads "latitude, longitude" (5.6037, -0.1870 for Accra).
+   Longitude first (-0.1870, 5.6037) lands in the sea south of Ghana.
+   ===================================================================== */
+function inGhanaBox(lat, lng){
+  return lat != null && lng != null && !isNaN(lat) && !isNaN(lng) &&
+    lat >= GH_BOUNDS.latMin && lat <= GH_BOUNDS.latMax && lng >= GH_BOUNDS.lngMin && lng <= GH_BOUNDS.lngMax;
+}
+// Returns {lat, lng, swapped} when the pair (in either order) is inside Ghana, otherwise null
+function fixLatLngOrder(a, b){
+  if(a == null || b == null || isNaN(a) || isNaN(b)) return null;
+  if(inGhanaBox(a, b)) return { lat: a, lng: b, swapped: false };
+  if(inGhanaBox(b, a)) return { lat: b, lng: a, swapped: true };
+  return null;
+}
+function fmtLatLng(p){ return Number(p.lat).toFixed(6) + ', ' + Number(p.lng).toFixed(6); }
+function gmapsUrl(p){ return 'https://www.google.com/maps/search/?api=1&query=' + Number(p.lat).toFixed(6) + '%2C' + Number(p.lng).toFixed(6); }
+
+async function copyText(text){
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch(e){
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch(_){}
+    ta.remove(); return ok;
+  }
+}
+async function copyCoords(id){
+  const p = props.find(x => x.id === id);
+  if(!p || p.lat == null || p.lng == null){ toast('This record has no map position'); return; }
+  const text = fmtLatLng(p);
+  toast(await copyText(text) ? `📋 Copied ${text}: paste it into Google Maps` : `Copy failed. The coordinates are ${text}`);
+}
+
+// Reads coordinates written in any common way:
+//   5.6037, -0.1870 · 5.6037 -0.1870 · -0.1870, 5.6037 (order fixed automatically)
+//   5°36'13.3"N 0°11'13.2"W · 5° 36.222' N, 0° 11.22' W
+//   a Google Maps link (…/@5.6037,-0.1870,17z or …?q=5.6037,-0.1870 or …!3d5.6037!4d-0.1870)
+function parseCoordText(text){
+  let s = String(text || '').trim();
+  if(!s) return null;
+  let m = /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/.exec(s) || /@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/.exec(s) ||
+          /[?&](?:q|query|ll|destination)=(-?\d+(?:\.\d+)?)(?:,|%2C)\s*(-?\d+(?:\.\d+)?)/i.exec(s);
+  if(m) return fixLatLngOrder(+m[1], +m[2]);
+  // degrees, minutes, seconds with N/S/E/W
+  const dms = [...s.matchAll(/(\d+(?:\.\d+)?)\s*°\s*(?:(\d+(?:\.\d+)?)\s*['′]\s*)?(?:(\d+(?:\.\d+)?)\s*(?:"|″|'')\s*)?([NSEW])/gi)];
+  if(dms.length === 2){
+    let lat = null, lng = null;
+    for(const d of dms){
+      let v = +d[1] + (d[2] ? +d[2] / 60 : 0) + (d[3] ? +d[3] / 3600 : 0);
+      const h = d[4].toUpperCase(); if(h === 'S' || h === 'W') v = -v;
+      if(h === 'N' || h === 'S') lat = v; else lng = v;
+    }
+    return inGhanaBox(lat, lng) ? { lat: +lat.toFixed(6), lng: +lng.toFixed(6), swapped: false } : null;
+  }
+  // two plain numbers, with a comma, semicolon or space between them
+  const nums = s.replace(/[()\[\]]/g, ' ').match(/-?\d+(?:\.\d+)?/g);
+  if(nums && nums.length === 2) return fixLatLngOrder(+nums[0], +nums[1]);
+  return null;
+}
+
+/* ---------- Editor: one box to paste coordinates in any form ---------- */
+function onCoordPaste(el){
+  const hint = document.getElementById('coordPasteHint');
+  if(!el.value.trim()){ hint.textContent = 'Paste from Google Maps, a phone, or a report. The order is checked for you.'; hint.style.color = ''; return; }
+  const r = parseCoordText(el.value);
+  if(!r){ hint.textContent = '⚠️ Could not read a position inside Ghana from this.'; hint.style.color = '#c5221f'; return; }
+  document.getElementById('eLat').value = r.lat; document.getElementById('eLng').value = r.lng;
+  ['eLat', 'eLng'].forEach(id => document.getElementById(id).dispatchEvent(new Event('input', { bubbles: true })));
+  hint.textContent = `✓ Latitude ${r.lat}, longitude ${r.lng}` + (r.swapped ? ' (the numbers were the wrong way round, so they were swapped)' : '');
+  hint.style.color = '#0d652d';
+  if(typeof marker !== 'undefined' && marker && marker.setLatLng) try { marker.setLatLng([r.lat, r.lng]); } catch(_){}
+}
+// Pasting "5.6, -0.18" into the latitude or longitude box fills both
+document.addEventListener('paste', e => {
+  const t = e.target; if(!t || (t.id !== 'eLat' && t.id !== 'eLng')) return;
+  const text = (e.clipboardData || window.clipboardData).getData('text');
+  if(!/[,;\s°]/.test(text.trim()) && !/maps|@/.test(text)) return;
+  const r = parseCoordText(text); if(!r) return;
+  e.preventDefault();
+  const box = document.getElementById('eCoordPaste'); if(box){ box.value = text; onCoordPaste(box); }
+});
+// Opening the editor clears the paste box
+const _openEditCoords = openEdit;
+openEdit = function(...a){
+  const r = _openEditCoords.apply(this, a);
+  const box = document.getElementById('eCoordPaste'); if(box){ box.value = ''; onCoordPaste(box); }
+  return r;
+};
+
+/* ---------- Only contributors (and editors and admins) send valuation reports ---------- */
+function canSendReports(){ return canEdit() || isContributor; }
+const _updPermContrib = updatePermissions;
+updatePermissions = function(){
+  _updPermContrib();
+  document.querySelectorAll('[data-requires-contrib]').forEach(el => { el.style.display = canSendReports() ? '' : 'none'; });
+};
+const _vxOpenContrib = vxOpen;
+vxOpen = async function(){
+  if(!currentUser){ toast('Sign in first. Only contributors can send valuation reports.'); return; }
+  if(!canSendReports()){ toast('Only contributors can send valuation reports. Ask an admin to make you a contributor.'); return; }
+  return _vxOpenContrib.apply(this, arguments);
+};
 
 </script>
 </body>
