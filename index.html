@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Market Data — Ghana Property Map</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"/>
 <style>
 :root{--navy:#0b2a4a;--navy2:#123c63;--teal:#0f9d8f;--blue:#1a4d8f;--bg:#f3f4f6;--line:#d8dee6;--muted:#8a94a3;--red:#c5221f;--green:#0d652d}
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
@@ -285,6 +287,90 @@ body.role-editor [data-requires-admin]{display:none!important}
 .help-ol{font-size:12.5px;line-height:1.55;padding-left:20px}
 .copy-coords{border:1px solid #c6d4ea;background:#f1f5fb;color:#1a4d8f;border-radius:6px;font-size:11px;font-weight:600;padding:1px 7px;margin:0 4px;cursor:pointer}
 .copy-coords:hover{background:#e2ebf8}
+.photo-strip{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin-bottom:6px}
+.photo-strip img{height:84px;width:112px;object-fit:cover;border-radius:8px;cursor:zoom-in;flex:none;border:1px solid #e3e8ef}
+.photo-add{height:84px;width:84px;flex:none;border:1.5px dashed #9fb3cf;border-radius:8px;background:#f5f8fc;color:#1a4d8f;font-size:11px;font-weight:600;cursor:pointer;line-height:1.5}
+.photo-add:hover{background:#e8f0fe}
+#photoViewer{position:fixed;inset:0;background:rgba(10,16,28,.86);z-index:5000;display:none;align-items:center;justify-content:center;padding:20px}
+#photoViewer.open{display:flex}
+#photoViewer .pv-box{max-width:min(1100px,96vw);max-height:94vh;display:flex;flex-direction:column;gap:8px}
+#photoViewer img{max-width:100%;max-height:calc(94vh - 54px);object-fit:contain;border-radius:8px;background:#111}
+#photoViewer .pv-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fff;font-size:13px}
+#photoViewer .pv-bar small{color:#b8c4d6;margin-left:6px}
+#photoViewer .pv-bar button,#photoViewer .pv-bar a{background:rgba(255,255,255,.14);color:#fff;border:none;border-radius:6px;padding:5px 10px;margin-left:4px;cursor:pointer;font-size:13px;text-decoration:none}
+#photoViewer .pv-bar button:hover,#photoViewer .pv-bar a:hover{background:rgba(255,255,255,.26)}
+/* ===== Sidebar: tabs, sections, filters, layers, list ===== */
+.sb-tabs{display:flex;gap:4px;padding:6px 12px 0}
+.sb-tabs button{flex:1;border:none;background:#eef1f4;color:#334;border-radius:8px 8px 0 0;padding:7px 0;font-weight:700;font-size:12.5px;cursor:pointer}
+.sb-tabs button.on{background:#fff;color:var(--navy2);box-shadow:0 -1px 0 #dde3ea inset}
+.sb-sec{padding:8px 12px 10px;border-bottom:1px solid #eef1f4}
+.sec-h{display:flex;align-items:center;gap:6px;font-weight:700;font-size:12.5px;color:#223;margin-bottom:6px;cursor:default;list-style:none}
+details.sb-sec>summary{cursor:pointer}
+details.sb-sec>summary::-webkit-details-marker{display:none}
+details.sb-sec>summary::before{content:'▸';font-size:10px;color:#889;margin-right:2px}
+details.sb-sec[open]>summary::before{content:'▾'}
+.sec-h select{margin-left:auto;font-size:12px;padding:3px 6px;border:1px solid #d7dde5;border-radius:6px;background:#fff;max-width:60%}
+.sec-btn{margin-left:auto;border:1px solid #c6d4ea;background:#f1f5fb;color:#1a4d8f;border-radius:6px;font-size:11px;font-weight:700;padding:3px 8px;cursor:pointer}
+.sec-btn:hover{background:#e2ebf8}
+.f-count{background:#1a73e8;color:#fff;border-radius:10px;font-size:10px;padding:1px 7px}
+.seg{display:flex;border:1px solid #d7dde5;border-radius:8px;overflow:hidden;margin-bottom:8px}
+.seg button{flex:1;border:none;background:#fff;padding:5px 0;font-size:12px;cursor:pointer;color:#334}
+.seg button+button{border-left:1px solid #d7dde5}
+.seg button.on{background:var(--navy2);color:#fff;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.chip{border:1px solid #d7dde5;background:#fff;border-radius:14px;padding:3px 10px;font-size:11.5px;cursor:pointer;color:#334}
+.chip.on{background:#e8f0fe;border-color:#1a73e8;color:#1a4d8f;font-weight:700}
+.f-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
+.f-grid label{display:flex;flex-direction:column;font-size:10.5px;color:#667;font-weight:600;gap:2px}
+.f-grid input,.f-grid select{font-size:12px;padding:4px 6px;border:1px solid #d7dde5;border-radius:6px;width:100%;box-sizing:border-box}
+.f-check{display:flex;align-items:center;gap:6px;font-size:12px;color:#334;margin-top:8px;cursor:pointer}
+.sb-empty{font-size:11.5px;color:var(--muted);padding:4px 6px}
+.ly-row{display:flex;align-items:center;gap:7px;padding:4px 4px;border-radius:6px;font-size:12.5px}
+.ly-row:hover{background:#f6f8fb}
+.ly-row input{accent-color:var(--navy2);width:15px;height:15px;cursor:pointer}
+.ly-dot{width:11px;height:11px;border-radius:50%;flex:none;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.ly-name{flex:1;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ly-name:hover{text-decoration:underline}
+.ly-row .count{font-size:10.5px;color:var(--muted);background:#eef1f4;padding:1px 7px;border-radius:10px;font-weight:600}
+.ly-menu{position:relative}
+.ly-more{border:none;background:none;font-size:16px;line-height:1;padding:0 4px;cursor:pointer;color:#556}
+.ly-pop{display:none;position:absolute;right:0;top:20px;z-index:1200;background:#fff;border:1px solid #dde3ea;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:6px;min-width:250px}
+.ly-menu .ly-pop.open{display:block}
+.ly-pop button,.ly-pop .ly-color{display:flex;align-items:center;gap:6px;width:100%;text-align:left;border:none;background:none;padding:7px 8px;border-radius:6px;font-size:12.5px;cursor:pointer;color:#223}
+.ly-pop button:hover,.ly-pop .ly-color:hover{background:#f1f5f9}
+.ly-pop button:disabled{opacity:.4;cursor:default}
+.ly-pop button.danger{color:#c5221f}
+.ly-color input{margin-left:auto;width:34px;height:22px;border:none;padding:0;background:none;cursor:pointer}
+#shownSummary{background:#f8fafc}
+.sum-big{display:flex;align-items:baseline;gap:6px;font-size:13px;color:#334}
+.sum-big b{font-size:20px;color:var(--navy2)}
+.sum-big small{color:var(--muted)}
+.sum-zoom{margin-left:auto;border:1px solid #c6d4ea;background:#fff;color:#1a4d8f;border-radius:6px;font-size:11px;font-weight:600;padding:2px 8px;cursor:pointer}
+.sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.sum-grid div{background:#fff;border:1px solid #e6eaf0;border-radius:8px;padding:5px 8px;font-size:10.5px;color:#667}
+.sum-grid span{display:block;font-size:14px;font-weight:700;color:#223}
+.sum-note{font-size:11px;color:#b06000;margin-top:6px}
+.list-head{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:12px;color:#556;border-bottom:1px solid #eef1f4}
+.list-head select{flex:1;font-size:12px;padding:4px 6px;border:1px solid #d7dde5;border-radius:6px}
+.li{display:flex;align-items:center;gap:9px;padding:8px 12px;border-bottom:1px solid #f1f3f6;cursor:pointer}
+.li:hover{background:#f6f8fb}
+.li-main{flex:1;min-width:0}
+.li-name{font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li-sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li-right{text-align:right;font-size:12px;font-weight:700;color:#223}
+.li-right small{display:block;font-weight:500;color:var(--muted);font-size:10.5px}
+.insp-layer{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#334;margin:0 0 8px;padding:6px 10px;background:#f6f8fb;border-radius:8px}
+.insp-layer select{font-size:12.5px;padding:3px 6px;border:1px solid #d7dde5;border-radius:6px}
+/* map pop-up */
+.pop{font-size:12px;line-height:1.45}
+.pop b{font-size:13px}
+.pop-sub{color:#667}
+.pop-price{font-weight:700;margin:3px 0;color:#0d652d}
+.pop-price small{font-weight:500;color:#667}
+.pop-btn{margin-top:6px;width:100%;border:none;background:var(--navy2);color:#fff;border-radius:6px;padding:5px 0;font-weight:600;cursor:pointer}
+/* pin groups */
+.marker-cluster-small,.marker-cluster-medium,.marker-cluster-large{background:rgba(26,77,143,.25)}
+.marker-cluster-small div,.marker-cluster-medium div,.marker-cluster-large div{background:rgba(26,77,143,.85);color:#fff;font-weight:700}
 </style>
 </head>
 <body>
@@ -311,6 +397,11 @@ body.role-editor [data-requires-admin]{display:none!important}
         <button class="menu-item" onclick="closeMenu();copyMap()"><span class="mi-icon">📋</span><span class="mi-label">Copy Map<span class="mi-hint">Shareable link</span></span></button>
         <button class="menu-item" onclick="closeMenu();embedMap()"><span class="mi-icon">🔗</span><span class="mi-label">Embed on Website<span class="mi-hint">Copy iframe</span></span></button>
         <button class="menu-item" onclick="closeMenu();printMap()"><span class="mi-icon">🖨</span><span class="mi-label">Print Map<span class="mi-hint">PDF or paper</span></span></button>
+      </div>
+      <div class="menu-section">
+        <h4>Layers</h4>
+        <button class="menu-item" onclick="closeMenu();createLayer()" data-requires-admin><span class="mi-icon">➕</span><span class="mi-label">Add New Layer<span class="mi-hint">Group properties, like a My Maps layer</span></span></button>
+        <button class="menu-item" onclick="closeMenu();openLayersPanel()"><span class="mi-icon">🗂</span><span class="mi-label">Layers &amp; Filters<span class="mi-hint">Show, hide and colour the pins</span></span></button>
       </div>
       <div class="menu-section">
         <h4>Market</h4>
@@ -353,20 +444,28 @@ body.role-editor [data-requires-admin]{display:none!important}
       <input type="text" id="searchBox" placeholder="Search property, developer, area…" oninput="refresh()">
     </div>
 
+    <div class="sb-tabs"><button data-tab="map" class="on" onclick="setTab('map')" title="Layers, filters and colours">🗺 Map</button><button data-tab="list" onclick="setTab('list')" title="The properties shown, as a list">☰ List</button></div>
     <div class="sb-body">
-      <div class="layer">
-        <div class="layer-head">
-          <input type="checkbox" id="layerTx" checked onchange="refresh()">
-          <div style="flex:1"><div class="title">Market Data / Transactions</div><div class="sub">Styled by Transaction Type</div></div>
+      <div id="sbMapPane">
+        <div class="sb-sec" id="shownSummary"></div>
+        <details class="sb-sec" id="filterSec">
+          <summary class="sec-h">Filters <span class="f-count" id="filterCount" style="display:none"></span><button type="button" class="sec-btn" id="clearFiltersBtn" style="display:none" onclick="event.preventDefault();clearFilters()">Clear all</button></summary>
+          <div id="filterBox"></div>
+        </details>
+        <div class="sb-sec">
+          <div class="sec-h">Layers <button type="button" class="sec-btn" onclick="createLayer()" data-requires-admin title="Make a new layer, like a layer in Google My Maps">＋ New layer</button></div>
+          <div id="layerList"></div>
         </div>
-        <div class="legend" id="legendTx"></div>
+        <div class="sb-sec">
+          <div class="sec-h">Colour pins by <select id="colorBy" onchange="setColorBy(this.value)" title="Choose what the pin colours show"></select></div>
+          <div class="legend" id="legendBox"></div>
+          <label class="f-check" title="Join pins that are close together into one numbered circle. Zoom in to separate them."><input type="checkbox" id="clusterChk" onchange="setCluster(this.checked)"> Group nearby pins</label>
+        </div>
+        <div style="display:none"><input type="checkbox" id="layerTx" checked><input type="checkbox" id="layerRegion"><div id="legendTx"></div><div id="legendRegion"></div></div>
       </div>
-      <div class="layer">
-        <div class="layer-head">
-          <input type="checkbox" id="layerRegion" checked onchange="refresh()">
-          <div style="flex:1"><div class="title">Regional / Portfolio Coverage</div><div class="sub">Styled by Region</div></div>
-        </div>
-        <div class="legend" id="legendRegion"></div>
+      <div id="sbListPane" hidden>
+        <div class="list-head"><span>Sort by</span><select id="listSort" onchange="setSort(this.value)"><option value="date">Newest deal first</option><option value="high">Highest price</option><option value="low">Lowest price</option><option value="area">Neighbourhood</option><option value="name">Name</option></select></div>
+        <div id="listBody"></div>
       </div>
     </div>
 
@@ -821,6 +920,8 @@ body.role-editor [data-requires-admin]{display:none!important}
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
   import { getFunctions, httpsCallable }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
+  import { getStorage, ref as sRef, uploadBytes, getDownloadURL, deleteObject }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyD6FxOjlDz_2H2PtpWHc1cAoE1uniHITuQ",
@@ -837,6 +938,7 @@ body.role-editor [data-requires-admin]{display:none!important}
   const auth = getAuth(app);
   const db = getFirestore(app);
   const functions = getFunctions(app);
+  const storage = getStorage(app);   // property photos
 
   window.FB = {
     app, auth, db, functions,
@@ -844,7 +946,8 @@ body.role-editor [data-requires-admin]{display:none!important}
     GoogleAuthProvider, signInWithPopup,
     doc, getDoc, collection, onSnapshot, getDocs,
     setDoc, updateDoc, deleteDoc, query, orderBy, where, serverTimestamp, addDoc,
-    httpsCallable
+    httpsCallable,
+    storage, sRef, uploadBytes, getDownloadURL, deleteObject
   };
 
   console.log('🔥 Firebase ready —', firebaseConfig.projectId);
@@ -852,6 +955,7 @@ body.role-editor [data-requires-admin]{display:none!important}
 </script>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
 /* =====================================================
    CONSTANTS
@@ -1060,7 +1164,7 @@ function updateBasemapButton(){
   }
 }
 function toggleAddPin(force){
-  if(!canEdit()){ toast(currentUser ? 'Editor or admin required' : 'Sign in to add'); return; }
+  if(!canEdit()){ toast(currentUser ? 'Admin required' : 'Sign in to add'); return; }
   addingMode = (typeof force === 'boolean') ? force : !addingMode;
   document.body.classList.toggle('adding-mode', addingMode);
   if(addingMode) toast('Click on the map to place the pin');
@@ -1514,7 +1618,7 @@ function onMarketRentInput(){
    EDITOR
    ===================================================== */
 function openEdit(p, pinLatLng){
-  if(!canEdit()){ toast(currentUser ? 'Editor or admin required' : 'Sign in to add/edit'); return; }
+  if(!canEdit()){ toast(currentUser ? 'Admin required' : 'Sign in to add/edit'); return; }
   document.getElementById('editTitle').textContent = p ? 'Edit Property' : 'Add Property';
   const f = id => document.getElementById(id);
   f('eName').value = p?.name || '';
@@ -1619,7 +1723,7 @@ function intInRange(el, min, max, label, errs){
 
 async function saveEditor(){
   if(saving) return;
-  if(!canEdit()){ toast('Editor or admin required'); return; }
+  if(!canEdit()){ toast('Admin required'); return; }
   const f = id => document.getElementById(id).value.trim();
   const errs = [];
   document.querySelectorAll('#editor .err').forEach(e => e.classList.remove('show'));
@@ -2201,7 +2305,7 @@ async function renderManageUsers(){
                     <option value="">—</option>
                     <option value="viewer" ${u.role === 'viewer' ? 'disabled' : ''}>Viewer</option>
                     <option value="contributor" ${u.role === 'contributor' ? 'disabled' : ''}>Contributor</option>
-                    <option value="editor" ${u.role === 'editor' ? 'disabled' : ''}>Editor</option>
+                    
                     <option value="admin"  ${u.role === 'admin'  ? 'disabled' : ''}>Admin</option>
                   </select>
                 `}
@@ -2509,7 +2613,7 @@ function renderMyReportRequests(){
    EDITOR/ADMIN: REPORT REQUESTS PANEL
    ===================================================== */
 function openReportRequests(){
-  if(!canEdit()){ toast('Editor or admin required'); return; }
+  if(!canEdit()){ toast('Admin required'); return; }
   document.getElementById('reportRequestsModal').classList.add('open');
   renderReportRequestsList();
 }
@@ -2574,7 +2678,7 @@ function renderReportRequestsList(){
    EDITOR/ADMIN: REVIEW MODAL
    ===================================================== */
 function openReportReview(requestId){
-  if(!canEdit()){ toast('Editor or admin required'); return; }
+  if(!canEdit()){ toast('Admin required'); return; }
   const req = allReportRequests.find(r => r.id === requestId);
   if(!req){ toast('Request not found'); return; }
   currentRequestId = requestId;
@@ -2587,7 +2691,7 @@ function closeReportReview(){ document.getElementById('reportReviewModal').class
 
 function openReportReviewByProperty(propertyId){
   // Editor preview: build a synthetic request from the property directly
-  if(!canEdit()){ toast('Editor or admin required'); return; }
+  if(!canEdit()){ toast('Admin required'); return; }
   const p = props.find(x => x.id === propertyId);
   if(!p){ toast('Property not found'); return; }
   currentReportDoc = {
@@ -4580,13 +4684,13 @@ function exportCSV(){
 /* ---------- import: accept text prices, new types and fields ---------- */
 function sanitizeImportedRecord(raw){
   if(!raw || typeof raw !== 'object') return null;
-  const allowed = ['name','developer','type','resSub','comSub','region','city','area','street','gps','lat','lng','bed','bath','wash','floors','floorArea','land','landSqm','txType','rentPeriod','txDate','term','termUnit','interest','titleStatus','arms','currency','fxRate','amount','amountUsd','desc','source','dataType','verification','dataSubtype','purposeOfValuation','basisOfValue','methodOfValuation','marketRent','valuationNotes','reportFingerprint','contributorCode','extractedFromReport','positionNote'];
+  const allowed = ['name','developer','type','resSub','comSub','region','city','area','street','gps','lat','lng','bed','bath','wash','floors','floorArea','land','landSqm','txType','rentPeriod','txDate','term','termUnit','interest','titleStatus','arms','currency','fxRate','amount','amountUsd','desc','source','dataType','verification','dataSubtype','purposeOfValuation','basisOfValue','methodOfValuation','marketRent','valuationNotes','reportFingerprint','contributorCode','layerId','extractedFromReport','positionNote'];
   const out = {};
   for(const k of allowed){ if(raw[k] !== undefined) out[k] = raw[k]; }
   const str = (v, n) => String(v ?? '').trim().slice(0, n);
   out.name = str(out.name, 120); out.developer = str(out.developer, 120); out.region = str(out.region, 60); out.city = str(out.city, 60);
   out.area = str(out.area, 80); out.street = str(out.street, 120); out.gps = str(out.gps, 13).toUpperCase();
-  out.desc = str(out.desc, 1000); out.valuationNotes = str(out.valuationNotes, 2000);
+  out.desc = str(out.desc, 1000); out.layerId = /^[A-Za-z0-9_-]{0,60}$/.test(String(out.layerId || '')) ? String(out.layerId || '') : ''; out.valuationNotes = str(out.valuationNotes, 2000);
   out.termUnit = out.termUnit === 'months' ? 'months' : 'years';
   out.txType = /rent|let|lease/i.test(String(out.txType || '')) ? 'Rental' : 'Sale';
   out.rentPeriod = out.txType === 'Rental' ? normRentPeriod(out.rentPeriod || raw.rentPeriod || (typeof raw.amount === 'string' ? raw.amount : '')) : '';
@@ -4612,8 +4716,15 @@ function sanitizeImportedRecord(raw){
   if(out.fxRate){ if(amount == null && amountUsd != null) amount = +(amountUsd * out.fxRate).toFixed(2); if(amountUsd == null && amount != null) amountUsd = +(amount / out.fxRate).toFixed(2); }
   out.amount = amount; out.amountUsd = amountUsd; out.marketRent = num(out.marketRent, 0, 1e11);
   if(!out.name || !out.region || !out.area || !out.type) return null;
-  out.id = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-  out.createdAt = new Date().toISOString(); out.updatedAt = new Date().toISOString();
+  // Keep the record's own id, so restoring a backup replaces the same records instead of adding copies
+  const keepId = typeof raw.id === 'string' && /^[A-Za-z0-9_-]{1,120}$/.test(raw.id);
+  out.id = keepId ? raw.id : 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+  out.createdAt = (typeof raw.createdAt === 'string' && !isNaN(Date.parse(raw.createdAt))) ? raw.createdAt : new Date().toISOString();
+  out.updatedAt = new Date().toISOString();
+  // Photos: only links to this project's Firebase Storage are kept
+  if(Array.isArray(raw.photos)) out.photos = raw.photos.filter(ph => ph && typeof ph.url === 'string' && /^https:\/\/firebasestorage\.googleapis\.com\//.test(ph.url) && /^propertyPhotos\//.test(String(ph.path || ''))).slice(0, 12)
+    .map(ph => ({ id: String(ph.id || '').slice(0, 40), path: String(ph.path), url: ph.url, w: Number(ph.w) || null, h: Number(ph.h) || null, by: String(ph.by || '').slice(0, 120), at: String(ph.at || '').slice(0, 30), caption: String(ph.caption || '').slice(0, 120) }));   // a backup without photos leaves existing photos alone
+  if(out.photos && !out.photos.length && raw.photos.length) delete out.photos;   // links not from this project's storage: leave existing photos alone
   return out;
 }
 
@@ -5694,6 +5805,580 @@ vxOpen = async function(){
   if(!canSendReports()){ toast('Only contributors can send valuation reports. Ask an admin to make you a contributor.'); return; }
   return _vxOpenContrib.apply(this, arguments);
 };
+
+</script>
+<script>
+/* =====================================================================
+   Property photos (Firebase Storage)
+   Files:   propertyPhotos/{propertyId}/{photoId}.jpg
+   Record:  photos: [{ id, path, url, w, h, by, at, caption }]
+   Editors and admins add and delete photos; everyone can see them.
+   Photos are shrunk in the browser (longest side 1600 px, JPEG) before upload.
+   ===================================================================== */
+const PHOTO_MAX = 12, PHOTO_SIDE = 1600, PHOTO_QUALITY = 0.82;
+
+function photosOf(p){ return Array.isArray(p && p.photos) ? p.photos.filter(x => x && x.url) : []; }
+
+async function shrinkImage(file){
+  const img = await new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { URL.revokeObjectURL(url); res(im); };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error(file.name + ' is not a picture this browser can open')); };
+    im.src = url;
+  });
+  const k = Math.min(1, PHOTO_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+  const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', PHOTO_QUALITY));
+  if(!blob) throw new Error('Could not prepare ' + file.name);
+  return { blob, w, h };
+}
+
+function addPhotos(id){
+  if(!canEdit()){ toast('Editor or admin required'); return; }
+  if(!window.FB || !window.FB.storage){ toast('Photo storage is not ready yet. Try again in a moment.'); return; }
+  const p = props.find(x => x.id === id); if(!p) return;
+  const room = PHOTO_MAX - photosOf(p).length;
+  if(room <= 0){ toast(`A property can have up to ${PHOTO_MAX} photos. Delete one first.`); return; }
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true;
+  inp.onchange = async () => {
+    const files = [...inp.files].slice(0, room);
+    if(inp.files.length > room) toast(`Only the first ${room} photo(s) will be added (limit ${PHOTO_MAX}).`);
+    const added = []; let failed = 0;
+    for(let i = 0; i < files.length; i++){
+      toast(`Uploading photo ${i + 1} of ${files.length}…`);
+      try {
+        const { blob, w, h } = await shrinkImage(files[i]);
+        const pid = 'ph_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const path = `propertyPhotos/${id}/${pid}.jpg`;
+        const r = window.FB.sRef(window.FB.storage, path);
+        await window.FB.uploadBytes(r, blob, { contentType: 'image/jpeg', customMetadata: { propertyId: id, uploadedBy: currentUser ? currentUser.email : '' } });
+        const url = await window.FB.getDownloadURL(r);
+        added.push({ id: pid, path, url, w, h, by: currentUser ? currentUser.email : '', at: new Date().toISOString(), caption: '' });
+      } catch(e){ failed++; console.warn('Photo upload failed', e); }
+    }
+    if(added.length){
+      const now = props.find(x => x.id === id) || p;
+      try {
+        await window.FB.updateDoc(window.FB.doc(window.FB.db, 'properties', id), { photos: photosOf(now).concat(added), updatedAt: new Date().toISOString(), updatedBy: currentUser ? currentUser.email : '' });
+      } catch(e){ toast('Photos uploaded but not linked to the record: ' + e.message); return; }
+    }
+    toast(added.length ? `✓ Added ${added.length} photo(s)` + (failed ? `, ${failed} failed` : '') : 'No photos were added' + (failed ? ` (${failed} failed)` : ''));
+    setTimeout(() => { if(currentId === id) openInspector(id); }, 400);
+  };
+  inp.click();
+}
+
+async function deletePhoto(id, pid){
+  if(!canEdit()){ toast('Editor or admin required'); return; }
+  const p = props.find(x => x.id === id); if(!p) return;
+  const ph = photosOf(p).find(x => x.id === pid); if(!ph) return;
+  if(!confirm('Delete this photo? This cannot be undone.')) return;
+  try {
+    await window.FB.updateDoc(window.FB.doc(window.FB.db, 'properties', id), { photos: photosOf(p).filter(x => x.id !== pid), updatedAt: new Date().toISOString(), updatedBy: currentUser ? currentUser.email : '' });
+    if(ph.path) try { await window.FB.deleteObject(window.FB.sRef(window.FB.storage, ph.path)); } catch(e){ console.warn('Photo file not removed', e); }
+    toast('Photo deleted'); closePhotoViewer();
+    setTimeout(() => { if(currentId === id) openInspector(id); }, 300);
+  } catch(e){ toast('Failed: ' + e.message); }
+}
+
+async function captionPhoto(id, pid){
+  if(!canEdit()) return;
+  const p = props.find(x => x.id === id); if(!p) return;
+  const list = photosOf(p), ph = list.find(x => x.id === pid); if(!ph) return;
+  const cap = prompt('Caption for this photo (for example "Front view", "Kitchen"):', ph.caption || '');
+  if(cap == null) return;
+  ph.caption = cap.trim().slice(0, 120);
+  try { await window.FB.updateDoc(window.FB.doc(window.FB.db, 'properties', id), { photos: list, updatedAt: new Date().toISOString(), updatedBy: currentUser ? currentUser.email : '' }); toast('Caption saved'); openPhotoViewer(id, list.indexOf(ph)); }
+  catch(e){ toast('Failed: ' + e.message); }
+}
+
+/* ---------- Viewer (full-size, with previous and next) ---------- */
+let photoView = null;
+function openPhotoViewer(id, i){
+  const p = props.find(x => x.id === id); const list = photosOf(p); if(!list.length) return;
+  i = (i + list.length) % list.length; photoView = { id, i };
+  const ph = list[i];
+  let el = document.getElementById('photoViewer');
+  if(!el){ el = document.createElement('div'); el.id = 'photoViewer'; el.onclick = e => { if(e.target === el) closePhotoViewer(); }; document.body.appendChild(el); }
+  el.innerHTML = `
+    <div class="pv-box">
+      <img src="${escapeHtml(ph.url)}" alt="${escapeHtml(ph.caption || p.name || 'Property photo')}">
+      <div class="pv-bar">
+        <span>${escapeHtml(ph.caption || '')} <small>${i + 1} of ${list.length}${ph.at ? ' · added ' + escapeHtml(ph.at.slice(0, 10)) : ''}</small></span>
+        <span>
+          ${list.length > 1 ? `<button onclick="openPhotoViewer('${id}',${i - 1})" title="Previous photo">‹</button><button onclick="openPhotoViewer('${id}',${i + 1})" title="Next photo">›</button>` : ''}
+          ${canEdit() ? `<button onclick="captionPhoto('${id}','${ph.id}')" title="Add or change the caption">✏️ Caption</button><button onclick="deletePhoto('${id}','${ph.id}')" title="Delete this photo">🗑 Delete</button>` : ''}
+          <a href="${escapeHtml(ph.url)}" target="_blank" rel="noopener noreferrer" title="Open the full-size photo in a new tab">↗</a>
+          <button onclick="closePhotoViewer()" title="Close">✕</button>
+        </span>
+      </div>
+    </div>`;
+  el.classList.add('open');
+}
+function closePhotoViewer(){ const el = document.getElementById('photoViewer'); if(el) el.classList.remove('open'); photoView = null; }
+document.addEventListener('keydown', e => {
+  if(!photoView) return;
+  if(e.key === 'Escape') closePhotoViewer();
+  else if(e.key === 'ArrowRight') openPhotoViewer(photoView.id, photoView.i + 1);
+  else if(e.key === 'ArrowLeft') openPhotoViewer(photoView.id, photoView.i - 1);
+});
+
+/* ---------- Photo strip at the top of the record panel ---------- */
+function photoStripHtml(p){
+  const list = photosOf(p);
+  if(!list.length && !canEdit()) return '';
+  return `<div class="photo-strip">
+    ${list.map((ph, i) => `<img src="${escapeHtml(ph.url)}" loading="lazy" alt="${escapeHtml(ph.caption || 'Photo ' + (i + 1))}" title="${escapeHtml(ph.caption || 'Click to enlarge')}" onclick="openPhotoViewer('${p.id}',${i})">`).join('')}
+    ${canEdit() && list.length < PHOTO_MAX ? `<button type="button" class="photo-add" onclick="addPhotos('${p.id}')" data-tip="Add pictures of this property. They are shrunk before upload, and up to ${PHOTO_MAX} are allowed.">📷<br>Add photos</button>` : ''}
+  </div>`;
+}
+const _openInspPhotos = openInspector;
+openInspector = function(id){
+  _openInspPhotos(id);
+  const p = props.find(x => x.id === id), body = document.getElementById('inspBody');
+  if(p && body) body.insertAdjacentHTML('afterbegin', photoStripHtml(p));
+};
+
+/* ---------- Deleting a property also removes its photo files ---------- */
+window.addEventListener('fb-ready', () => {
+  const dd = window.FB.deleteDoc;
+  window.FB.deleteDoc = async ref => {
+    const m = /^properties\/(.+)$/.exec(ref && ref.path || '');
+    const p = m && props.find(x => x.id === m[1]);
+    const res = await dd(ref);
+    if(p && window.FB.storage) for(const ph of photosOf(p)) if(ph.path) try { await window.FB.deleteObject(window.FB.sRef(window.FB.storage, ph.path)); } catch(e){}
+    return res;
+  };
+});
+
+/* ---------- Restore (JSON): say how many records are replaced and how many are new ---------- */
+async function importJSON(){
+  if(!isAdmin){ toast('Admin required'); return; }
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json,application/json';
+  input.onchange = e => {
+    const file = e.target.files[0]; if(!file) return;
+    const r = new FileReader();
+    r.onload = async ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if(!Array.isArray(data)) throw new Error('Not an array');
+        const cleaned = data.map(sanitizeImportedRecord).filter(Boolean);
+        if(!cleaned.length){ toast('No valid properties'); return; }
+        const have = new Set(props.map(p => p.id));
+        const replace = cleaned.filter(x => have.has(x.id)).length, add = cleaned.length - replace;
+        const skipped = data.length - cleaned.length;
+        if(!confirm(`Restore ${cleaned.length} properties?\n\n• ${replace} will replace the record with the same ID already in the database\n• ${add} will be added as new records` + (skipped ? `\n• ${skipped} skipped (missing name, type, region or neighbourhood)` : '') + (add && !replace && props.length ? '\n\nNone of these IDs are in the database yet. If this data is already on the map under other IDs, you will get duplicates.' : ''))) return;
+        let done = 0, failed = 0;
+        for(const rec of cleaned){
+          try { await window.FB.setDoc(window.FB.doc(window.FB.db, 'properties', rec.id), rec, { merge: true }); done++; }
+          catch(err){ failed++; console.warn('Restore failed for', rec.id, err.message); }
+          if(done % 25 === 0) toast(`Restoring… ${done} of ${cleaned.length}`);
+        }
+        toast(`✓ Restored ${done}` + (failed ? `, ${failed} failed` : ''));
+      } catch(err){ toast('Restore failed: ' + err.message); }
+    };
+    r.readAsText(file);
+  };
+  input.click();
+}
+
+</script>
+<script>
+/* =====================================================================
+   Map layers, filters, colour-by, list view and summary
+   - Layers live in Firestore `layers/{id}` ({ name, color, order, createdAt, createdBy })
+   - A property belongs to one layer through `layerId` ('' = Main data)
+   - Admins create, rename, recolour and delete layers and move properties
+   - Everyone can show/hide layers, filter, colour pins and use the list
+   ===================================================================== */
+const VIEW_KEY = 'mdv_view_v1';
+const LAYER_COLORS = ['#1a73e8', '#e8710a', '#0f9d58', '#d93025', '#9334e6', '#00897b', '#f9ab00', '#5f6368', '#c2185b', '#3949ab'];
+const TYPE_COLORS = { Residential: '#1a73e8', Commercial: '#e8710a', Industrial: '#5d4037', 'Mixed Use': '#9334e6', Land: '#0f9d58' };
+const DT_COLORS = { 'Actual Transaction': '#0f9d58', 'Asking Price': '#f9ab00', 'Valuation Opinion': '#1a73e8' };
+const PRICE_STEPS = ['#c6dbef', '#9ecae1', '#6baed6', '#3182bd', '#08519c'];
+const NO_DATA = '#9aa0a6', MAIN_LAYER_COLOR = '#455a64';
+
+let mapLayers = [];
+let pinLayer = null, pinLayerClustered = null;
+let legendPick = null;          // { key, value } picked by clicking the legend
+let priceCuts = null;
+let view = (() => {
+  const d = { colorBy: 'tx', hidden: [], cluster: true, tab: 'map', sort: 'date', f: { tx: '', types: [], dataType: '', yearFrom: '', yearTo: '', priceMin: '', priceMax: '', bedsMin: '', photos: false } };
+  try { const v = JSON.parse(localStorage.getItem(VIEW_KEY) || '{}'); return Object.assign(d, v, { f: Object.assign(d.f, v.f || {}) }); } catch(e){ return d; }
+})();
+function saveView(){ try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)); } catch(e){} }
+
+/* ---------- layers in Firestore ---------- */
+window.addEventListener('fb-ready', () => {
+  const { db, collection, onSnapshot } = window.FB;
+  onSnapshot(collection(db, 'layers'), snap => {
+    mapLayers = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.name).localeCompare(b.name));
+    refresh();
+  }, err => console.warn('Layers not loaded:', err.message));
+});
+function layerOf(p){ return p.layerId && mapLayers.some(l => l.id === p.layerId) ? p.layerId : ''; }
+function layerName(id){ const l = mapLayers.find(x => x.id === id); return l ? l.name : 'Main data'; }
+function layerColor(id){ const l = mapLayers.find(x => x.id === id); return l ? (l.color || LAYER_COLORS[0]) : MAIN_LAYER_COLOR; }
+
+async function createLayer(){
+  if(!isAdmin){ toast('Admin required'); return; }
+  const name = (prompt('Name of the new layer (for example "Sales 2025", "Kumasi offices", "Client X comparables"):') || '').trim().slice(0, 60);
+  if(!name) return;
+  if(mapLayers.some(l => l.name.toLowerCase() === name.toLowerCase())){ toast('A layer with that name already exists'); return; }
+  const id = 'ly_' + Date.now().toString(36);
+  try {
+    await window.FB.setDoc(window.FB.doc(window.FB.db, 'layers', id), { name, color: LAYER_COLORS[mapLayers.length % LAYER_COLORS.length], order: mapLayers.length + 1, createdAt: new Date().toISOString(), createdBy: currentUser ? currentUser.email : '' });
+    toast(`✓ Layer "${name}" created. Use its ⋯ menu to add the properties shown on the map.`);
+  } catch(e){ toast('Failed: ' + e.message); }
+}
+async function renameLayer(id){
+  const l = mapLayers.find(x => x.id === id); if(!l || !isAdmin) return;
+  const name = (prompt('New name for this layer:', l.name) || '').trim().slice(0, 60);
+  if(!name || name === l.name) return;
+  try { await window.FB.updateDoc(window.FB.doc(window.FB.db, 'layers', id), { name }); toast('Layer renamed'); } catch(e){ toast('Failed: ' + e.message); }
+}
+async function recolourLayer(id, color){
+  if(!isAdmin) return;
+  try { await window.FB.updateDoc(window.FB.doc(window.FB.db, 'layers', id), { color }); } catch(e){ toast('Failed: ' + e.message); }
+}
+async function moveLayer(id, dir){
+  const i = mapLayers.findIndex(x => x.id === id), j = i + dir;
+  if(i < 0 || j < 0 || j >= mapLayers.length || !isAdmin) return;
+  const a = mapLayers[i], b = mapLayers[j];
+  try {
+    await window.FB.updateDoc(window.FB.doc(window.FB.db, 'layers', a.id), { order: j + 1 });
+    await window.FB.updateDoc(window.FB.doc(window.FB.db, 'layers', b.id), { order: i + 1 });
+  } catch(e){ toast('Failed: ' + e.message); }
+}
+async function setLayerFor(list, layerId, label){
+  if(!isAdmin){ toast('Admin required'); return; }
+  list = list.filter(p => layerOf(p) !== layerId);
+  if(!list.length){ toast('Nothing to move'); return; }
+  if(list.length > 1 && !confirm(`${label}\n\n${list.length} propert${list.length === 1 ? 'y' : 'ies'} will be moved to "${layerName(layerId)}".`)) return;
+  let done = 0, failed = 0; const now = new Date().toISOString();
+  for(const p of list){
+    try { await window.FB.updateDoc(window.FB.doc(window.FB.db, 'properties', p.id), { layerId, updatedAt: now, updatedBy: currentUser ? currentUser.email : '' }); done++; }
+    catch(e){ failed++; }
+    if(done % 25 === 0 && list.length > 25) toast(`Moving… ${done} of ${list.length}`);
+  }
+  toast(`✓ Moved ${done} to "${layerName(layerId)}"` + (failed ? `, ${failed} failed` : ''));
+}
+function addShownToLayer(id){ closeLayerMenus(); setLayerFor(getVisible(), id, 'Add every property now shown on the map (after filters and search) to this layer?'); }
+async function deleteLayer(id){
+  const l = mapLayers.find(x => x.id === id); if(!l || !isAdmin) return;
+  const inIt = props.filter(p => p.layerId === id);
+  if(!confirm(`Delete the layer "${l.name}"?\n\n${inIt.length} propert${inIt.length === 1 ? 'y goes' : 'ies go'} back to Main data. No property is deleted.`)) return;
+  try {
+    for(const p of inIt) await window.FB.updateDoc(window.FB.doc(window.FB.db, 'properties', p.id), { layerId: '', updatedAt: new Date().toISOString(), updatedBy: currentUser ? currentUser.email : '' });
+    await window.FB.deleteDoc(window.FB.doc(window.FB.db, 'layers', id));
+    view.hidden = view.hidden.filter(x => x !== id); saveView();
+    toast('Layer deleted');
+  } catch(e){ toast('Failed: ' + e.message); }
+}
+function toggleLayerVisible(id, on){
+  view.hidden = view.hidden.filter(x => x !== id);
+  if(!on) view.hidden.push(id);
+  saveView(); refresh();
+}
+function soloLayer(id){
+  const all = [''].concat(mapLayers.map(l => l.id));
+  const onlyThis = all.every(x => x === id ? !view.hidden.includes(x) : view.hidden.includes(x));
+  view.hidden = onlyThis ? [] : all.filter(x => x !== id);
+  saveView(); refresh();
+  if(!onlyThis) zoomTo(props.filter(p => layerOf(p) === id));
+}
+function closeLayerMenus(){ document.querySelectorAll('.ly-menu.open').forEach(m => m.classList.remove('open')); }
+function toggleLayerMenu(id, ev){
+  ev.stopPropagation();
+  const m = document.getElementById('lym_' + id), was = m.classList.contains('open');
+  closeLayerMenus(); if(!was) m.classList.add('open');
+}
+document.addEventListener('click', e => { if(!e.target.closest('.ly-menu')) closeLayerMenus(); });
+
+/* ---------- filters ---------- */
+function yearOf(p){ return p.txDate ? Number(String(p.txDate).slice(0, 4)) : null; }
+function passesFilters(p){
+  const f = view.f;
+  if(f.tx && p.txType !== f.tx) return false;
+  if(f.types.length && !f.types.includes(p.type)) return false;
+  if(f.dataType && (p.dataType || '') !== (f.dataType === '(not set)' ? '' : f.dataType)) return false;
+  const y = yearOf(p);
+  if(f.yearFrom && (!y || y < Number(f.yearFrom))) return false;
+  if(f.yearTo && (!y || y > Number(f.yearTo))) return false;
+  if(f.priceMin || f.priceMax){
+    const v = ghsValue(p); if(v == null) return false;
+    if(f.priceMin && v < Number(f.priceMin)) return false;
+    if(f.priceMax && v > Number(f.priceMax)) return false;
+  }
+  if(f.bedsMin && !(Number(p.bed) >= Number(f.bedsMin))) return false;
+  if(f.photos && !(Array.isArray(p.photos) && p.photos.length)) return false;
+  return true;
+}
+function activeFilterCount(){
+  const f = view.f;
+  return [f.tx, f.types.length, f.dataType, f.yearFrom, f.yearTo, f.priceMin, f.priceMax, f.bedsMin, f.photos].filter(Boolean).length + (legendPick ? 1 : 0);
+}
+function setFilter(key, value){ view.f[key] = value; saveView(); refresh(); }
+function toggleTypeFilter(t){ const s = new Set(view.f.types); s.has(t) ? s.delete(t) : s.add(t); view.f.types = [...s]; saveView(); refresh(); }
+function clearFilters(){
+  view.f = { tx: '', types: [], dataType: '', yearFrom: '', yearTo: '', priceMin: '', priceMax: '', bedsMin: '', photos: false };
+  legendPick = null; filters.tx = null; filters.region = null;
+  document.getElementById('searchBox').value = '';
+  saveView(); renderFilterControls(); refresh();
+}
+
+getVisible = function(){
+  const q = document.getElementById('searchBox').value.toLowerCase().trim();
+  return props.filter(p => {
+    if(view.hidden.includes(layerOf(p))) return false;
+    if(!passesFilters(p)) return false;
+    if(legendPick && colorKey(p) !== legendPick) return false;
+    if(q){
+      const hay = [p.name, p.developer, p.area, p.city, p.street, p.gps, p.region, p.desc, p.source, p.dataType, p.type, subOf(p), layerName(layerOf(p)), p.purposeOfValuation, p.basisOfValue, p.methodOfValuation].join(' ').toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+};
+
+/* ---------- colour pins by ---------- */
+const COLOR_BY = { tx: 'Sale or rental', type: 'Property type', region: 'Region', dataType: 'Data type', layer: 'Layer', price: 'Price per sqm (sales)', age: 'Year of the deal' };
+function computePriceCuts(){
+  const vs = props.filter(p => p.txType === 'Sale').map(unitPrice).filter(u => u && u.unit === 'GHS/sqm').map(u => u.v).sort((a, b) => a - b);
+  if(vs.length < 5){ priceCuts = null; return; }
+  priceCuts = [0.2, 0.4, 0.6, 0.8].map(q => vs[Math.floor(q * (vs.length - 1))]);
+}
+function colorKey(p){
+  switch(view.colorBy){
+    case 'type': return p.type || '(not set)';
+    case 'region': return p.region || '(not set)';
+    case 'dataType': return p.dataType || '(not set)';
+    case 'layer': return layerOf(p);
+    case 'age': { const y = yearOf(p); return !y ? '(no date)' : y >= 2025 ? '2025 and later' : y >= 2022 ? '2022–2024' : y >= 2018 ? '2018–2021' : 'Before 2018'; }
+    case 'price': {
+      const u = p.txType === 'Sale' ? unitPrice(p) : null;
+      if(!u || u.unit !== 'GHS/sqm' || !priceCuts) return '(no price per sqm)';
+      const i = priceCuts.findIndex(c => u.v <= c); return 'q' + (i < 0 ? 4 : i);
+    }
+    default: return p.txType || '(not set)';
+  }
+}
+const AGE_COLORS = { '2025 and later': '#08519c', '2022–2024': '#3182bd', '2018–2021': '#6baed6', 'Before 2018': '#bdd7e7', '(no date)': NO_DATA };
+function colorForKey(k){
+  switch(view.colorBy){
+    case 'type': return TYPE_COLORS[k] || NO_DATA;
+    case 'region': { const i = REGIONS.indexOf(k); return i >= 0 ? REGION_PALETTE[i % REGION_PALETTE.length] : NO_DATA; }
+    case 'dataType': return DT_COLORS[k] || NO_DATA;
+    case 'layer': return layerColor(k);
+    case 'age': return AGE_COLORS[k] || NO_DATA;
+    case 'price': return k[0] === 'q' ? PRICE_STEPS[Number(k[1])] : NO_DATA;
+    default: return TX_COLORS[k] || NO_DATA;
+  }
+}
+function keyLabel(k){
+  if(view.colorBy === 'layer') return layerName(k);
+  if(view.colorBy === 'price' && k[0] === 'q' && priceCuts){
+    const i = Number(k[1]), lo = i === 0 ? null : priceCuts[i - 1], hi = i === 4 ? null : priceCuts[i];
+    return lo == null ? `Up to ${fmt0(hi)} GHS/sqm` : hi == null ? `Over ${fmt0(lo)} GHS/sqm` : `${fmt0(lo)} – ${fmt0(hi)} GHS/sqm`;
+  }
+  return k;
+}
+markerColor = function(p){ return colorForKey(colorKey(p)); };
+function setColorBy(v){ view.colorBy = v; legendPick = null; saveView(); refresh(); }
+function pickLegend(k){ legendPick = legendPick === k ? null : k; refresh(); }
+
+/* ---------- drawing ---------- */
+function zoomTo(list){
+  const pts = list.filter(p => p.lat != null && p.lng != null).map(p => [p.lat, p.lng]);
+  if(!pts.length){ toast('No pins to show'); return; }
+  if(pts.length === 1) map.setView(pts[0], 16); else map.fitBounds(L.latLngBounds(pts).pad(0.15));
+}
+function makePinLayer(){
+  if(pinLayer) map.removeLayer(pinLayer);
+  pinLayerClustered = !!(view.cluster && L.markerClusterGroup);
+  pinLayer = pinLayerClustered
+    ? L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 45, spiderfyOnMaxZoom: true, disableClusteringAtZoom: 17, chunkedLoading: true })
+    : L.layerGroup();
+  pinLayer.addTo(map);
+}
+function popupHtml(p){
+  const v = ghsValue(p), u = unitPrice(p);
+  const price = v != null ? 'GHS ' + fmt0(v) + (p.txType === 'Rental' && p.rentPeriod ? ' ' + RENT_PERIOD_LABEL[p.rentPeriod] : '') : (p.amountUsd ? 'USD ' + fmt0(p.amountUsd) : 'No price');
+  const ph = Array.isArray(p.photos) && p.photos[0] ? `<img src="${escapeHtml(p.photos[0].url)}" style="width:100%;height:96px;object-fit:cover;border-radius:6px;margin-bottom:6px">` : '';
+  return `<div class="pop">${ph}<b>${escapeHtml(p.name || 'Property')}</b><div class="pop-sub">${escapeHtml([p.type, subOf(p)].filter(Boolean).join(' · '))}${p.bed ? ' · ' + p.bed + ' bed' : ''}</div>
+    <div class="pop-sub">${escapeHtml([p.area, p.region].filter(Boolean).join(', '))}</div>
+    <div class="pop-price">${p.txType === 'Rental' ? 'Rent' : 'Sale'}: ${price}${u ? `<small> · ${fmt0(u.v)} ${u.unit}</small>` : ''}</div>
+    <div class="pop-sub">${escapeHtml(p.txDate || 'No date')}${p.dataType ? ' · ' + escapeHtml(p.dataType) : ''}</div>
+    <button class="pop-btn" onclick="openInspector('${p.id}')">Open details</button></div>`;
+}
+refresh = function(){
+  if(!map) return;
+  if(!pinLayer || pinLayerClustered !== !!(view.cluster && L.markerClusterGroup)) makePinLayer();
+  if(markerLayer) markerLayer.clearLayers();
+  computePriceCuts();
+  const visible = getVisible();
+  pinLayer.clearLayers();
+  const markers = [];
+  for(const p of visible){
+    if(p.lat == null || p.lng == null) continue;
+    const m = L.marker([p.lat, p.lng], { icon: pinIcon(markerColor(p)) });
+    m.bindPopup(() => popupHtml(p), { maxWidth: 260, minWidth: 220 });
+    m.bindTooltip(escapeHtml(p.name || ''), { direction: 'top', offset: [0, -30] });
+    markers.push(m);
+  }
+  if(pinLayer.addLayers) pinLayer.addLayers(markers); else markers.forEach(m => pinLayer.addLayer(m));
+  renderLegends(); renderStats(visible); renderLayerList(); renderFilterBadge();
+  if(view.tab === 'list') renderList(visible);
+  updatePermissions();
+};
+function setCluster(on){ view.cluster = on; saveView(); makePinLayer(); refresh(); }
+
+/* ---------- sidebar ---------- */
+renderLegends = function(){
+  const box = document.getElementById('legendBox'); if(!box) return;
+  const counts = new Map();
+  for(const p of props){ if(view.hidden.includes(layerOf(p)) || !passesFilters(p)) continue; const k = colorKey(p); counts.set(k, (counts.get(k) || 0) + 1); }
+  let keys = [...counts.keys()];
+  const order = { tx: Object.keys(TX_COLORS), type: ALL_TYPES, dataType: Object.keys(DT_COLORS), region: REGIONS, age: Object.keys(AGE_COLORS), price: ['q0', 'q1', 'q2', 'q3', 'q4'], layer: [''].concat(mapLayers.map(l => l.id)) }[view.colorBy] || [];
+  keys.sort((a, b) => (order.indexOf(a) < 0 ? 99 : order.indexOf(a)) - (order.indexOf(b) < 0 ? 99 : order.indexOf(b)) || String(a).localeCompare(b));
+  box.innerHTML = keys.map(k => `<div class="legend-item ${legendPick && legendPick !== k ? 'dim' : ''}" onclick="pickLegend(${escapeHtml(JSON.stringify(k))})" title="Click to show only these; click again to show all">
+      <span class="pin" style="background:${colorForKey(k)}"></span><span class="label">${escapeHtml(keyLabel(k))}</span><span class="count">${counts.get(k)}</span>${legendPick === k ? '<span class="clear">clear</span>' : ''}</div>`).join('')
+    || '<div class="sb-empty">Nothing matches the filters</div>';
+  if(view.colorBy === 'price' && !priceCuts) box.insertAdjacentHTML('afterbegin', '<div class="sb-empty">Needs at least 5 sales with a floor area</div>');
+};
+function renderLayerList(){
+  const box = document.getElementById('layerList'); if(!box) return;
+  const counts = new Map(); props.forEach(p => { const k = layerOf(p); counts.set(k, (counts.get(k) || 0) + 1); });
+  const row = (id, name, color, i) => {
+    const on = !view.hidden.includes(id), isMain = id === '';
+    return `<div class="ly-row">
+      <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleLayerVisible('${id}', this.checked)" title="Show or hide this layer">
+      <span class="ly-dot" style="background:${color}"></span>
+      <span class="ly-name" onclick="soloLayer('${id}')" title="Click to show only this layer and zoom to it; click again to show all">${escapeHtml(name)}</span>
+      <span class="count">${counts.get(id) || 0}</span>
+      ${isAdmin ? `<span class="ly-menu"><button class="ly-more" onclick="toggleLayerMenu('${id || 'main'}', event)" title="Layer options">⋯</button>
+        <div class="ly-pop" id="lym_${id || 'main'}" onclick="event.stopPropagation()">
+          <button onclick="addShownToLayer('${id}')">➕ Move the properties shown on the map here</button>
+          ${isMain ? '' : `<button onclick="closeLayerMenus();renameLayer('${id}')">✏️ Rename</button>
+          <label class="ly-color">🎨 Colour <input type="color" value="${color}" onchange="recolourLayer('${id}', this.value)"></label>
+          <button onclick="closeLayerMenus();moveLayer('${id}',-1)" ${i === 0 ? 'disabled' : ''}>⬆ Move up</button><button onclick="closeLayerMenus();moveLayer('${id}',1)" ${i === mapLayers.length - 1 ? 'disabled' : ''}>⬇ Move down</button>
+          <button class="danger" onclick="closeLayerMenus();deleteLayer('${id}')">🗑 Delete layer</button>`}
+        </div></span>` : ''}
+    </div>`;
+  };
+  box.innerHTML = row('', 'Main data', MAIN_LAYER_COLOR, -1) + mapLayers.map((l, i) => row(l.id, l.name, l.color || LAYER_COLORS[0], i)).join('');
+}
+function renderFilterControls(){
+  const f = view.f, box = document.getElementById('filterBox'); if(!box) return;
+  const years = props.map(yearOf).filter(Boolean); const yMin = years.length ? Math.min(...years) : 2000, yMax = years.length ? Math.max(...years) : new Date().getFullYear();
+  box.innerHTML = `
+    <div class="seg">${['', 'Sale', 'Rental'].map(v => `<button class="${f.tx === v ? 'on' : ''}" onclick="setFilter('tx','${v}');renderFilterControls()">${v || 'All'}</button>`).join('')}</div>
+    <div class="chips">${ALL_TYPES.map(t => `<button class="chip ${f.types.includes(t) ? 'on' : ''}" onclick="toggleTypeFilter('${t}');renderFilterControls()">${t}</button>`).join('')}</div>
+    <div class="f-grid">
+      <label>Data type<select onchange="setFilter('dataType', this.value)"><option value="">Any</option>${['Actual Transaction', 'Asking Price', 'Valuation Opinion', '(not set)'].map(v => `<option ${f.dataType === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+      <label>Min bedrooms<input type="number" min="0" max="20" value="${escapeHtml(f.bedsMin)}" onchange="setFilter('bedsMin', this.value)"></label>
+      <label>Year from<input type="number" min="1990" max="2100" placeholder="${yMin}" value="${escapeHtml(f.yearFrom)}" onchange="setFilter('yearFrom', this.value)"></label>
+      <label>Year to<input type="number" min="1990" max="2100" placeholder="${yMax}" value="${escapeHtml(f.yearTo)}" onchange="setFilter('yearTo', this.value)"></label>
+      <label>Min price (GHS)<input type="number" min="0" value="${escapeHtml(f.priceMin)}" onchange="setFilter('priceMin', this.value)"></label>
+      <label>Max price (GHS)<input type="number" min="0" value="${escapeHtml(f.priceMax)}" onchange="setFilter('priceMax', this.value)"></label>
+    </div>
+    <label class="f-check"><input type="checkbox" ${f.photos ? 'checked' : ''} onchange="setFilter('photos', this.checked)"> Only properties with photos</label>`;
+}
+function renderFilterBadge(){
+  const n = activeFilterCount(), b = document.getElementById('filterCount');
+  if(b){ b.textContent = n ? n + ' on' : ''; b.style.display = n ? '' : 'none'; }
+  const c = document.getElementById('clearFiltersBtn'); if(c) c.style.display = (n || document.getElementById('searchBox').value) ? '' : 'none';
+}
+renderStats = function(visible){
+  document.getElementById('stats').textContent = `${props.length} properties · ${visible.length} shown`;
+  const box = document.getElementById('shownSummary'); if(!box) return;
+  const sales = visible.filter(p => p.txType === 'Sale'), rents = visible.filter(p => p.txType === 'Rental');
+  const sqm = list => median(list.map(unitPrice).filter(u => u && /sqm/.test(u.unit)).map(u => u.v));
+  const acre = median(sales.filter(p => p.type === 'Land').map(unitPrice).filter(u => u && /acre/.test(u.unit)).map(u => u.v));
+  const noPin = visible.filter(p => p.lat == null).length;
+  box.innerHTML = `
+    <div class="sum-big"><b>${visible.length}</b> shown <small>of ${props.length}</small> <button class="sum-zoom" onclick="zoomTo(getVisible())" title="Zoom the map to the properties shown">🔍 Zoom to these</button></div>
+    <div class="sum-grid">
+      <div><span>${sales.length}</span>sales</div><div><span>${rents.length}</span>rentals</div>
+      <div title="Median sale price per square metre of floor area"><span>${fmt0(sqm(sales.filter(p => p.type !== 'Land')))}</span>GHS/sqm sale</div>
+      <div title="Median yearly rent per square metre (monthly rents × 12)"><span>${fmt0(sqm(rents))}</span>GHS/sqm/yr rent</div>
+      ${acre != null ? `<div title="Median land price per acre"><span>${fmt0(acre)}</span>GHS/acre land</div>` : ''}
+    </div>
+    ${noPin ? `<div class="sum-note">${noPin} of these have no map pin</div>` : ''}`;
+};
+
+/* ---------- list view ---------- */
+function setTab(t){
+  view.tab = t; saveView();
+  document.querySelectorAll('.sb-tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  document.getElementById('sbMapPane').hidden = t !== 'map';
+  document.getElementById('sbListPane').hidden = t !== 'list';
+  if(t === 'list') renderList(getVisible());
+}
+function setSort(v){ view.sort = v; saveView(); renderList(getVisible()); }
+function renderList(visible){
+  const box = document.getElementById('listBody'); if(!box) return;
+  const by = { date: (a, b) => String(b.txDate || '').localeCompare(String(a.txDate || '')), high: (a, b) => (ghsValue(b) ?? -1) - (ghsValue(a) ?? -1), low: (a, b) => (ghsValue(a) ?? 1e15) - (ghsValue(b) ?? 1e15), name: (a, b) => String(a.name).localeCompare(String(b.name)), area: (a, b) => String(a.area).localeCompare(String(b.area)) }[view.sort] || (() => 0);
+  const list = [...visible].sort(by);
+  document.getElementById('listSort').value = view.sort;
+  box.innerHTML = list.slice(0, 300).map(p => {
+    const v = ghsValue(p);
+    return `<div class="li" onclick="listOpen('${p.id}')"><span class="ly-dot" style="background:${markerColor(p)}"></span>
+      <div class="li-main"><div class="li-name">${escapeHtml(p.name || 'Property')}${Array.isArray(p.photos) && p.photos.length ? ' 📷' : ''}</div>
+      <div class="li-sub">${escapeHtml([p.area, [p.type, subOf(p)].filter(Boolean).join(' · ')].filter(Boolean).join(' — '))}</div></div>
+      <div class="li-right"><div>${v != null ? fmt0(v) : p.amountUsd ? '$' + fmt0(p.amountUsd) : '–'}</div><small>${p.txType === 'Rental' ? 'rent' : 'sale'} · ${escapeHtml(String(p.txDate || '').slice(0, 7) || 'no date')}</small></div></div>`;
+  }).join('') + (list.length > 300 ? `<div class="sb-empty">Showing 300 of ${list.length}. Use the filters or search to narrow down.</div>` : '') + (!list.length ? '<div class="sb-empty">Nothing matches the filters</div>' : '');
+}
+function listOpen(id){
+  const p = props.find(x => x.id === id); if(!p) return;
+  if(p.lat != null) map.setView([p.lat, p.lng], Math.max(map.getZoom(), 16));
+  openInspector(id);
+}
+
+/* ---------- record panel: which layer ---------- */
+const _openInspLayers = openInspector;
+openInspector = function(id){
+  _openInspLayers(id);
+  const p = props.find(x => x.id === id), body = document.getElementById('inspBody'); if(!p || !body) return;
+  const cur = layerOf(p);
+  const html = isAdmin
+    ? `<div class="insp-layer">🗂 Layer <select onchange="setLayerFor([props.find(x=>x.id==='${p.id}')], this.value, '')">${[['', 'Main data']].concat(mapLayers.map(l => [l.id, l.name])).map(([v, n]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('')}</select></div>`
+    : (cur ? `<div class="insp-layer">🗂 Layer: <b>${escapeHtml(layerName(cur))}</b></div>` : '');
+  const strip = body.querySelector('.photo-strip');
+  if(strip) strip.insertAdjacentHTML('afterend', html); else body.insertAdjacentHTML('afterbegin', html);
+};
+
+/* ---------- start-up ---------- */
+(function initSidebar(){
+  const sel = document.getElementById('colorBy');
+  if(sel){ sel.innerHTML = Object.entries(COLOR_BY).map(([k, v]) => `<option value="${k}" ${view.colorBy === k ? 'selected' : ''}>${v}</option>`).join(''); }
+  const cl = document.getElementById('clusterChk'); if(cl) cl.checked = view.cluster;
+  renderFilterControls();
+  setTab(view.tab === 'list' ? 'list' : 'map');
+})();
+
+/* ---------- roles: admin, contributor, viewer (editors become admins) ---------- */
+const _renderManageUsersRoles = renderManageUsers;
+renderManageUsers = async function(){
+  const r = await _renderManageUsersRoles.apply(this, arguments);
+  document.querySelectorAll('option[value="editor"]').forEach(o => o.remove());
+  if(!isAdmin) return r;
+  try {
+    const snap = await window.FB.getDocs(window.FB.collection(window.FB.db, 'users'));
+    const editors = snap.docs.filter(d => d.data().role === 'editor');
+    for(const d of editors) await window.FB.updateDoc(window.FB.doc(window.FB.db, 'users', d.id), { role: 'admin', updatedAt: new Date().toISOString(), updatedBy: currentUser.uid });
+    if(editors.length){ toast(`${editors.length} editor(s) changed to admin: the editor role no longer exists`); return _renderManageUsersRoles.apply(this, arguments); }
+  } catch(e){ console.warn('Editor to admin change failed', e); }
+  return r;
+};
+function openLayersPanel(){
+  document.getElementById('sidebar').classList.remove('collapsed');
+  setTab('map');
+  const f = document.getElementById('filterSec'); if(f) f.open = true;
+}
 
 </script>
 </body>
