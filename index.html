@@ -910,6 +910,7 @@ td.red{color:var(--md-err)!important}
   <section class="pg" id="pg-approvals"></section>
   <section class="pg" id="pg-requests"></section>
   <section class="pg" id="pg-mymaps"></section>
+  <section class="pg" id="pg-profile"></section>
 </div>
 <div class="ch-tip" id="chTip"></div>
 
@@ -1196,19 +1197,20 @@ td.red{color:var(--md-err)!important}
           <select id="eVerification"><option value="">Not verified</option><option>Verified: deed or Lands Commission record</option><option>Verified: sale or tenancy agreement seen</option><option>Verified: confirmed by buyer, seller or agent</option><option>Verified: valuation report</option></select>
         </div>
 
-        <div class="section-title" id="valuationSectionTitle" style="display:none">Valuation Opinion Details</div>
+        <div class="section-title" id="valuationSectionTitle" style="display:none">Valuation Parameters</div>
         <div class="full" id="valuationPanel" style="display:none">
-          <div class="field">
-            <label>Valuation Category <span class="required-star">*</span></label>
-            <select id="eValuationSubtype" onchange="onValuationSubtypeChange()">
-              <option value="">— select —</option>
-              <option value="Purpose">A. Purpose of Valuation</option>
-              <option value="Basis">B. Basis of Value</option>
-              <option value="Method">C. Method of Valuation</option>
-            </select>
+          <input type="hidden" id="eValuationSubtype">
+          <div class="field full">
+            <label>Valuation Parameters <span class="required-star">*</span></label>
+            <div class="vp-picks" id="vpPicks">
+              <button type="button" class="vp-pick" data-vp="Purpose" onclick="vpToggle('Purpose')"><span class="msi">flag</span><span><b>Purpose of Valuation</b><small>Why the valuation was done</small></span></button>
+              <button type="button" class="vp-pick" data-vp="Basis" onclick="vpToggle('Basis')"><span class="msi">balance</span><span><b>Basis of Value</b><small>Which value was reported</small></span></button>
+              <button type="button" class="vp-pick" data-vp="Method" onclick="vpToggle('Method')"><span class="msi">calculate</span><span><b>Method of Valuation</b><small>How the value was worked out</small></span></button>
+            </div>
+            <div class="hint-line">Select one or more. The options for each one appear below it.</div>
           </div>
           <div class="field" id="purposeWrapper" style="display:none">
-            <label>A. Purpose of Valuation</label>
+            <label>Purpose of Valuation <span class="required-star">*</span></label>
             <select id="ePurposeOfValuation">
               <option value="">— select —</option>
               <option>Sales &amp; Letting</option>
@@ -1223,7 +1225,7 @@ td.red{color:var(--md-err)!important}
             </select>
           </div>
           <div class="field" id="basisWrapper" style="display:none">
-            <label>B. Basis of Value</label>
+            <label>Basis of Value <span class="required-star">*</span></label>
             <select id="eBasisOfValue" onchange="onBasisChange()">
               <option value="">— select —</option>
               <option>Market Rent</option>
@@ -1235,7 +1237,7 @@ td.red{color:var(--md-err)!important}
             </select>
           </div>
           <div class="field" id="methodWrapper" style="display:none">
-            <label>C. Method of Valuation</label>
+            <label>Method of Valuation <span class="required-star">*</span></label>
             <select id="eMethodOfValuation">
               <option value="">— select —</option>
               <option>Market Comparison</option>
@@ -1453,9 +1455,10 @@ td.red{color:var(--md-err)!important}
 <div class="toast" id="toast"></div>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, GoogleAuthProvider, signInWithPopup }
+  import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, GoogleAuthProvider, signInWithPopup,
+    createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, updateProfile }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getFirestore, doc, getDoc, collection, onSnapshot, getDocs, setDoc, updateDoc, deleteDoc, query, orderBy, where, serverTimestamp, addDoc }
+  import { getFirestore, doc, getDoc, collection, onSnapshot, getDocs, setDoc, updateDoc, deleteDoc, query, orderBy, where, serverTimestamp, addDoc, writeBatch }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
   import { getFunctions, httpsCallable }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
@@ -1483,6 +1486,7 @@ td.red{color:var(--md-err)!important}
     app, auth, db, functions,
     onAuthStateChanged, signInWithEmailAndPassword, signOut,
     GoogleAuthProvider, signInWithPopup,
+    createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, updateProfile, writeBatch,
     doc, getDoc, collection, onSnapshot, getDocs,
     setDoc, updateDoc, deleteDoc, query, orderBy, where, serverTimestamp, addDoc,
     httpsCallable,
@@ -1819,7 +1823,7 @@ function openInspector(id){
   );
   if(p.dataType === 'Valuation Opinion'){
     rows.push(
-      ['Valuation Category', p.dataSubtype || null],
+      ['Valuation Parameters', p.dataSubtype || null],
       ['Purpose of Valuation', p.purposeOfValuation || null],
       ['Basis of Value', p.basisOfValue || null],
       ['Method of Valuation', p.methodOfValuation || null],
@@ -2123,11 +2127,35 @@ function onDataTypeChange(){
     onValuationSubtypeChange();
   }
 }
+/* Valuation parameters: Purpose, Basis and Method can each be picked.
+   The hidden eValuationSubtype keeps the picked ones, e.g. "Purpose, Basis". */
+function vpPicked(){
+  const v = document.getElementById('eValuationSubtype').value;
+  return ['Purpose', 'Basis', 'Method'].filter(k => v.split(/\s*,\s*/).includes(k));
+}
+function vpToggle(k){
+  const on = vpPicked(), i = on.indexOf(k);
+  if(i >= 0){
+    on.splice(i, 1);
+    const sel = { Purpose: 'ePurposeOfValuation', Basis: 'eBasisOfValue', Method: 'eMethodOfValuation' }[k];
+    document.getElementById(sel).value = '';
+    if(k === 'Basis'){ const mr = document.getElementById('eMarketRent'); if(mr) mr.value = ''; }
+  } else on.push(k);
+  document.getElementById('eValuationSubtype').value = ['Purpose', 'Basis', 'Method'].filter(x => on.includes(x)).join(', ');
+  onValuationSubtypeChange();
+}
 function onValuationSubtypeChange(){
-  const sub = document.getElementById('eValuationSubtype').value;
-  document.getElementById('purposeWrapper').style.display = sub === 'Purpose' ? 'flex' : 'none';
-  document.getElementById('basisWrapper').style.display   = sub === 'Basis'   ? 'flex' : 'none';
-  document.getElementById('methodWrapper').style.display  = sub === 'Method'  ? 'flex' : 'none';
+  const g = id => document.getElementById(id);
+  // older records kept only one category: also open any parameter that already has a value
+  const on = vpPicked();
+  if(g('ePurposeOfValuation').value && !on.includes('Purpose')) on.push('Purpose');
+  if(g('eBasisOfValue').value && !on.includes('Basis')) on.push('Basis');
+  if(g('eMethodOfValuation').value && !on.includes('Method')) on.push('Method');
+  g('eValuationSubtype').value = ['Purpose', 'Basis', 'Method'].filter(x => on.includes(x)).join(', ');
+  g('purposeWrapper').style.display = on.includes('Purpose') ? 'flex' : 'none';
+  g('basisWrapper').style.display   = on.includes('Basis')   ? 'flex' : 'none';
+  g('methodWrapper').style.display  = on.includes('Method')  ? 'flex' : 'none';
+  document.querySelectorAll('#vpPicks .vp-pick').forEach(b => { const a = on.includes(b.dataset.vp); b.classList.toggle('on', a); b.setAttribute('aria-pressed', a); });
   onBasisChange();
 }
 function onBasisChange(){
@@ -2432,7 +2460,7 @@ function cdataEscape(s){ return String(s ?? '').replace(/]]>/g, ']]]]><![CDATA[>
 function exportCSV(){
   const data = getVisible();
   if(!data.length){ toast('No properties'); return; }
-  const headers = ['Property Name','Developer','Property Type','Sub-Type','Region','City','Neighbourhood','Street','Ghana Post GPS','Latitude','Longitude','Bedrooms','Bathrooms','Washrooms','Total Floors','Floor Area (sqm)','Land Size (acre)','Land Size (sqm)','Transaction Type','Unexpired Term','Term Unit','Interest','Title Status','Date of Transaction','Arms Length','Amount (GHS)','Amount (USD)','Description','Source of Data','Data Type','Valuation Category','Purpose of Valuation','Basis of Value','Method of Valuation','Market Rent (GHS)','Valuation Notes'];
+  const headers = ['Property Name','Developer','Property Type','Sub-Type','Region','City','Neighbourhood','Street','Ghana Post GPS','Latitude','Longitude','Bedrooms','Bathrooms','Washrooms','Total Floors','Floor Area (sqm)','Land Size (acre)','Land Size (sqm)','Transaction Type','Unexpired Term','Term Unit','Interest','Title Status','Date of Transaction','Arms Length','Amount (GHS)','Amount (USD)','Description','Source of Data','Data Type','Valuation Parameters','Purpose of Valuation','Basis of Value','Method of Valuation','Market Rent (GHS)','Valuation Notes'];
   const rows = data.map(p => [
     p.name,p.developer,p.type,p.type === 'Residential' ? p.resSub : p.comSub,p.region,p.city,p.area,p.street,p.gps,
     p.lat != null ? p.lat.toFixed(7) : '', p.lng != null ? p.lng.toFixed(7) : '',
@@ -2457,7 +2485,7 @@ ${data.map(p => {
       ['Floor Area',fmtFloorArea(p)],['Land Size',fmtLand(p)],['Transaction',p.txType],['Term',fmtTerm(p)],
       ['Interest',p.interest],['Title',p.titleStatus],['Date',p.txDate],['Arms Length',p.arms],
       ['Amount GHS',p.amount],['Amount USD',p.amountUsd],['Source',p.source],['Data Type',p.dataType],
-      ['Valuation Category',p.dataSubtype],['Purpose',p.purposeOfValuation],['Basis',p.basisOfValue],
+      ['Valuation Parameters',p.dataSubtype],['Purpose',p.purposeOfValuation],['Basis',p.basisOfValue],
       ['Method',p.methodOfValuation],['Market Rent',p.marketRent],['Valuation Notes',p.valuationNotes]
     ].filter(([k,v]) => v != null && String(v).trim() !== '').map(([k,v]) => `<b>${escapeXml(k)}:</b> ${escapeXml(v)}`).join('<br/>');
     return `    <Placemark><name>${escapeXml(p.name || 'Untitled')}</name><description><![CDATA[${cdataEscape(descRows)}${p.desc ? '<br/><br/>' + cdataEscape(escapeXml(p.desc)) : ''}]]></description>${coords ? `<Point><coordinates>${coords}</coordinates></Point>` : ''}</Placemark>`;
@@ -2684,27 +2712,42 @@ window.addEventListener('fb-ready', () => {
     toast('Could not load properties: ' + err.message);
   });
 
-  onAuthStateChanged(auth, async (user) => {
+  onAuthStateChanged(auth, (user) => applyAuthUser(user));
+});
+
+/* Loads the signed-in person's role and profile. Called on every sign-in
+   and again after contributor sign-up or a profile change. */
+let myProfile = null;            // the person's users/{uid} document
+let signupPending = false;       // true while the sign-up form is creating the account
+let authSeq = 0;                 // only the latest call may set the role
+async function applyAuthUser(user){
+    const { db, doc, getDoc, setDoc } = window.FB;
+    const seq = ++authSeq;
+    let snap = null;
+    if(user){ try { snap = await getDoc(doc(db, 'users', user.uid)); } catch(e){ console.warn('Role lookup failed:', e); } }
+    if(seq !== authSeq) return;
     currentUser = user || null;
-    isAdmin = false; isEditor = false; isContributor = false; myContributorCode = '';
+    isAdmin = false; isEditor = false; isContributor = false; myContributorCode = ''; myProfile = null; myRoleName = '';
     if(user){
       try {
         const userRef = doc(db, 'users', user.uid);
-        const snap = await getDoc(userRef);
-        if(snap.exists()){
+        if(snap && snap.exists()){
           const role = snap.data().role;
-          isAdmin = role === 'admin' || role === 'editor';   // editors have the same rights as admins for now
+          myProfile = snap.data();
+          isAdmin = role === 'admin' || role === 'editor';   // the old editor role counts as admin
           myRoleName = role;
-          isEditor = role === 'editor';
+          isEditor = false;
           isContributor = role === 'contributor';
-          myContributorCode = snap.data().contributorCode || '';
-        } else {
-          await setDoc(userRef, {
+          myContributorCode = snap.data().refNo || snap.data().contributorCode || '';
+        } else if(snap && !signupPending){
+          myProfile = {
             email: user.email || '',
             displayName: user.displayName || '',
             role: 'viewer',
             createdAt: new Date().toISOString()
-          });
+          };
+          await setDoc(userRef, myProfile);
+          myRoleName = 'viewer';
         }
       } catch(e){ console.warn('Role lookup failed:', e); }
     }
@@ -2714,8 +2757,8 @@ window.addEventListener('fb-ready', () => {
     /* PART 2: attach / detach report subscriptions based on role */
     if(typeof refreshReportSubscriptions === 'function') refreshReportSubscriptions();
     if(isAdmin && !seedAttempted){ setTimeout(() => seedFirestoreIfEmpty(), 600); }
-  });
-});
+    if(typeof afterAuthChange === 'function') afterAuthChange();
+}
 
 /* =====================================================
    SEED (first admin only)
@@ -3493,7 +3536,7 @@ function buildReportHTML(req, isPreview){
   const txRows = rows.splice(0);
 
   // Section: Valuation Opinion
-  addRow('Valuation Category', 'dataSubtype', prop.dataSubtype);
+  addRow('Valuation Parameters', 'dataSubtype', prop.dataSubtype);
   addRow('Purpose of Valuation', 'purposeOfValuation', prop.purposeOfValuation);
   addRow('Basis of Value', 'basisOfValue', prop.basisOfValue);
   addRow('Method of Valuation', 'methodOfValuation', prop.methodOfValuation);
@@ -4485,8 +4528,8 @@ async function vxOpen(){
     : canEdit()
       ? 'Read your valuation reports, check what was found, and add them to the market data map. Each correction you make teaches the system, so it gets more accurate over time.'
       : isContributor
-        ? `You are a contributor${myContributorCode ? ' (code <b>' + escapeHtml(myContributorCode) + '</b>)' : ''}. Read your valuation reports and check what was found. Records you send go to an editor for approval. In return you can see the figures under <b>Market Analysis</b>.`
-        : 'Read your valuation reports and check what was found. Records you send go to an editor for approval before they appear on the map.';
+        ? `You are a contributor${myContributorCode ? ' (code <b>' + escapeHtml(myContributorCode) + '</b>)' : ''}. Read your valuation reports and check what was found. Records you send go to the administrator for approval and only you and the administrator can see your submissions. In return you can see the figures under <b>Market Analysis</b>.`
+        : 'Read your valuation reports and check what was found. Records you send go to the administrator for approval before they appear on the map.';
   if(!vxSettings.contributor_code && canEdit()) setTimeout(vxOpenSettings, 300);
   applyTips();
   await vxPullModel();
@@ -4717,7 +4760,7 @@ function vxBuildRecord(v, fp){
     term: num(v.term, 0, 999), termUnit: 'years', interest: v.interest || '', titleStatus: '', arms: '',
     amount, amountUsd, desc: (v.desc || '').slice(0, 1000),
     source: 'Valuation Firm', dataType: 'Valuation Opinion',
-    dataSubtype: v.basisOfValue ? 'Basis' : v.purposeOfValuation ? 'Purpose' : v.methodOfValuation ? 'Method' : 'Basis',
+    dataSubtype: [v.purposeOfValuation && 'Purpose', v.basisOfValue && 'Basis', v.methodOfValuation && 'Method'].filter(Boolean).join(', ') || 'Basis',
     purposeOfValuation: v.purposeOfValuation || '', basisOfValue: v.basisOfValue || '', methodOfValuation: v.methodOfValuation || '',
     marketRent: num(v.marketRent, 0, 1e11), valuationNotes: (v.valuationNotes || '').slice(0, 2000),
     reportFingerprint: fp || '', contributorCode: (isContributor && myContributorCode) || vxSettings.contributor_code || '', extractedFromReport: true,
@@ -5053,7 +5096,7 @@ openEdit = function(p, pin){
 
 async function saveEditor(){
   if(saving) return;
-  if(!canEdit()){ toast('Editor or admin required'); return; }
+  if(!canEdit()){ toast('Only admins and contributors can save records'); return; }
   const g = id => document.getElementById(id), f = id => g(id).value.trim();
   const errs = [];
   const bad = (id, errId, msg) => { if(id) g(id).classList.add('invalid'); if(errId && g(errId)) g(errId).classList.add('show'); errs.push(msg); };
@@ -5111,8 +5154,12 @@ async function saveEditor(){
   const dataType = f('eDataType');
   if(!dataType) bad('eDataType', null, 'Data type required');
   if(dataType === 'Valuation Opinion'){
-    if(!f('eValuationSubtype')) errs.push('Valuation category required');
-    if(f('eValuationSubtype') === 'Basis' && f('eBasisOfValue') === 'Market Rent' && !f('eMarketRent')) errs.push('Market Rent required');
+    const vp = vpPicked();
+    if(!vp.length) errs.push('Pick at least one valuation parameter');
+    if(vp.includes('Purpose') && !f('ePurposeOfValuation')) bad('ePurposeOfValuation', null, 'Choose the purpose of valuation');
+    if(vp.includes('Basis') && !f('eBasisOfValue')) bad('eBasisOfValue', null, 'Choose the basis of value');
+    if(vp.includes('Method') && !f('eMethodOfValuation')) bad('eMethodOfValuation', null, 'Choose the method of valuation');
+    if(vp.includes('Basis') && f('eBasisOfValue') === 'Market Rent' && !f('eMarketRent')) errs.push('Market Rent required');
   }
   if(errs.length){ toast('⚠️ ' + errs[0]); return; }
 
@@ -5182,7 +5229,7 @@ function openInspector(id){
     ['Verification', p.verification || 'Not verified']
   );
   if(p.dataType === 'Valuation Opinion') rows.push(
-    ['Valuation Category', p.dataSubtype || null], ['Purpose of Valuation', p.purposeOfValuation || null],
+    ['Valuation Parameters', p.dataSubtype || null], ['Purpose of Valuation', p.purposeOfValuation || null],
     ['Basis of Value', p.basisOfValue || null], ['Method of Valuation', p.methodOfValuation || null],
     ['Market Rent (GHS)', money(p.marketRent)], ['Valuation Notes', p.valuationNotes || null]);
   let html = '<table class="kv">';
@@ -5208,7 +5255,7 @@ function csvCell(v){
 function exportCSV(){
   const data = getVisible();
   if(!data.length){ toast('No properties'); return; }
-  const headers = ['Property Name','Developer','Property Type','Sub-Type','Region','City','Neighbourhood','Street','Ghana Post GPS','Latitude','Longitude','Bedrooms','Bathrooms','Washrooms','Total Floors','Floor Area (sqm)','Land Size (acre)','Land Size (sqm)','Transaction Type','Rent Period','Unexpired Term','Term Unit','Interest','Title Status','Date of Transaction','Arms Length','Original Currency','FX Rate (GHS per USD)','Amount (GHS)','Amount (USD)','Description','Source of Data','Data Type','Verification','Valuation Category','Purpose of Valuation','Basis of Value','Method of Valuation','Market Rent (GHS)','Valuation Notes'];
+  const headers = ['Property Name','Developer','Property Type','Sub-Type','Region','City','Neighbourhood','Street','Ghana Post GPS','Latitude','Longitude','Bedrooms','Bathrooms','Washrooms','Total Floors','Floor Area (sqm)','Land Size (acre)','Land Size (sqm)','Transaction Type','Rent Period','Unexpired Term','Term Unit','Interest','Title Status','Date of Transaction','Arms Length','Original Currency','FX Rate (GHS per USD)','Amount (GHS)','Amount (USD)','Description','Source of Data','Data Type','Verification','Valuation Parameters','Purpose of Valuation','Basis of Value','Method of Valuation','Market Rent (GHS)','Valuation Notes'];
   const n = v => v == null || v === '' ? null : Number(v);
   const rows = data.map(p => [
     p.name, p.developer, p.type, subOf(p), p.region, p.city, p.area, p.street, p.gps,
@@ -5769,7 +5816,7 @@ const TIPS = {
   '#eDesc': 'Short description of the property. No personal details.',
   '#eSource': 'Where the figure came from. Required.',
   '#eDataType': 'Required. Actual Transaction = a completed deal. Asking Price = a listing. Valuation Opinion = a valuer\'s figure.',
-  '#eValuationSubtype': 'Which valuation detail to record.',
+  '#vpPicks': 'Pick the valuation parameters the report gives: purpose, basis of value and method. Each one you pick shows its options.',
   '#eMarketRent': 'Market rent from the valuation, in GHS.',
   '#eValuationNotes': 'Assumptions, comparables used and other notes.',
   '#vxEach': 'Ticked: you check each report as it is read. Unticked: everything is read first and waits under Review pending.',
@@ -6096,7 +6143,7 @@ function placemarkToRecord(pm, opts){
   r.source = ['Lands Commission', 'Valuation Firm', 'Valuer', 'Real Estate Broker', 'Listing Portal'].find(x => keyNorm(x) === keyNorm(raw.source)) || g.source || opts.defaultSource || '';
   if(!raw.dataType && r.dataType) review.push('data type'); if(!raw.source && r.source) review.push('source');
   r.purposeOfValuation = raw.purposeOfValuation || ''; r.basisOfValue = raw.basisOfValue || ''; r.methodOfValuation = raw.methodOfValuation || '';
-  r.dataSubtype = r.dataType === 'Valuation Opinion' ? (r.basisOfValue ? 'Basis' : r.purposeOfValuation ? 'Purpose' : r.methodOfValuation ? 'Method' : '') : '';
+  r.dataSubtype = r.dataType === 'Valuation Opinion' ? [r.purposeOfValuation && 'Purpose', r.basisOfValue && 'Basis', r.methodOfValuation && 'Method'].filter(Boolean).join(', ') : '';
   r.marketRent = raw.marketRent != null ? parseLooseNumber(raw.marketRent) : null;
   r.desc = (raw.desc || rest || '').slice(0, 1000);
   r.valuationNotes = (raw.valuationNotes || '').slice(0, 2000);
@@ -8526,5 +8573,881 @@ buildNav();
 })();
 
 </script>
+<style id="roles-v2-css">
+/* ---------- roles v2: sign-up, profile, maps-only viewers, approvals ---------- */
+.rm-ov{position:fixed;inset:0;background:rgba(20,33,61,.45);z-index:9000;display:none;align-items:flex-start;justify-content:center;padding:6vh 12px 12px;overflow-y:auto}
+.rm-ov.open{display:flex}
+.rm-card{background:#fff;border-radius:14px;box-shadow:0 20px 50px rgba(20,33,61,.25);width:100%;max-width:520px;padding:22px 22px 18px;position:relative;font-family:Inter,system-ui,sans-serif;color:var(--md-ink,#14213D)}
+.rm-card.wide{max-width:640px}
+.rm-card h2{margin:0 0 6px;font-size:20px;display:flex;align-items:center;gap:8px}
+.rm-card h2 .msi{color:var(--md-primary,#0F766E)}
+.rm-card p{font-size:13.5px;line-height:1.55;color:var(--md-sub,#64748B);margin:0 0 12px}
+.rm-x{position:absolute;top:10px;right:10px;border:none;background:none;cursor:pointer;color:var(--md-sub,#64748B);padding:6px;border-radius:8px}
+.rm-x:hover{background:#F1F5F9}
+.rm-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.rm-btns .btn-p,.rm-btns .btn-s{height:38px;padding:0 14px;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.rm-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.rm-grid .full{grid-column:1/-1}
+@media (max-width:560px){.rm-grid{grid-template-columns:1fr}}
+.rm-err{color:#B91C1C;font-size:12.5px;margin:4px 0 0;min-height:16px}
+.rm-or{display:flex;align-items:center;gap:10px;color:var(--md-sub,#64748B);font-size:12px;margin:14px 0}
+.rm-or:before,.rm-or:after{content:"";flex:1;height:1px;background:var(--md-line,#E2E8F0)}
+.rm-perks{margin:0 0 12px;padding:0;list-style:none;font-size:13px}
+.rm-perks li{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
+.rm-perks .msi{color:var(--md-primary,#0F766E);font-size:18px}
+.rm-ref{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:22px;font-weight:700;letter-spacing:1px;background:var(--md-primary-c,#E6F4F2);color:var(--md-primary-dk,#0B5E58);border-radius:10px;padding:10px 14px;display:inline-flex;align-items:center;gap:10px}
+.rm-ref button{border:none;background:none;cursor:pointer;color:inherit;display:inline-flex}
+.rm-kv{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;font-size:13px;margin:10px 0}
+.rm-kv span{color:var(--md-sub,#64748B)}
+.rm-link{background:none;border:none;color:var(--md-primary,#0F766E);cursor:pointer;font-size:12.5px;padding:0;text-decoration:underline}
+/* valuation parameter picks */
+.vp-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:2px}
+.vp-pick{display:flex;gap:8px;align-items:flex-start;text-align:left;border:1.5px solid var(--md-line,#E2E8F0);background:#fff;border-radius:10px;padding:10px;cursor:pointer;font:inherit;color:var(--md-ink,#14213D)}
+.vp-pick .msi{color:var(--md-sub,#64748B);font-size:20px}
+.vp-pick b{display:block;font-size:13px}
+.vp-pick small{display:block;font-size:11.5px;color:var(--md-sub,#64748B);margin-top:2px}
+.vp-pick.on{border-color:var(--md-primary,#0F766E);background:var(--md-primary-c,#E6F4F2)}
+.vp-pick.on .msi{color:var(--md-primary,#0F766E)}
+/* pending records */
+.custom-pin.pin-pending svg path{stroke:#F59E0B;stroke-width:3;stroke-dasharray:4 2}
+.ap-new{margin:0 0 16px}
+.ap-new h3{display:flex;align-items:center;gap:8px;margin:0}
+.nv-lock{margin-left:auto;font-size:16px!important;color:#94A3B8}
+/* profile page */
+.pf-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pf-av{width:64px;height:64px;border-radius:50%;background:var(--md-primary,#0F766E);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700}
+.pf-head h1{margin:0;font-size:22px}
+.pf-sub{color:var(--md-sub,#64748B);font-size:13px;margin-top:2px}
+.pf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+@media (max-width:700px){.pf-grid{grid-template-columns:1fr}}
+.pf-grid .full{grid-column:1/-1}
+.pf-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pf-chips label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--md-line,#E2E8F0);border-radius:999px;padding:4px 10px;font-size:12.5px;cursor:pointer}
+.pf-chips input{margin:0}
+textarea.md-in{height:auto;min-height:72px;padding:8px 10px;font-family:inherit}
+.ly-exp{border-top:1px solid var(--md-line,#E2E8F0);margin-top:4px;padding-top:6px}
+.ly-exp>span{display:block;font-size:11.5px;color:var(--md-sub,#64748B);padding:2px 8px}
+.ly-exp>div{display:flex;flex-wrap:wrap;gap:4px;padding:4px 8px}
+.ly-exp>div button{width:auto!important;padding:3px 8px!important;border:1px solid var(--md-line,#E2E8F0)!important;border-radius:6px;font-size:11px!important}
+/* only the administrator exports, downloads or prints */
+body:not(.can-export) [onclick*="export" i],
+body:not(.can-export) [onclick*="download" i],
+body:not(.can-export) [onclick*="print" i],
+body:not(.can-export) [onclick*="apAudit"],
+body:not(.can-export) [onclick*="openMyMapsImport"]{display:none!important}
+@media print{
+  body:not(.can-export) > *{display:none!important}
+  body:not(.can-export)::after{content:"Printing and exporting are only available to the administrator.";display:block;padding:40px;font:16px sans-serif}
+}
+</style>
+<script>
+/* =====================================================================
+   ROLES v2 (Dec 2026)
+   • Contributors sign up with firm name, email and phone and get a
+     unique reference number (MDG-YY-XXXXX), reserved in refNumbers/.
+   • Every signed-in person has a profile page with more fields.
+   • Viewers (and visitors who are not signed in) see the map only.
+     Everything else shows "Sign up as a contributor".
+   • Only the administrator can export, download or print data.
+   • Contributors add and edit their own records. A record shows on the
+     map at once, marked "pending", until an admin approves it. Every
+     change goes into the change history.
+   • Admins export each layer on its own.
+   ===================================================================== */
+const REF_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function newRefNo(){
+  const a = new Uint32Array(5); crypto.getRandomValues(a);
+  return 'MDG-' + String(new Date().getFullYear()).slice(-2) + '-' + [...a].map(x => REF_CHARS[x % REF_CHARS.length]).join('');
+}
+const isViewerLike = () => !isAdmin && !isContributor;      // viewers and people not signed in
+function canAddRecords(){ return isAdmin || isContributor; }
+function canExport(){ return !!currentUser && isAdmin; }
+const ownRec = p => !!(p && currentUser && p.createdByUid === currentUser.uid);
+const nowIso = () => new Date().toISOString();
+let authKnown = false, authKnownWaiters = [];
+const whenAuthKnown = () => authKnown ? Promise.resolve() : new Promise(r => { authKnownWaiters.push(r); setTimeout(r, 6000); });
+
+/* canEdit() is true for admins. While a contributor works on a record of
+   their own, the editor and drawer run "elevated" so the same screens work. */
+let _elev = 0;
+canEdit = function(){ return isAdmin || isEditor || _elev > 0; };
+function runElevated(fn, self, args){
+  _elev++;
+  let r;
+  try { r = fn.apply(self, args); } catch(e){ _elev--; throw e; }
+  if(r && typeof r.then === 'function') return r.finally(() => { _elev--; });
+  _elev--; return r;
+}
+
+/* ---------- small modal used by every dialog below ---------- */
+function rmOpen(html, wide){
+  let ov = document.getElementById('rolesModal');
+  if(!ov){
+    ov = document.createElement('div'); ov.id = 'rolesModal'; ov.className = 'rm-ov';
+    ov.addEventListener('click', e => { if(e.target === ov) rmClose(); });
+    document.body.appendChild(ov);
+  }
+  ov.innerHTML = `<div class="rm-card${wide ? ' wide' : ''}" role="dialog" aria-modal="true"><button class="rm-x" onclick="rmClose()" aria-label="Close"><span class="msi">close</span></button>${html}</div>`;
+  ov.classList.add('open');
+  const first = ov.querySelector('input:not([readonly]),select,textarea'); if(first) setTimeout(() => first.focus(), 30);
+  return ov;
+}
+function rmClose(){ const ov = document.getElementById('rolesModal'); if(ov) ov.classList.remove('open'); }
+document.addEventListener('keydown', e => { if(e.key === 'Escape') rmClose(); });
+
+/* ---------- "Sign up as a contributor" pop-up ---------- */
+function askToJoin(what){
+  try { if(typeof map !== 'undefined' && map) map.closePopup(); } catch(e){}
+  if(isContributor || isAdmin) return;
+  const revoked = myProfile && myProfile.revoked;
+  rmOpen(`<h2><span class="msi">lock</span>Sign up as a contributor</h2>
+    <p>${what ? escapeHtml(what) + ' is' : 'This is'} for contributors. Viewers can see the map only.</p>
+    ${revoked ? `<div class="md-alert warn"><span class="msi">info</span><div>The administrator removed your contributor access. Contact them to have it restored.</div></div>` : `
+    <ul class="rm-perks">
+      <li><span class="msi">check_circle</span>See every record: prices, rents, yields and full details</li>
+      <li><span class="msi">check_circle</span>Use Comparables, the Area dashboard, the Yield calculator and Reports</li>
+      <li><span class="msi">check_circle</span>Add properties and send valuation reports</li>
+      <li><span class="msi">check_circle</span>Get your own contributor reference number</li>
+    </ul>`}
+    <div class="rm-btns">
+      ${revoked ? '' : '<button class="btn-p" onclick="openSignup()"><span class="msi">how_to_reg</span>Sign up as a contributor</button>'}
+      ${currentUser ? '' : '<button class="btn-s" onclick="openSignin()"><span class="msi">login</span>I already have an account</button>'}
+      <button class="btn-s" onclick="rmClose()">Back to the map</button>
+    </div>`);
+}
+
+/* ---------- sign in ---------- */
+function openSignin(){
+  rmOpen(`<h2><span class="msi">login</span>Sign in</h2>
+    <p>Use the Google account or the email and password you signed up with.</p>
+    <button class="btn-s" style="width:100%;height:40px;justify-content:center;display:flex;align-items:center;gap:8px;border-radius:8px;cursor:pointer" onclick="rmClose();signInWithGoogle()"><span class="msi">account_circle</span>Sign in with Google</button>
+    <div class="rm-or">or with email</div>
+    <div class="md-f"><label class="md-lbl" for="siEmail">Email address</label><input class="md-in" id="siEmail" type="email" autocomplete="email"></div>
+    <div class="md-f"><label class="md-lbl" for="siPw">Password</label><input class="md-in" id="siPw" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doEmailSignin()"></div>
+    <div class="rm-err" id="siErr"></div>
+    <div class="rm-btns"><button class="btn-p" onclick="doEmailSignin()"><span class="msi">login</span>Sign in</button><button class="btn-s" onclick="doPwReset()">Forgot password?</button></div>
+    <p style="margin:14px 0 0;font-size:12.5px">New here? <button class="rm-link" onclick="openSignup()">Sign up as a contributor</button></p>`);
+}
+async function doEmailSignin(){
+  const email = document.getElementById('siEmail').value.trim(), pw = document.getElementById('siPw').value, err = document.getElementById('siErr');
+  if(!email || !pw){ err.textContent = 'Enter your email address and password.'; return; }
+  try { await window.FB.signInWithEmailAndPassword(window.FB.auth, email, pw); rmClose(); toast('✓ Signed in'); }
+  catch(e){ err.textContent = authMsg(e); }
+}
+async function doPwReset(){
+  const email = document.getElementById('siEmail').value.trim(), err = document.getElementById('siErr');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent = 'Type your email address above first.'; return; }
+  try { await window.FB.sendPasswordResetEmail(window.FB.auth, email); err.style.color = '#0F766E'; err.textContent = 'A password reset link has been sent to ' + email + '.'; }
+  catch(e){ err.textContent = authMsg(e); }
+}
+function authMsg(e){
+  const c = (e && e.code) || '';
+  return ({
+    'auth/email-already-in-use': 'This email address already has an account. Sign in with it, then open Sign up as a contributor again.',
+    'auth/invalid-email': 'That email address does not look right.',
+    'auth/weak-password': 'Use a password of at least 8 characters.',
+    'auth/invalid-credential': 'The email address or password is wrong.',
+    'auth/wrong-password': 'The email address or password is wrong.',
+    'auth/user-not-found': 'There is no account with that email address.',
+    'auth/too-many-requests': 'Too many tries. Wait a few minutes and try again.',
+    'auth/operation-not-allowed': 'Email sign-up is switched off. The administrator must turn on Email/Password in Firebase Authentication.',
+    'auth/popup-closed-by-user': 'Google sign-in was cancelled.',
+    'auth/network-request-failed': 'No connection. Check your internet and try again.',
+    'permission-denied': 'The database refused the sign-up. The administrator needs to publish the new Firestore rules.'
+  })[c] || ('Something went wrong: ' + ((e && e.message) || c));
+}
+
+/* ---------- contributor sign-up ---------- */
+const PHONE_RE = /^\+?[0-9]{9,15}$/;
+function normPhone(v){
+  let s = String(v || '').replace(/[\s()\-.]/g, '');
+  if(/^0[0-9]{9}$/.test(s)) s = '+233' + s.slice(1);          // 024 123 4567 -> +233241234567
+  if(/^233[0-9]{9}$/.test(s)) s = '+' + s;
+  return s;
+}
+function openSignup(){
+  if(isAdmin){ rmClose(); toast('You are the administrator already'); return; }
+  if(isContributor){ rmClose(); shellGo('profile'); return; }
+  if(myProfile && myProfile.revoked){ askToJoin(); return; }
+  const signed = !!currentUser, p = myProfile || {};
+  rmOpen(`<h2><span class="msi">how_to_reg</span>Sign up as a contributor</h2>
+    <p>Contributors are valuation, real estate and research firms that share market evidence. You get a reference number straight away, and the administrator can review your account at any time.</p>
+    <div class="rm-grid">
+      <div class="md-f full"><label class="md-lbl" for="suFirm">Firm name *</label><input class="md-in" id="suFirm" maxlength="120" autocomplete="organization" value="${escapeHtml(p.firmName || '')}"></div>
+      <div class="md-f"><label class="md-lbl" for="suName">Your full name *</label><input class="md-in" id="suName" maxlength="80" autocomplete="name" value="${escapeHtml(p.displayName || (currentUser && currentUser.displayName) || '')}"></div>
+      <div class="md-f"><label class="md-lbl" for="suPhone">Phone number *</label><input class="md-in" id="suPhone" type="tel" maxlength="20" autocomplete="tel" placeholder="024 123 4567" value="${escapeHtml(p.phone || '')}"></div>
+      <div class="md-f full"><label class="md-lbl" for="suEmail">Email address *</label><input class="md-in" id="suEmail" type="email" maxlength="120" autocomplete="email" value="${escapeHtml(signed ? (currentUser.email || '') : '')}" ${signed ? 'readonly' : ''}></div>
+      ${signed ? '' : `<div class="md-f"><label class="md-lbl" for="suPw">Password *</label><input class="md-in" id="suPw" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>
+      <div class="md-f"><label class="md-lbl" for="suPw2">Repeat password *</label><input class="md-in" id="suPw2" type="password" autocomplete="new-password"></div>`}
+      <label class="full" style="display:flex;gap:8px;font-size:12.5px;color:var(--md-sub);align-items:flex-start;margin:2px 0 4px"><input type="checkbox" id="suOk" style="margin-top:2px"> I confirm the details are correct and that I may share market evidence on behalf of this firm. I will not export or pass on data from the app.</label>
+    </div>
+    <div class="rm-err" id="suErr"></div>
+    <div class="rm-btns"><button class="btn-p" id="suGo" onclick="doSignup(false)"><span class="msi">how_to_reg</span>${signed ? 'Become a contributor' : 'Create my contributor account'}</button>
+      ${signed ? '' : '<button class="btn-s" onclick="doSignup(true)"><span class="msi">account_circle</span>Use my Google account instead</button>'}</div>
+    ${signed ? '' : '<p style="margin:14px 0 0;font-size:12.5px">Already have an account? <button class="rm-link" onclick="openSignin()">Sign in</button></p>'}`);
+}
+async function doSignup(google){
+  const g = id => document.getElementById(id), err = g('suErr');
+  const firm = g('suFirm').value.trim().replace(/\s+/g, ' '), name = g('suName').value.trim().replace(/\s+/g, ' ');
+  const phone = normPhone(g('suPhone').value);
+  let email = g('suEmail').value.trim().toLowerCase();
+  err.style.color = ''; err.textContent = '';
+  if(firm.length < 2) return void (err.textContent = 'Enter your firm name.');
+  if(name.length < 2) return void (err.textContent = 'Enter your full name.');
+  if(!PHONE_RE.test(phone)) return void (err.textContent = 'Enter a phone number, for example 024 123 4567 or +233 24 123 4567.');
+  if(!google && !currentUser){
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return void (err.textContent = 'Enter a valid email address.');
+    if(g('suPw').value.length < 8) return void (err.textContent = 'Use a password of at least 8 characters.');
+    if(g('suPw').value !== g('suPw2').value) return void (err.textContent = 'The two passwords are different.');
+  }
+  if(!g('suOk').checked) return void (err.textContent = 'Tick the box to confirm.');
+  const btn = g('suGo'); if(btn) btn.disabled = true;
+  const FB = window.FB;
+  signupPending = true;
+  try {
+    let user = currentUser;
+    if(!user && google){
+      const res = await FB.signInWithPopup(FB.auth, new FB.GoogleAuthProvider());
+      user = res.user; email = (user.email || '').toLowerCase();
+    } else if(!user){
+      const cred = await FB.createUserWithEmailAndPassword(FB.auth, email, g('suPw').value);
+      user = cred.user;
+      try { await FB.updateProfile(user, { displayName: name }); } catch(e){}
+      try { await FB.sendEmailVerification(user); } catch(e){}
+    }
+    const snap = await FB.getDoc(FB.doc(FB.db, 'users', user.uid));
+    const cur = snap.exists() ? snap.data() : null;
+    if(cur && (cur.role === 'contributor' || cur.role === 'admin' || cur.role === 'editor')){
+      signupPending = false; await applyAuthUser(user); rmClose(); toast('You already have ' + (cur.role === 'contributor' ? 'a contributor' : 'an admin') + ' account'); return;
+    }
+    if(cur && cur.revoked){ signupPending = false; await applyAuthUser(user); askToJoin(); return; }
+    const ref = await saveContributor(user, cur, { firmName: firm, displayName: name, phone, email: email || user.email || '' });
+    sessionStorage.setItem('md_welcomed_' + user.uid, '1');
+    signupPending = false;
+    await applyAuthUser(user);
+    showSignupDone(ref, !google && !cur);
+  } catch(e){
+    console.warn(e);
+    err.textContent = authMsg(e);
+  } finally {
+    signupPending = false;
+    if(btn) btn.disabled = false;
+    if(currentUser && !myProfile) applyAuthUser(currentUser);
+  }
+}
+/* Reserves a new reference number and saves the contributor in one write.
+   refNumbers/{ref} can only be created once, so a clash fails and we try another. */
+async function saveContributor(user, cur, fields){
+  const FB = window.FB;
+  let lastErr = null;
+  for(let t = 0; t < 6; t++){
+    const ref = newRefNo(), at = nowIso();
+    const b = FB.writeBatch(FB.db);
+    b.set(FB.doc(FB.db, 'refNumbers', ref), { uid: user.uid, createdAt: at });
+    const data = Object.assign({}, fields, { role: 'contributor', refNo: ref, contributorCode: ref, contributorSince: at, signupMethod: user.providerData && user.providerData[0] ? user.providerData[0].providerId : 'password', updatedAt: at });
+    if(cur) b.update(FB.doc(FB.db, 'users', user.uid), data);
+    else b.set(FB.doc(FB.db, 'users', user.uid), Object.assign({ createdAt: at }, data));
+    try { await b.commit(); return ref; }
+    catch(e){ lastErr = e; if(!/permission/i.test(String(e.code || e.message))) throw e; }
+  }
+  throw lastErr;
+}
+function showSignupDone(ref, verify){
+  rmOpen(`<h2><span class="msi">verified</span>Welcome, contributor</h2>
+    <p>Your account is ready. This is your contributor reference number. It is shown on your profile and on every record you add.</p>
+    <div class="rm-ref" id="rmRef">${escapeHtml(ref)}<button onclick="copyText('${escapeHtml(ref)}')" title="Copy"><span class="msi">content_copy</span></button></div>
+    ${verify ? '<p style="margin-top:12px">We sent a link to your email address. Open it to confirm the address.</p>' : ''}
+    <div class="rm-btns"><button class="btn-p" onclick="rmClose();shellGo('profile')"><span class="msi">person</span>Complete my profile</button><button class="btn-s" onclick="rmClose();shellGo('map')">Go to the map</button></div>`);
+}
+function copyText(t){ try { navigator.clipboard.writeText(t); toast('✓ Copied ' + t); } catch(e){ toast(t); } }
+
+/* ---------- what each person sees when they sign in ---------- */
+let lastAuthUid = null;
+function afterAuthChange(){
+  authKnown = true; authKnownWaiters.splice(0).forEach(r => r());
+  const uid = currentUser ? currentUser.uid : null;
+  if(uid !== lastAuthUid && !signupPending){ lastAuthUid = uid; rmClose(); }
+  document.body.classList.toggle('can-export', canExport());
+  document.body.classList.toggle('viewer-only', isViewerLike());
+  if(isViewerLike() && !['map', 'layers', 'profile'].includes(shell.route) && document.getElementById('shellPages').classList.contains('open')){ hidePages(); shell.route = 'map'; saveShell(); markNav('map'); }
+  if(!currentUser){ if(shell.route === 'profile'){ hidePages(); shell.route = 'map'; markNav('map'); } return; }
+  if(isAdmin || signupPending) return;
+  const k = 'md_welcomed_' + currentUser.uid;
+  if(sessionStorage.getItem(k)) return;
+  sessionStorage.setItem(k, '1');
+  showWelcome();
+}
+function profileName(){ return (myProfile && myProfile.displayName) || (currentUser && (currentUser.displayName || currentUser.email)) || 'there'; }
+function showWelcome(){
+  const p = myProfile || {}, contrib = isContributor;
+  const row = (k, v) => v ? `<span>${k}</span><b>${escapeHtml(v)}</b>` : '';
+  const missing = contrib && (!p.firmName || !p.phone);
+  rmOpen(`<h2><span class="msi">waving_hand</span>Welcome, ${escapeHtml(profileName())}</h2>
+    <div class="rm-kv">${row('Name', p.displayName || (currentUser.displayName || ''))}${row('Firm', p.firmName)}${row('Reference no.', p.refNo || p.contributorCode)}${row('Phone', p.phone)}${row('Email', currentUser.email)}<span>Role</span><b><span class="pill role-${roleName()}">${roleName()}</span></b></div>
+    ${missing ? '<div class="md-alert warn"><span class="msi">info</span><div>Your firm name or phone number is missing. Add them to your profile.</div></div>' : ''}
+    ${contrib ? '' : '<p>As a viewer you can see the map. Sign up as a contributor to see prices, rents and full details.</p>'}
+    <div class="rm-btns"><button class="btn-p" onclick="rmClose();shellGo('profile')"><span class="msi">person</span>My profile</button>
+      ${contrib ? '' : '<button class="btn-s" onclick="openSignup()"><span class="msi">how_to_reg</span>Sign up as a contributor</button>'}
+      <button class="btn-s" onclick="rmClose()">Continue</button></div>`);
+}
+
+/* ---------- profile page ---------- */
+const PF_BODIES = ['Ghana Institution of Surveyors (GhIS)', 'Royal Institution of Chartered Surveyors (RICS)', 'Ghana Real Estate Developers Association (GREDA)', 'Ghana Association of Realtors', 'Real Estate Agency Council (licensed agent)', 'Other', 'None'];
+const PF_PRACTICE = ['Valuation', 'Agency and brokerage', 'Property development', 'Property and facilities management', 'Banking and mortgage', 'Research and consultancy', 'Land administration', 'Investment'];
+const PF_FIELDS = ['displayName', 'firmName', 'phone', 'altPhone', 'jobTitle', 'professionalBody', 'membershipNo', 'licenceNo', 'firmAddress', 'firmRegion', 'firmCity', 'officeGps', 'website', 'yearsExperience', 'practiceAreas', 'bio'];
+function renderProfile(){
+  const pg = document.getElementById('pg-profile');
+  if(!currentUser){ pg.innerHTML = figuresLockedSignIn('Your profile'); return; }
+  const p = myProfile || {}, role = roleName();
+  const name = p.displayName || currentUser.displayName || currentUser.email || 'User';
+  const ini = name.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(s => s[0].toUpperCase()).join('');
+  const inp = (id, label, val, extra, full) => `<div class="md-f${full ? ' full' : ''}"><label class="md-lbl" for="pf_${id}">${label}</label><input class="md-in" id="pf_${id}" value="${escapeHtml(val ?? '')}" ${extra || ''}></div>`;
+  const sel = (id, label, opts, val) => `<div class="md-f"><label class="md-lbl" for="pf_${id}">${label}</label><select class="md-sel" id="pf_${id}"><option value="">— select —</option>${opts.map(o => `<option ${o === val ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('')}</select></div>`;
+  const areas = Array.isArray(p.practiceAreas) ? p.practiceAreas : [];
+  const mine = props.filter(ownRec), pend = mine.filter(x => x.approval === 'pending').length;
+  const ref = p.refNo || p.contributorCode || '';
+  pg.innerHTML = `<div class="pg-head"><div><h1>My profile</h1><p>Your details as the administrator sees them. Fields marked * are required for contributors.</p></div></div>
+  <div class="md-grid g-main-side">
+    <div>
+      <div class="md-card" style="margin-bottom:16px"><div class="pf-head"><div class="pf-av">${escapeHtml(ini)}</div><div style="flex:1;min-width:200px"><h1>${escapeHtml(name)}</h1>
+        <div class="pf-sub">${escapeHtml([p.jobTitle, p.firmName].filter(Boolean).join(' · ') || currentUser.email)}</div>
+        <div style="margin-top:6px"><span class="pill role-${role}">${role}</span>${p.revoked ? ' <span class="pill err">contributor access removed</span>' : ''}</div></div>
+        ${ref ? `<div><div class="md-lbl">Reference number</div><div class="rm-ref">${escapeHtml(ref)}<button onclick="copyText('${escapeHtml(ref)}')" title="Copy"><span class="msi">content_copy</span></button></div></div>` : ''}</div></div>
+      <div class="md-card"><h3><span class="msi">badge</span>Details</h3>
+        <div class="pf-grid">
+          ${inp('displayName', 'Full name *', p.displayName || currentUser.displayName || '', 'maxlength="80" autocomplete="name"')}
+          ${inp('jobTitle', 'Job title', p.jobTitle, 'maxlength="80" placeholder="e.g. Senior Valuer"')}
+          ${inp('firmName', 'Firm name' + (isContributor ? ' *' : ''), p.firmName, 'maxlength="120" autocomplete="organization"', true)}
+          <div class="md-f"><label class="md-lbl">Email address</label><input class="md-in" value="${escapeHtml(currentUser.email || p.email || '')}" readonly title="Your sign-in email cannot be changed here"></div>
+          ${inp('phone', 'Phone number' + (isContributor ? ' *' : ''), p.phone, 'type="tel" maxlength="20" placeholder="024 123 4567"')}
+          ${inp('altPhone', 'Other phone or WhatsApp', p.altPhone, 'type="tel" maxlength="20"')}
+          ${inp('website', 'Firm website', p.website, 'type="url" maxlength="120" placeholder="https://"')}
+          ${sel('professionalBody', 'Professional body', PF_BODIES, p.professionalBody)}
+          ${inp('membershipNo', 'Membership number', p.membershipNo, 'maxlength="40"')}
+          ${inp('licenceNo', 'Licence or practising number', p.licenceNo, 'maxlength="40"')}
+          ${inp('yearsExperience', 'Years of experience', p.yearsExperience, 'type="number" min="0" max="70"')}
+          ${inp('firmAddress', 'Office address', p.firmAddress, 'maxlength="200"', true)}
+          ${sel('firmRegion', 'Region', REGIONS, p.firmRegion)}
+          ${inp('firmCity', 'City or town', p.firmCity, 'maxlength="60"')}
+          ${inp('officeGps', 'Office Ghana Post GPS', p.officeGps, 'maxlength="15" placeholder="GA-123-4567" style="text-transform:uppercase"')}
+          <div class="md-f full"><label class="md-lbl">Areas of practice</label><div class="pf-chips">${PF_PRACTICE.map(a => `<label><input type="checkbox" name="pfArea" value="${escapeHtml(a)}" ${areas.includes(a) ? 'checked' : ''}>${escapeHtml(a)}</label>`).join('')}</div></div>
+          <div class="md-f full"><label class="md-lbl" for="pf_bio">About you or your firm</label><textarea class="md-in" id="pf_bio" maxlength="1000" rows="3">${escapeHtml(p.bio || '')}</textarea></div>
+        </div>
+        <div class="rm-err" id="pfErr"></div>
+        <div class="rm-btns"><button class="btn-p" onclick="saveProfile()"><span class="msi">save</span>Save profile</button></div>
+      </div>
+    </div>
+    <div>
+      <div class="md-card" style="margin-bottom:16px"><h3><span class="msi">account_circle</span>Account</h3>
+        <div class="rm-kv" style="grid-template-columns:110px 1fr"><span>Role</span><b>${role}</b>${ref ? `<span>Reference</span><b class="mono">${escapeHtml(ref)}</b>` : ''}<span>Member since</span><b>${escapeHtml((p.createdAt || '').slice(0, 10) || '–')}</b>${p.contributorSince ? `<span>Contributor since</span><b>${escapeHtml(p.contributorSince.slice(0, 10))}</b>` : ''}<span>Email confirmed</span><b>${currentUser.emailVerified ? 'Yes' : 'Not yet'}</b></div>
+        ${currentUser.emailVerified ? '' : '<button class="btn-s" style="white-space:normal;height:auto;min-height:36px;padding:6px 10px;text-align:left" onclick="resendVerify()"><span class="msi">mark_email_unread</span>Send the confirmation email again</button>'}
+      </div>
+      ${isContributor ? `<div class="md-card"><h3><span class="msi">home_work</span>My records</h3>
+        <div class="rm-kv" style="grid-template-columns:150px 1fr"><span>Records added</span><b>${mine.length}</b><span>Waiting for approval</span><b>${pend}</b><span>Approved</span><b>${mine.length - pend}</b></div>
+        ${mine.slice(0, 8).map(x => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--md-line)"><a href="#" onclick="event.preventDefault();cmpOpen('${x.id}')" style="flex:1">${escapeHtml(x.name || '(no name)')}</a>${x.approval === 'pending' ? '<span class="pill warn">Pending</span>' : '<span class="pill ok">Approved</span>'}</div>`).join('')}
+        <div class="rm-btns"><button class="btn-p" onclick="shellGo('add')"><span class="msi">add_location_alt</span>Add a record</button></div></div>`
+      : `<div class="md-card"><h3><span class="msi">lock_open</span>Become a contributor</h3><p class="md-hint" style="font-size:13px">Viewers see the map only. Contributors see all the data and can add records.</p>${p.revoked ? '<div class="md-alert warn"><span class="msi">info</span><div>The administrator removed your contributor access.</div></div>' : '<button class="btn-p" onclick="openSignup()"><span class="msi">how_to_reg</span>Sign up as a contributor</button>'}</div>`}
+    </div>
+  </div>`;
+}
+async function resendVerify(){ try { await window.FB.sendEmailVerification(window.FB.auth.currentUser); toast('✓ Confirmation email sent'); } catch(e){ toast('Could not send it: ' + e.message); } }
+async function saveProfile(){
+  const g = id => document.getElementById('pf_' + id), err = document.getElementById('pfErr');
+  const v = id => (g(id) ? g(id).value.trim().replace(/\s+/g, ' ') : '');
+  const data = {
+    displayName: v('displayName'), firmName: v('firmName'), phone: v('phone') ? normPhone(v('phone')) : '', altPhone: v('altPhone') ? normPhone(v('altPhone')) : '',
+    jobTitle: v('jobTitle'), professionalBody: v('professionalBody'), membershipNo: v('membershipNo'), licenceNo: v('licenceNo'),
+    firmAddress: v('firmAddress'), firmRegion: v('firmRegion'), firmCity: v('firmCity'), officeGps: v('officeGps').toUpperCase(), website: v('website'),
+    yearsExperience: v('yearsExperience') === '' ? null : Math.max(0, Math.min(70, Math.round(Number(v('yearsExperience'))) || 0)),
+    practiceAreas: [...document.querySelectorAll('input[name="pfArea"]:checked')].map(x => x.value),
+    bio: (document.getElementById('pf_bio').value || '').trim().slice(0, 1000)
+  };
+  err.textContent = '';
+  if(data.displayName.length < 2) return void (err.textContent = 'Enter your full name.');
+  if(isContributor && data.firmName.length < 2) return void (err.textContent = 'Contributors must give a firm name.');
+  if(isContributor && !data.phone) return void (err.textContent = 'Contributors must give a phone number.');
+  if(data.phone && !PHONE_RE.test(data.phone)) return void (err.textContent = 'The phone number does not look right.');
+  if(data.altPhone && !PHONE_RE.test(data.altPhone)) return void (err.textContent = 'The other phone number does not look right.');
+  if(data.officeGps && !/^[A-Z]{2}-?\d{3,4}-?\d{3,4}$/.test(data.officeGps)) return void (err.textContent = 'The Ghana Post GPS code should look like GA-123-4567.');
+  if(data.website && !/^https?:\/\/\S+\.\S+/.test(data.website)) data.website = 'https://' + data.website.replace(/^\/+/, '');
+  data.updatedAt = nowIso();
+  try {
+    await window.FB.updateDoc(window.FB.doc(window.FB.db, 'users', currentUser.uid), data);
+    myProfile = Object.assign({}, myProfile || {}, data);
+    toast('✓ Profile saved'); renderTopUser(); renderProfile();
+  } catch(e){ err.textContent = 'Could not save: ' + e.message; }
+}
+
+/* ---------- top bar: sign in / sign up, profile in the user menu ---------- */
+const _renderTopUserR = renderTopUser;
+renderTopUser = function(){
+  const r = _renderTopUserR.apply(this, arguments);
+  const box = document.getElementById('stUser'); if(!box) return r;
+  if(!currentUser){
+    box.innerHTML = `<button class="st-signin" onclick="openSignin()"><span class="msi">login</span>Sign in</button><button class="st-signin" style="margin-left:6px;background:var(--md-primary);color:#fff;border-color:var(--md-primary)" onclick="openSignup()"><span class="msi">how_to_reg</span>Sign up as a contributor</button>`;
+    return r;
+  }
+  const p = myProfile || {};
+  const who = box.querySelector('.who span'); if(who) who.textContent = roleName() + (p.firmName ? ' · ' + p.firmName : '') + ((p.refNo || myContributorCode) && !isAdmin ? ' · ' + (p.refNo || myContributorCode) : '');
+  const nm = box.querySelector('.who b'); if(nm && p.displayName) nm.textContent = p.displayName;
+  const menu = document.getElementById('stUmenu');
+  if(menu){
+    const mail = menu.querySelector('.um-mail');
+    if(mail) mail.insertAdjacentHTML('afterend', `<button onclick="closeUserMenu();shellGo('profile')"><span class="msi">person</span>My profile</button>${isViewerLike() ? '<button onclick="closeUserMenu();openSignup()"><span class="msi">how_to_reg</span>Sign up as a contributor</button>' : ''}`);
+    if(isViewerLike()) menu.querySelectorAll('button').forEach(b => { if(/openMyReportRequests|toggleMenu/.test(b.getAttribute('onclick') || '')) b.remove(); });
+  }
+  return r;
+};
+
+/* ---------- navigation: what each role may open ---------- */
+NAV.forEach(([, items]) => items.forEach(i => {
+  if(i[0] === 'add') i[3] = 'addrec';          // contributors add records too
+  if(i[0] === 'import') i[3] = 'admin';        // data tools hold the exports
+}));
+NAV.push(['Account', [['profile', 'person', 'My profile', 'signed']]]);
+NAV_TIPS.profile = 'Your name, firm, phone and reference number.';
+NAV_TIPS.add = 'Add one property record. Records from contributors show at once and wait for the admin to approve them.';
+const _navAllowedR = navAllowed;
+navAllowed = function(g){ if(g === 'addrec') return canAddRecords(); return _navAllowedR(g); };
+PAGE_ROUTES.add('profile');
+const _renderPageR = renderPage;
+renderPage = function(r){ if(r === 'profile'){ renderProfile(); applyTips && applyTips(document.getElementById('pg-profile')); return; } return _renderPageR(r); };
+const _buildNavR = buildNav;
+buildNav = function(){
+  const r = _buildNavR.apply(this, arguments);
+  if(isViewerLike()) document.querySelectorAll('#shellNav button.nv').forEach(b => { if(!['map', 'layers', 'profile'].includes(b.dataset.r) && !b.querySelector('.nv-lock')) b.insertAdjacentHTML('beforeend', '<span class="msi nv-lock">lock</span>'); });
+  return r;
+};
+const NAV_NAMES = () => Object.fromEntries(NAV.flatMap(([, items]) => items.map(i => [i[0], i[2]])));
+const _shellGoR = shellGo;
+shellGo = async function(r){
+  if(!['map', 'layers'].includes(r) && !authKnown) await whenAuthKnown();
+  if(r === 'profile'){
+    closeNavMobile(); closeUserMenu();
+    if(!currentUser){ openSignin(); return; }
+    closePageOverlays(); shell.route = 'profile'; saveShell(); markNav('profile'); showPage('profile'); renderPage('profile'); return;
+  }
+  if(!['map', 'layers'].includes(r) && isViewerLike()){
+    closeNavMobile(); closeUserMenu();
+    askToJoin(NAV_NAMES()[r] || 'This page');
+    return;
+  }
+  return _shellGoR(r);
+};
+// the old menu and any other way into these screens
+['openAnalysis', 'openMyReportRequests', 'openRequestReport', 'openReportRequests', 'vxOpen', 'vxOpenMine', 'findCompsFor', 'openDataQuality'].forEach(n => {
+  const f = window[n]; if(typeof f !== 'function') return;
+  window[n] = function(){ if(isViewerLike()){ askToJoin(); return; } return f.apply(this, arguments); };
+});
+
+/* ---------- viewers: map only ---------- */
+const _setTabR = setTab;
+setTab = function(t){ if(t === 'list' && isViewerLike() && authKnown){ askToJoin('The list of records'); t = 'filters'; } return _setTabR(t); };
+const _popupHtmlR = popupHtml;
+popupHtml = function(p){
+  if(!isViewerLike()){
+    let h = _popupHtmlR(p);
+    if(p.approval === 'pending') h = h.replace('<div class="pc-body">', '<div class="pc-body"><span class="pill warn" style="margin-bottom:4px">Pending approval</span>');
+    return h;
+  }
+  return `<div class="pc"><div class="pc-body"><div class="pc-t"><b>${escapeHtml(p.name || 'Property')}</b></div>
+    <div class="pc-sub">${escapeHtml([subOf(p) || p.type, p.area, p.region].filter(Boolean).join(' · '))}</div>
+    <div class="pc-sub" style="margin:6px 0"><span class="msi" style="font-size:15px;vertical-align:-3px">lock</span> Prices and details are for contributors.</div>
+    <div class="pc-a"><button class="btn-p" onclick="openSignup()">Sign up as a contributor</button></div></div></div>`;
+};
+const _openInspectorR = openInspector;
+openInspector = function(id){
+  if(isViewerLike()){ askToJoin('Property details'); return; }
+  const p = props.find(x => x.id === id);
+  const r = (isContributor && ownRec(p)) ? runElevated(_openInspectorR, this, arguments) : _openInspectorR.apply(this, arguments);
+  try { decorateDrawer(p); } catch(e){ console.warn(e); }
+  return r;
+};
+function decorateDrawer(p){
+  if(!p) return;
+  const body = document.getElementById('inspBody'); if(!body) return;
+  // contributors can read the change history of every record
+  const tabs = body.querySelector('.dr-tabs');
+  if(tabs && isContributor && !tabs.querySelector('[data-t="history"]')) tabs.insertAdjacentHTML('beforeend', `<button data-t="history" onclick="drSetTab('history')">Change history</button>`);
+  const ov = body.querySelector('.dr-pane[data-t="overview"]');
+  if(ov && (p.approval === 'pending' || p.createdByFirm || p.createdByUid)){
+    const by = [p.createdByFirm, p.contributorCode].filter(Boolean).join(' · ');
+    const html = p.approval === 'pending'
+      ? `<div class="md-alert warn" id="drApproval"><span class="msi">pending</span><div><b>Waiting for admin approval.</b> Added${by ? ' by ' + escapeHtml(by) : ''}${p.submittedAt ? ' on ' + escapeHtml(p.submittedAt.slice(0, 10)) : ''}. It shows on the map in the meantime.
+         ${isAdmin ? `<div style="margin-top:8px"><button class="btn-p" onclick="approveRecord('${p.id}')"><span class="msi">task_alt</span>Approve</button></div>` : ''}</div></div>`
+      : (by ? `<div class="md-note" id="drApproval">Added by ${escapeHtml(by)}${p.approvedAt ? ' · approved ' + escapeHtml(p.approvedAt.slice(0, 10)) : ''}</div>` : '');
+    if(html) ov.insertAdjacentHTML('afterbegin', html);
+  }
+}
+
+/* ---------- contributors add and edit their own records ---------- */
+const _openEditR = openEdit;
+openEdit = function(p){
+  if(isAdmin) return _openEditR.apply(this, arguments);
+  if(!isContributor){ askToJoin('Adding records'); return; }
+  if(p && p.id && props.some(x => x.id === p.id) && !ownRec(p)){ toast('⚠️ You can only change records you added'); return; }
+  return runElevated(_openEditR, this, arguments);
+};
+const _saveEditorR = saveEditor;
+saveEditor = async function(){
+  if(isAdmin) return _saveEditorR.apply(this, arguments);
+  if(!isContributor){ askToJoin('Adding records'); return; }
+  const id = document.getElementById('editor').dataset.editId, ex = id && props.find(x => x.id === id);
+  if(ex && !ownRec(ex)){ toast('⚠️ You can only change records you added'); return; }
+  const r = await runElevated(_saveEditorR, this, arguments);
+  if(!document.getElementById('editor').classList.contains('open')) setTimeout(() => toast('✓ Saved. It shows on the map now and waits for the admin to approve it.'), 400);
+  return r;
+};
+['addPhotos', 'deletePhoto', 'captionPhoto'].forEach(n => {
+  const f = window[n]; if(typeof f !== 'function') return;
+  window[n] = function(id){ const p = props.find(x => x.id === id); if(!isAdmin && isContributor && ownRec(p)) return runElevated(f, this, arguments); return f.apply(this, arguments); };
+});
+const _editCurrentR = editCurrent;
+editCurrent = function(){ const p = props.find(x => x.id === currentId); if(p && !isAdmin && !ownRec(p)){ toast('⚠️ You can only change records you added'); return; } return _editCurrentR.apply(this, arguments); };
+
+// Every property write by a contributor is marked as theirs and as pending
+window.addEventListener('fb-ready', () => {
+  const FB = window.FB; if(FB._rolesWrapped) return; FB._rolesWrapped = true;
+  const isProp = ref => String((ref && ref.path) || '').startsWith('properties/');
+  const stamp = (ref, data, isNew) => {
+    if(isAdmin || !isContributor || !currentUser || !data) return data;
+    const extra = { approval: 'pending', submittedAt: nowIso(), contributorCode: myContributorCode || '' };
+    if(isNew) Object.assign(extra, { createdByUid: currentUser.uid, createdByEmail: currentUser.email || '', createdByFirm: (myProfile && myProfile.firmName) || '' });
+    return Object.assign({}, data, extra);
+  };
+  const sd = FB.setDoc, ud = FB.updateDoc;
+  FB.setDoc = (ref, data, opts) => { if(isProp(ref)) data = stamp(ref, data, !props.some(p => p.id === ref.id)); return sd(ref, data, opts); };
+  FB.updateDoc = (ref, data) => { if(isProp(ref)) data = stamp(ref, data, false); return ud(ref, data); };
+});
+['createdByUid', 'createdByEmail', 'submittedAt', 'approvedAt'].forEach(k => HIST_SKIP.add(k));
+Object.assign(HIST_LABELS, { approval: 'Approval', approvedBy: 'Approved by', createdByFirm: 'Added by firm', photos: 'Photos', layerId: 'Layer', condition: 'Condition', dataSubtype: 'Valuation parameters' });
+
+/* pending records get a dashed amber outline on the map */
+let _pinFor = null;
+const _markerColorR = markerColor;
+markerColor = function(p){ _pinFor = p; return _markerColorR.apply(this, arguments); };
+const _pinIconR = pinIcon;
+pinIcon = function(color){
+  const ic = _pinIconR.apply(this, arguments), p = _pinFor; _pinFor = null;
+  if(p && p.approval === 'pending' && ic && ic.options){ ic.options.className = (ic.options.className || '') + ' pin-pending'; ic.options.html = String(ic.options.html).replace('<circle cx="13" cy="13" r="4.5" fill="#fff"/>', '<circle cx="13" cy="13" r="4.5" fill="#F59E0B"/>'); }
+  return ic;
+};
+
+/* ---------- admin: approve contributor records ---------- */
+async function approveRecord(id, quiet){
+  if(!isAdmin){ toast('Admin required'); return; }
+  const at = nowIso();
+  try {
+    await window.FB.updateDoc(window.FB.doc(window.FB.db, 'properties', id), { approval: 'approved', approvedBy: currentUser.email || currentUser.uid, approvedAt: at, updatedAt: at, updatedBy: currentUser.email || '' });
+    if(!quiet){ toast('✓ Record approved'); if(currentId === id) setTimeout(() => openInspector(id), 300); }
+  } catch(e){ toast('Could not approve: ' + e.message); }
+}
+async function approveAllRecords(){
+  const list = props.filter(p => p.approval === 'pending');
+  if(!list.length || !confirm(`Approve all ${list.length} records from contributors?`)) return;
+  for(const p of list) await approveRecord(p.id, true);
+  toast(`✓ ${list.length} record${list.length === 1 ? '' : 's'} approved`);
+  setTimeout(() => renderApprovals(), 500);
+}
+const _updateApprCountR = updateApprCount;
+updateApprCount = function(){
+  const el = document.getElementById('nvApprCount'); if(!el) return;
+  const n = shellPendingSubs + shellPendingReqs + (isAdmin ? props.filter(p => p.approval === 'pending').length : 0);
+  el.textContent = n; el.hidden = !n;
+};
+const _renderApprovalsR = renderApprovals;
+renderApprovals = async function(){
+  await _renderApprovalsR.apply(this, arguments);
+  const pg = document.getElementById('pg-approvals'); if(!pg || !isAdmin) return;
+  const list = props.filter(p => p.approval === 'pending').sort((a, b) => String(a.submittedAt || '').localeCompare(String(b.submittedAt || '')));
+  const box = document.createElement('div'); box.className = 'md-card ap-new';
+  box.innerHTML = `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h3><span class="msi">add_location_alt</span>New records from contributors (${list.length})</h3>
+      <span class="md-hint" style="flex:1;min-width:200px">These already show on the map with a dashed amber pin. Open one to check or correct it, then approve it.</span>
+      ${list.length ? `<button class="btn-p" onclick="approveAllRecords()"><span class="msi">done_all</span>Approve all</button>` : ''}</div>
+    ${list.length ? `<div class="md-tw"><table class="md-t"><thead><tr><th>Record</th><th>Area</th><th>Type</th><th class="r">Amount</th><th>Added by</th><th>Sent</th><th></th></tr></thead><tbody>${list.map(p => `<tr>
+      <td class="w"><b>${escapeHtml(p.name || '(no name)')}</b></td><td class="w">${escapeHtml([p.area, p.region].filter(Boolean).join(', '))}</td><td>${dtBadge(p.dataType)}</td>
+      <td class="r">${ghsValue(p) != null ? money(ghsValue(p), true) : '–'}</td><td class="w">${escapeHtml(p.createdByFirm || p.createdByEmail || '')}<div class="t-sub mono">${escapeHtml(p.contributorCode || '')}</div></td>
+      <td>${escapeHtml((p.submittedAt || '').slice(0, 10))}</td>
+      <td style="white-space:nowrap"><button class="btn-s" onclick="cmpOpen('${p.id}')">Open</button> <button class="btn-p" onclick="approveRecord('${p.id}').then(()=>setTimeout(()=>renderApprovals(),400))"><span class="msi">task_alt</span>Approve</button></td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="md-empty"><span class="msi">task_alt</span>No new records waiting.</div>'}`;
+  const kpis = pg.querySelector('.kpis');
+  if(kpis) kpis.insertAdjacentElement('afterend', box); else pg.prepend(box);
+  updateApprCount();
+};
+
+/* ---------- admin: users with firm, phone and reference number ---------- */
+const _renderManageUsersR = renderManageUsers;
+renderManageUsers = async function(){
+  await _renderManageUsersR.apply(this, arguments);
+  if(!isAdmin) return;
+  const body = document.getElementById('manageUsersBody');
+  let users = [];
+  try { const snap = await window.FB.getDocs(window.FB.collection(window.FB.db, 'users')); users = snap.docs.map(d => ({ uid: d.id, ...d.data() })); } catch(e){ return; }
+  window._muUsers = users;
+  const order = { admin: 0, contributor: 1, viewer: 2 };
+  users.sort((a, b) => (order[a.role] ?? 3) - (order[b.role] ?? 3) || String(a.firmName || a.email || '').localeCompare(String(b.firmName || b.email || '')));
+  body.innerHTML = `<div class="md-note" style="margin-bottom:12px">Contributors sign up themselves with their firm name, email and phone, and get a reference number. To take contributor access away, change them to Viewer: they cannot sign up again until you make them a contributor here.</div>
+    <div style="margin-bottom:10px"><input class="md-in" placeholder="Search name, firm, email, phone or reference" oninput="muFilter(this.value)" style="max-width:360px"></div>
+    <div class="md-tw"><table class="md-t" id="muTable"><thead><tr><th>Person</th><th>Firm and phone</th><th>Reference no.</th><th>Role</th><th>Since</th><th>Change to</th></tr></thead><tbody>
+    ${users.map(u => { const role = u.role === 'editor' ? 'admin' : (u.role || 'viewer');
+      return `<tr data-q="${escapeHtml([u.displayName, u.email, u.firmName, u.phone, u.refNo, u.contributorCode].join(' ').toLowerCase())}">
+      <td class="w"><b>${escapeHtml(u.displayName || '')}</b><div class="t-sub">${escapeHtml(u.email || u.uid)}</div><button class="rm-link" onclick="muProfile('${u.uid}')">View profile</button></td>
+      <td class="w">${escapeHtml(u.firmName || '–')}<div class="t-sub">${escapeHtml(u.phone || '')}</div></td>
+      <td class="mono">${escapeHtml(u.refNo || u.contributorCode || '–')}</td>
+      <td><span class="pill role-${role}">${role}</span>${u.revoked ? '<div class="t-sub">access removed</div>' : ''}</td>
+      <td>${escapeHtml(String(u.contributorSince || u.createdAt || '').slice(0, 10))}</td>
+      <td>${u.uid === currentUser.uid ? '<span class="t-sub">(you)</span>' : `<select class="md-sel" style="height:30px;width:auto" onchange="changeUserRole('${u.uid}', this.value)"><option value="">—</option>${['viewer', 'contributor', 'admin'].filter(x => x !== role).map(x => `<option value="${x}">${x[0].toUpperCase() + x.slice(1)}</option>`).join('')}</select>`}</td></tr>`; }).join('')}
+    </tbody></table></div>`;
+};
+function muFilter(q){ q = q.trim().toLowerCase(); document.querySelectorAll('#muTable tbody tr').forEach(tr => tr.hidden = q && !tr.dataset.q.includes(q)); }
+function muProfile(uid){
+  const u = (window._muUsers || []).find(x => x.uid === uid); if(!u) return;
+  const row = (k, v) => v != null && v !== '' && !(Array.isArray(v) && !v.length) ? `<span>${k}</span><b>${escapeHtml(Array.isArray(v) ? v.join(', ') : String(v))}</b>` : '';
+  rmOpen(`<h2><span class="msi">person</span>${escapeHtml(u.displayName || u.email || 'User')}</h2>
+    <div class="rm-kv">${row('Role', u.role)}${row('Reference no.', u.refNo || u.contributorCode)}${row('Firm', u.firmName)}${row('Job title', u.jobTitle)}${row('Email', u.email)}${row('Phone', u.phone)}${row('Other phone', u.altPhone)}
+      ${row('Professional body', u.professionalBody)}${row('Membership no.', u.membershipNo)}${row('Licence no.', u.licenceNo)}${row('Experience (years)', u.yearsExperience)}${row('Practice', u.practiceAreas)}
+      ${row('Office address', u.firmAddress)}${row('City', u.firmCity)}${row('Region', u.firmRegion)}${row('Office GPS', u.officeGps)}${row('Website', u.website)}${row('About', u.bio)}
+      ${row('Signed up', String(u.createdAt || '').slice(0, 10))}${row('Contributor since', String(u.contributorSince || '').slice(0, 10))}${row('Records added', props.filter(p => p.createdByUid === uid).length)}</div>
+    <div class="rm-btns"><button class="btn-s" onclick="rmClose()">Close</button></div>`, true);
+}
+window.changeUserRole = changeUserRole = async function(uid, newRole){
+  if(!newRole) return;
+  if(!isAdmin){ toast('Admin required'); return; }
+  if(!confirm(`Change this person's role to ${newRole}?`)) { renderManageUsers(); return; }
+  const FB = window.FB, at = nowIso();
+  try {
+    const snap = await FB.getDoc(FB.doc(FB.db, 'users', uid)), u = snap.exists() ? snap.data() : {};
+    const upd = { role: newRole, updatedAt: at, updatedBy: currentUser.uid };
+    if(newRole === 'viewer' && (u.role === 'contributor' || u.role === 'admin')) Object.assign(upd, { revoked: true, revokedAt: at, revokedBy: currentUser.email || '' });
+    if(newRole !== 'viewer') upd.revoked = false;
+    if(newRole === 'contributor' && !u.contributorSince) upd.contributorSince = at;
+    let done = false;
+    if(newRole === 'contributor' && !u.refNo){
+      for(let t = 0; t < 6 && !done; t++){
+        const ref = newRefNo(), b = FB.writeBatch(FB.db);
+        b.set(FB.doc(FB.db, 'refNumbers', ref), { uid, createdAt: at, by: currentUser.uid });
+        b.update(FB.doc(FB.db, 'users', uid), Object.assign({}, upd, { refNo: ref, contributorCode: u.contributorCode || ref }));
+        try { await b.commit(); done = true; } catch(e){ if(!/permission/i.test(String(e.code || e.message)) || t === 5) throw e; }
+      }
+    } else { await FB.updateDoc(FB.doc(FB.db, 'users', uid), upd); }
+    // keep a custom-claims Cloud Function in step, if one is deployed
+    try { if(FB.functions && FB.httpsCallable) await FB.httpsCallable(FB.functions, 'setUserRole')({ uid, role: newRole }); } catch(e){}
+    toast(`✓ Role changed to ${newRole}. They see it the next time the page loads.`);
+  } catch(e){ toast('Failed: ' + e.message); }
+  renderManageUsers();
+};
+muExtras = (function(orig){ return async function(){ await orig.apply(this, arguments); const n = document.querySelector('#muExtra .md-note'); if(n) n.textContent = 'People who sign in with Google start as viewers and see the map only. Contributors sign up from the "Sign up as a contributor" button with their firm name, email and phone, and get a reference number at once.'; }; })(muExtras);
+
+/* ---------- exports, downloads and printing: administrator only ---------- */
+function exportDenied(){
+  rmOpen(`<h2><span class="msi">block</span>Export is not available</h2>
+    <p>Only the administrator can export, download or print data from the app.${isViewerLike() ? ' Viewers can see the map only.' : ' As a contributor you can view the data inside the app, and download only your own records from My profile.'}</p>
+    <div class="rm-btns">${isViewerLike() && !(myProfile && myProfile.revoked) ? '<button class="btn-p" onclick="openSignup()"><span class="msi">how_to_reg</span>Sign up as a contributor</button>' : ''}<button class="btn-s" onclick="rmClose()">OK</button></div>`);
+}
+['exportCSV', 'exportKML', 'exportKMZ', 'exportGeoJSON', 'exportJSON', 'exportAnalysisCSV', 'downloadBlob', 'printMap', 'printReport', 'downloadReportHTML', 'vxExportModel', 'apAudit', 'openMyMapsImport'].forEach(n => {
+  const f = window[n]; if(typeof f !== 'function') return;
+  window[n] = function(){ if(!canExport()){ exportDenied(); return; } return f.apply(this, arguments); };
+});
+(function(){ const p = window.print.bind(window); window.print = function(){ if(!canExport()){ exportDenied(); return; } return p(); }; })();
+document.addEventListener('keydown', e => { if((e.ctrlKey || e.metaKey) && (e.key === 'p' || e.key === 'P' || e.key === 's' || e.key === 'S') && !canExport()){ e.preventDefault(); if(e.key.toLowerCase() === 'p') exportDenied(); } }, true);
+
+/* ---------- admin: export one layer at a time ---------- */
+const slugify = s => String(s || 'layer').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'layer';
+async function exportLayer(id, fmt){
+  if(!canExport()){ exportDenied(); return; }
+  const list = props.filter(p => layerOf(p) === id);
+  const name = id ? ((mapLayers.find(l => l.id === id) || {}).name || 'layer') : 'Main data';
+  if(!list.length){ toast(`“${name}” has no records`); return; }
+  const slug = 'layer-' + slugify(name);
+  if(fmt === 'json'){ downloadBlob(JSON.stringify(list, null, 2), slug + '-backup.json', 'application/json'); toast(`✓ ${list.length} records from “${name}”`); return; }
+  const gv = getVisible, db0 = downloadBlob;
+  getVisible = () => list.slice();
+  downloadBlob = (data, filename, mime) => db0(data, String(filename).replace('ghana-properties', slug), mime);
+  try { await ({ csv: exportCSV, kml: exportKML, kmz: exportKMZ, geojson: exportGeoJSON })[fmt](); toast(`✓ ${list.length} records from “${name}”`); }
+  finally { getVisible = gv; downloadBlob = db0; }
+}
+const LAYER_FMTS = [['csv', 'CSV'], ['kmz', 'KMZ'], ['kml', 'KML'], ['geojson', 'GeoJSON'], ['json', 'JSON']];
+const _renderLayerListR = renderLayerList;
+renderLayerList = function(){
+  const r = _renderLayerListR.apply(this, arguments);
+  if(isAdmin) document.querySelectorAll('#layerList .ly-pop').forEach(pop => {
+    if(pop.querySelector('.ly-exp')) return;
+    const lid = pop.id === 'lym_main' ? '' : pop.id.replace(/^lym_/, '');
+    pop.insertAdjacentHTML('beforeend', `<div class="ly-exp"><span>⬇ Export this layer only</span><div>${LAYER_FMTS.map(([f, l]) => `<button onclick="closeLayerMenus();exportLayer('${lid}','${f}')">${l}</button>`).join('')}</div></div>`);
+  });
+  return r;
+};
+const _renderImportR = renderImport;
+renderImport = function(){
+  _renderImportR.apply(this, arguments);
+  if(!isAdmin) return;
+  const pg = document.getElementById('pg-import');
+  const counts = new Map(); props.forEach(p => { const k = layerOf(p); counts.set(k, (counts.get(k) || 0) + 1); });
+  const rows = [['', 'Main data', MAIN_LAYER_COLOR]].concat(mapLayers.map(l => [l.id, l.name, l.color || LAYER_COLORS[0]]));
+  const html = `<h2 class="md-sec-t">Export by layer</h2>
+    <div class="md-card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><span class="md-hint" style="flex:1">Each layer downloads on its own, without records from the other layers.</span><button class="btn-s" onclick="createLayer()"><span class="msi">add</span>New layer</button></div>
+    <div class="md-tw"><table class="md-t"><thead><tr><th>Layer</th><th class="r">Records</th><th>Download</th></tr></thead><tbody>
+    ${rows.map(([id, nm, col]) => `<tr><td><span class="ly-dot" style="background:${col};display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px"></span>${escapeHtml(nm)}</td><td class="r">${counts.get(id) || 0}</td>
+      <td style="white-space:nowrap">${LAYER_FMTS.map(([f, l]) => `<button class="btn-s" style="height:28px;padding:0 8px;font-size:12px" onclick="exportLayer('${id}','${f}')">${l}</button>`).join(' ')}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+  const firstGrid = pg.querySelector('.md-grid');
+  if(firstGrid) firstGrid.insertAdjacentHTML('afterend', html); else pg.insertAdjacentHTML('beforeend', html);
+};
+
+/* ---------- keep everything in step when records change ---------- */
+const _refreshRoles = refresh;
+refresh = function(){
+  const r = _refreshRoles.apply(this, arguments);
+  if(isAdmin) updateApprCount();
+  if(shell.route === 'profile' && document.getElementById('shellPages').classList.contains('open') && !document.activeElement?.closest?.('#pg-profile')) renderProfile();
+  return r;
+};
+
+/* ---------- Send valuation reports for contributors (the page route was admin-only by mistake) ---------- */
+const _shellGoSend = shellGo;
+shellGo = async function(r){
+  if(r !== 'sendc' || !isContributor || isAdmin) return _shellGoSend(r);
+  closeNavMobile(); closeUserMenu(); hidePages(); closePageOverlays('vxModal');
+  shell.route = 'sendc'; saveShell(); markNav('sendc');
+  await vxOpen();
+  const ov = document.getElementById('vxModal');
+  if(ov.classList.contains('open')){ ov.classList.add('as-page'); ov.scrollTop = 0; vxMineInline(); }
+};
+
+/* ---------- admin: import a file straight into one layer ---------- */
+let importLayerTarget = null;      // { id, name } while a layer import is running
+window.addEventListener('fb-ready', () => {
+  const FB = window.FB; if(FB._layerImportWrapped) return; FB._layerImportWrapped = true;
+  const sd = FB.setDoc;
+  FB.setDoc = (ref, data, opts) => {
+    if(importLayerTarget && isAdmin && String((ref && ref.path) || '').startsWith('properties/') && data) data = Object.assign({}, data, { layerId: importLayerTarget.id });
+    return sd(ref, data, opts);
+  };
+});
+function importToLayer(layerId){
+  if(!isAdmin){ toast('Admin required'); return; }
+  const name = layerId ? ((mapLayers.find(l => l.id === layerId) || {}).name || 'layer') : 'Main data';
+  const inp = document.createElement('input'); inp.type = 'file';
+  inp.accept = '.kml,.kmz,.json,.geojson,application/json,application/geo+json,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz';
+  inp.onchange = async e => {
+    const file = e.target.files[0]; if(!file) return;
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    try {
+      if(ext === 'kml' || ext === 'kmz'){
+        toast('Reading ' + file.name + '…');
+        const pms = parseKml(await readKmlFile(file));
+        if(!pms.length){ toast('No places found in this file'); return; }
+        importLayerTarget = { id: layerId, name };
+        kmlState = { file: file.name, pms, opts: { defaultSource: '', defaultDataType: '', defaultType: '' } };
+        kmlBuild(); kmlRender();
+        const t = document.querySelector('#vxPanel .card-head .ttl, #vxPanelTitle');
+        if(t) t.insertAdjacentHTML('beforeend', ` <span class="chip">into layer: ${escapeHtml(name)}</span>`);
+        return;
+      }
+      const data = JSON.parse(await file.text());
+      let recs;
+      if(Array.isArray(data)) recs = data;
+      else if(data && data.type === 'FeatureCollection' && Array.isArray(data.features)){
+        recs = data.features.map(f => {
+          const pr = Object.assign({}, f.properties || {});
+          const c = f.geometry && f.geometry.type === 'Point' ? f.geometry.coordinates : null;
+          if(c){ pr.lng = Number(c[0]); pr.lat = Number(c[1]); }
+          return pr;
+        });
+      } else throw new Error('This is not a backup (JSON list) or a GeoJSON file');
+      const cleaned = recs.map(r => { try { return sanitizeImportedRecord(r); } catch(e){ return null; } }).filter(Boolean)
+        .map(r => { if(!r.id) r.id = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7); return r; });
+      if(!cleaned.length){ toast('No valid properties in this file'); return; }
+      const have = new Set(props.map(p => p.id)), moved = cleaned.filter(x => have.has(x.id)).length;
+      if(!confirm(`Import ${cleaned.length} record(s) into the layer “${name}”?` + (moved ? `\n\n${moved} have the same ID as a record already in the database. Those are replaced and moved into this layer.` : ''))) return;
+      importLayerTarget = { id: layerId, name };
+      let done = 0, failed = 0; const now = nowIso();
+      for(const rec of cleaned){
+        rec.createdAt = rec.createdAt || now; rec.updatedAt = now; rec.updatedBy = currentUser.email || '';
+        try { await window.FB.setDoc(window.FB.doc(window.FB.db, 'properties', rec.id), rec, { merge: true }); done++; }
+        catch(err){ failed++; console.warn('Layer import failed for', rec.id, err.message); }
+        if(done % 25 === 0) toast(`Importing… ${done} of ${cleaned.length}`);
+      }
+      importLayerTarget = null;
+      toast(`✓ Imported ${done} record(s) into “${name}”` + (failed ? `, ${failed} failed` : ''));
+    } catch(err){ importLayerTarget = null; toast('Import failed: ' + err.message); }
+  };
+  inp.click();
+}
+// a KML import into a layer ends when it is saved or its panel is closed
+const _kmlImportNowL = kmlImportNow;
+kmlImportNow = async function(){ try { return await _kmlImportNowL.apply(this, arguments); } finally { importLayerTarget = null; } };
+const _vxClosePanelL = vxClosePanel;
+vxClosePanel = function(){ const r = _vxClosePanelL.apply(this, arguments); if(!document.querySelector('#vxPanelFoot .b-green[disabled]')) importLayerTarget = null; return r; };
+// a normal My Maps import never goes into a layer by accident
+const _openKmlImportL = openKmlImport;
+openKmlImport = function(){ importLayerTarget = null; return _openKmlImportL.apply(this, arguments); };
+const _renderLayerListL = renderLayerList;
+renderLayerList = function(){
+  const r = _renderLayerListL.apply(this, arguments);
+  if(isAdmin) document.querySelectorAll('#layerList .ly-pop').forEach(pop => {
+    if(pop.querySelector('.ly-imp')) return;
+    const lid = pop.id === 'lym_main' ? '' : pop.id.replace(/^lym_/, '');
+    const exp = pop.querySelector('.ly-exp');
+    const html = `<button class="ly-imp" onclick="closeLayerMenus();importToLayer('${lid}')">⬆ Import a file into this layer</button>`;
+    if(exp) exp.insertAdjacentHTML('beforebegin', html); else pop.insertAdjacentHTML('beforeend', html);
+  });
+  return r;
+};
+const _renderImportL = renderImport;
+renderImport = function(){
+  _renderImportL.apply(this, arguments);
+  if(!isAdmin) return;
+  document.querySelectorAll('#pg-import .md-t tbody tr').forEach(tr => {
+    const b = tr.querySelector('button[onclick^="exportLayer("]'); if(!b) return;
+    const id = (b.getAttribute('onclick').match(/exportLayer\('([^']*)'/) || [])[1] ?? '';
+    tr.lastElementChild.insertAdjacentHTML('beforeend', ` <button class="btn-p" style="height:28px;padding:0 8px;font-size:12px" onclick="importToLayer('${id}')"><span class="msi" style="font-size:16px">upload</span>Import</button>`);
+  });
+  const h = [...document.querySelectorAll('#pg-import .md-sec-t')].find(x => x.textContent === 'Export by layer');
+  if(h){ h.textContent = 'Layers: import and export'; const hint = h.nextElementSibling && h.nextElementSibling.querySelector('.md-hint'); if(hint) hint.textContent = 'Each layer imports and downloads on its own. Import takes a My Maps KML or KMZ, a backup (JSON) or a GeoJSON file, and puts every record into that layer.'; }
+};
+
+
+/* ---------- contributors: export only the records they added or sent ---------- */
+let _ownExport = false;
+canExport = function(){ return !!currentUser && (isAdmin || (_ownExport && isContributor)); };
+function myOwnRecords(){
+  const code = myContributorCode;
+  return props.filter(p => ownRec(p) || (code && p.contributorCode === code));
+}
+async function mineOut(fmt){
+  if(!isContributor || isAdmin){ toast('This is for contributors'); return; }
+  const list = myOwnRecords();
+  if(!list.length){ toast('You have not added or sent any records yet'); return; }
+  const slug = 'my-records-' + slugify(myContributorCode || 'contributor');
+  const gv = getVisible, db0 = downloadBlob;
+  _ownExport = true;
+  try {
+    if(fmt === 'json'){ downloadBlob(JSON.stringify(list, null, 2), slug + '.json', 'application/json'); }
+    else {
+      getVisible = () => list.slice();
+      downloadBlob = (data, filename, mime) => db0(data, String(filename).replace('ghana-properties', slug), mime);
+      await ({ csv: exportCSV, kml: exportKML, kmz: exportKMZ, geojson: exportGeoJSON })[fmt]();
+    }
+    toast(`✓ ${list.length} of your records downloaded`);
+  } finally { getVisible = gv; downloadBlob = db0; _ownExport = false; }
+}
+const _renderProfileMine = renderProfile;
+renderProfile = function(){
+  _renderProfileMine.apply(this, arguments);
+  if(!isContributor || isAdmin) return;
+  const n = myOwnRecords().length;
+  const card = [...document.querySelectorAll('#pg-profile .md-card')].find(c => /My records/.test(c.querySelector('h3')?.textContent || ''));
+  if(!card) return;
+  card.insertAdjacentHTML('beforeend', `<div style="border-top:1px solid var(--md-line);margin-top:12px;padding-top:10px">
+    <div class="md-lbl">Download your own records (${n})</div>
+    <div class="md-hint" style="margin-bottom:8px">Only records you added or sent in valuation reports. Other records cannot be downloaded.</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">${[['csv', 'Excel / CSV'], ['kmz', 'KMZ'], ['geojson', 'GeoJSON'], ['json', 'JSON']].map(([f, l]) => `<button class="btn-s" style="height:30px;padding:0 10px;font-size:12.5px" onclick="mineOut('${f}')" ${n ? '' : 'disabled'}>${l}</button>`).join('')}</div></div>`);
+};
+
+document.body.classList.toggle('can-export', false);
+buildNav(); renderTopUser();
+</script>
+
 </body>
 </html>
