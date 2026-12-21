@@ -218,7 +218,7 @@ body.role-editor [data-requires-admin]{display:none!important}
   #basemapToggle{top:56px;right:10px;padding:8px 10px;font-size:11.5px}
 }
 
-/* ===== Send Valuation Reports (extractor) ===== */
+/* ===== Report extractor (extractor) ===== */
 .vx-card{max-width:860px}
 .vx-intro{font-size:12.5px;color:#333;background:#f5f7fa;border-radius:8px;padding:10px 12px;margin-bottom:10px;line-height:1.45}
 .vx-actions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
@@ -962,7 +962,7 @@ td.red{color:var(--md-err)!important}
       </div>
       <div class="menu-section">
         <h4>Reports</h4>
-        <button class="menu-item primary" onclick="closeMenu();vxOpen()" data-requires-contrib style="display:none"><span class="mi-icon">📤</span><span class="mi-label">Send Valuation Reports<span class="mi-hint">Extract market data from your reports</span><span class="badge-count" id="vxSubsCount" style="display:none" title="Reports waiting for your approval">0</span></span></button>
+        <button class="menu-item primary" onclick="closeMenu();vxOpen()" data-requires-contrib style="display:none"><span class="mi-icon">📤</span><span class="mi-label">Report extractor<span class="mi-hint">Extract market data from your reports</span><span class="badge-count" id="vxSubsCount" style="display:none" title="Reports waiting for your approval">0</span></span></button>
         <button class="menu-item" onclick="closeMenu();openMyReportRequests()" data-requires-viewer-only><span class="mi-icon">📄</span><span class="mi-label">My Report Requests<span class="mi-hint">Track your requests</span></span></button>
         <button class="menu-item" onclick="closeMenu();openReportRequests()" data-requires-report-review><span class="mi-icon">📋</span><span class="mi-label">Report Requests<span class="mi-hint">Review viewer requests</span><span class="badge-count" id="pendingReportsCount" style="display:none">0</span></span></button>
       </div>
@@ -1121,14 +1121,14 @@ td.red{color:var(--md-err)!important}
           <div class="field"><label>Bedroom</label><input id="eBed" type="number" min="0" max="20" step="1" placeholder="0–20"></div>
           <div class="field"><label>Bathroom</label><input id="eBath" type="number" min="0" max="20" step="1" placeholder="0–20"></div>
           <div class="field"><label>Washroom</label><input id="eWash" type="number" min="0" max="20" step="1" placeholder="0–20"></div>
-          <div class="field"><label>Total Floor / Fl.</label><input id="eFloors" type="number" min="0" max="50" step="1" placeholder="0–50"></div>
+          <div class="field"><label>Number of Floors</label><input id="eFloors" type="number" min="0" max="50" step="1" placeholder="0–50"></div>
           <div class="wiz-nav"><button class="b-grey" onclick="wizBack(3)">< Back</button></div>
         </div>
 
         <div class="wiz-step" id="wizStep3Com">
           <div class="wiz-header"><div class="wiz-badge">3</div><div><div class="wiz-title">Commercial Details</div><div class="wiz-sub" id="comDetailsSub">—</div></div></div>
           <div class="field"><label>Washroom</label><input id="cWash" type="number" min="0" max="20" step="1" placeholder="0–20"></div>
-          <div class="field"><label>Total Floor</label><input id="cFloors" type="number" min="0" max="50" step="1" placeholder="0–50"></div>
+          <div class="field"><label>Number of Floors</label><input id="cFloors" type="number" min="0" max="50" step="1" placeholder="0–50"></div>
           <div class="field"><label>Land Size (acre) <span class="required-star">*</span></label>
             <input id="cLand" type="number" min="0.01" max="10000" step="0.01" placeholder="e.g. 0.5">
             <div class="hint-line" id="cLandHint"></div><div class="err" id="errCLand">Required (0.01–10,000 acre)</div>
@@ -1387,7 +1387,7 @@ td.red{color:var(--md-err)!important}
 <div class="overlay" id="vxModal" onclick="if(event.target===this)vxClose()">
   <div class="card vx-card" onclick="event.stopPropagation()">
     <div class="card-head">
-      <div class="ttl">📤 Send Valuation Reports</div>
+      <div class="ttl">📤 Report extractor</div>
       <div class="actions"><button onclick="vxOpenSettings()" title="Settings">⚙</button><button onclick="vxClose()">✕</button></div>
     </div>
     <div class="card-body">
@@ -1510,7 +1510,10 @@ const TX_COLORS = { Sale:'#0f9d8f', Rental:'#1a4d8f' };
 const REGION_PALETTE = ['#e8710a','#7b1fa2','#0288d1','#388e3c','#c2185b','#f9a825','#5d4037','#455a64','#00796b','#8e24aa','#d32f2f','#1976d2','#689f38','#f57c00','#303f9f','#afb42b'];
 const ACRE_TO_SQM = 4046.86;
 const FX_API = 'https://fx-api.fluentax.com/v1/Banks/GHCB/DailyRates/Latest?currencies=USD&currencies=EUR&currencies=GBP';
-const FX_DEFAULT = { USD: 0.065, EUR: 0.060, GBP: 0.051, fetchedAt: null, source: 'default' };
+const FX_DEFAULT = { USD: 0.0840, EUR: 0.0720, GBP: 0.0630, fetchedAt: null, source: 'default' };   // about Dec 2026
+// The Fluentax rate service needs an API key (paid Bank of Ghana subscription). Without one it answers 401
+// and the app uses the built-in rate tables. Note: a key placed here can be read by anyone who opens the page.
+const FX_API_KEY = '';
 let fxRates = JSON.parse(localStorage.getItem(LS_FX) || 'null') || { ...FX_DEFAULT };
 let suppressAmountSync = false;
 
@@ -1617,7 +1620,8 @@ async function fetchFxRate(force){
   const rateEl = document.getElementById('fxRate');
   if(rateEl) rateEl.textContent = 'loading…';
   try {
-    const res = await fetch(FX_API, { headers:{ 'Accept':'application/json' } });
+    if(!FX_API_KEY) throw new Error('no API key for the rate service');
+    const res = await fetch(FX_API, { headers:{ 'Accept':'application/json', 'X-API-Key': FX_API_KEY } });
     if(!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     const tryFind = (obj) => {
@@ -1811,8 +1815,8 @@ function openInspector(id){
     ['Longitude', p.lng != null ? p.lng.toFixed(7) : null],
     ['Latitude', p.lat != null ? p.lat.toFixed(7) : null]
   ];
-  if(p.type === 'Residential'){ rows.push(['Bedrooms', p.bed], ['Bathrooms', p.bath], ['Washrooms', p.wash], ['Total Floors', p.floors]); }
-  else if(p.type === 'Commercial'){ rows.push(['Washrooms', p.wash], ['Total Floors', p.floors]); }
+  if(p.type === 'Residential'){ rows.push(['Bedrooms', p.bed], ['Bathrooms', p.bath], ['Washrooms', p.wash], ['Number of Floors', p.floors]); }
+  else if(p.type === 'Commercial'){ rows.push(['Washrooms', p.wash], ['Number of Floors', p.floors]); }
   rows.push(['Floor Area', fmtFloorArea(p)], ['Land Size', fmtLand(p)]);
   rows.push(
     ['Transaction Type', p.txType], ['Unexpired Term', fmtTerm(p)], ['Interest', p.interest],
@@ -2335,7 +2339,7 @@ async function saveEditor(){
     bed = intInRange(document.getElementById('eBed'), 0, 20, 'Bedrooms', errs);
     bath = intInRange(document.getElementById('eBath'), 0, 20, 'Bathrooms', errs);
     wash = intInRange(document.getElementById('eWash'), 0, 20, 'Washrooms', errs);
-    floors = intInRange(document.getElementById('eFloors'), 0, 50, 'Floors', errs);
+    floors = intInRange(document.getElementById('eFloors'), 0, 50, 'Number of floors', errs);
     land = numInRange(document.getElementById('rLand'), 0.01, 10000, 'Land Size', errs);
     if(land === null){
       document.getElementById('errRLand').classList.add('show');
@@ -2344,7 +2348,7 @@ async function saveEditor(){
     }
   } else if(currentType === 'Commercial'){
     wash = intInRange(document.getElementById('cWash'), 0, 20, 'Washrooms', errs);
-    floors = intInRange(document.getElementById('cFloors'), 0, 50, 'Floors', errs);
+    floors = intInRange(document.getElementById('cFloors'), 0, 50, 'Number of floors', errs);
     land = numInRange(document.getElementById('cLand'), 0.01, 10000, 'Land Size', errs);
     if(land === null){
       document.getElementById('errCLand').classList.add('show');
@@ -2460,7 +2464,7 @@ function cdataEscape(s){ return String(s ?? '').replace(/]]>/g, ']]]]><![CDATA[>
 function exportCSV(){
   const data = getVisible();
   if(!data.length){ toast('No properties'); return; }
-  const headers = ['Property Name','Developer','Property Type','Sub-Type','Region','City','Neighbourhood','Street','Ghana Post GPS','Latitude','Longitude','Bedrooms','Bathrooms','Washrooms','Total Floors','Floor Area (sqm)','Land Size (acre)','Land Size (sqm)','Transaction Type','Unexpired Term','Term Unit','Interest','Title Status','Date of Transaction','Arms Length','Amount (GHS)','Amount (USD)','Description','Source of Data','Data Type','Valuation Parameters','Purpose of Valuation','Basis of Value','Method of Valuation','Market Rent (GHS)','Valuation Notes'];
+  const headers = ['Property Name','Developer','Property Type','Sub-Type','Region','City','Neighbourhood','Street','Ghana Post GPS','Latitude','Longitude','Bedrooms','Bathrooms','Washrooms','Number of Floors','Floor Area (sqm)','Land Size (acre)','Land Size (sqm)','Transaction Type','Unexpired Term','Term Unit','Interest','Title Status','Date of Transaction','Arms Length','Amount (GHS)','Amount (USD)','Description','Source of Data','Data Type','Valuation Parameters','Purpose of Valuation','Basis of Value','Method of Valuation','Market Rent (GHS)','Valuation Notes'];
   const rows = data.map(p => [
     p.name,p.developer,p.type,p.type === 'Residential' ? p.resSub : p.comSub,p.region,p.city,p.area,p.street,p.gps,
     p.lat != null ? p.lat.toFixed(7) : '', p.lng != null ? p.lng.toFixed(7) : '',
@@ -2481,7 +2485,7 @@ ${data.map(p => {
     const sub = p.type === 'Residential' ? p.resSub : p.comSub;
     const descRows = [
       ['Developer',p.developer],['Type',p.type],['Sub-Type',sub],['Region',p.region],['City',p.city],
-      ['Area',p.area],['Street',p.street],['GPS',p.gps],['Bed',p.bed],['Bath',p.bath],['Wash',p.wash],['Floors',p.floors],
+      ['Area',p.area],['Street',p.street],['GPS',p.gps],['Bed',p.bed],['Bath',p.bath],['Wash',p.wash],['Number of floors',p.floors],
       ['Floor Area',fmtFloorArea(p)],['Land Size',fmtLand(p)],['Transaction',p.txType],['Term',fmtTerm(p)],
       ['Interest',p.interest],['Title',p.titleStatus],['Date',p.txDate],['Arms Length',p.arms],
       ['Amount GHS',p.amount],['Amount USD',p.amountUsd],['Source',p.source],['Data Type',p.dataType],
@@ -3514,10 +3518,10 @@ function buildReportHTML(req, isPreview){
     addRow('Bedrooms', 'bed', prop.bed);
     addRow('Bathrooms', 'bath', prop.bath);
     addRow('Washrooms', 'wash', prop.wash);
-    addRow('Total Floors', 'floors', prop.floors);
+    addRow('Number of Floors', 'floors', prop.floors);
   } else if(prop.type === 'Commercial'){
     addRow('Washrooms', 'wash', prop.wash);
-    addRow('Total Floors', 'floors', prop.floors);
+    addRow('Number of Floors', 'floors', prop.floors);
   }
   addRow('Floor Area', 'floorArea', prop.floorArea ? prop.floorArea + ' sqm' : null);
   addRow('Land Size', 'land', prop.land != null ? `${prop.land} acre${prop.landSqm ? ' (' + Number(prop.landSqm).toFixed(2) + ' sqm)' : ''}` : null);
@@ -4630,7 +4634,7 @@ const VX_FIELDS = [
   ['gps', 'Ghana Post GPS', 'text'],
   ['lat', 'Latitude', 'number'],
   ['lng', 'Longitude', 'number', { hintFrom: 'posNote' }],
-  ['bed', 'Bedrooms', 'number'], ['bath', 'Bathrooms', 'number'], ['wash', 'Washrooms', 'number'], ['floors', 'Floors', 'number'],
+  ['bed', 'Bedrooms', 'number'], ['bath', 'Bathrooms', 'number'], ['wash', 'Washrooms', 'number'], ['floors', 'Number of floors', 'number'],
   ['floorArea', 'Floor area (sqm)', 'number'], ['land', 'Land size (acres)', 'number'],
   ['txType', 'Transaction type', 'select', { opts: () => VXE.OPTIONS.txType }],
   ['rentPeriod', 'Rent period (rentals)', 'select', { opts: () => ['month', 'year'], hint: 'month = rent per month, year = rent per year' }],
@@ -5120,11 +5124,11 @@ async function saveEditor(){
   let bed = null, bath = null, wash = null, floors = null, landAc = null;
   if(res){
     bed = intInRange(g('eBed'), 0, 20, 'Bedrooms', errs); bath = intInRange(g('eBath'), 0, 20, 'Bathrooms', errs);
-    wash = intInRange(g('eWash'), 0, 20, 'Washrooms', errs); floors = intInRange(g('eFloors'), 0, 50, 'Floors', errs);
+    wash = intInRange(g('eWash'), 0, 20, 'Washrooms', errs); floors = intInRange(g('eFloors'), 0, 50, 'Number of floors', errs);
     landAc = numInRange(g('rLand'), 0.0001, 10000, 'Land Size', errs);
     if(landAc === null && resSub !== 'Apartment') bad('rLand', 'errRLand', 'Land Size required (leave empty only for apartments)');
   } else if(currentType){
-    if(!land){ wash = intInRange(g('cWash'), 0, 20, 'Washrooms', errs); floors = intInRange(g('cFloors'), 0, 50, 'Floors', errs); }
+    if(!land){ wash = intInRange(g('cWash'), 0, 20, 'Washrooms', errs); floors = intInRange(g('cFloors'), 0, 50, 'Number of floors', errs); }
     landAc = numInRange(g('cLand'), 0.0001, 10000, 'Land Size', errs);
     if(landAc === null) bad('cLand', 'errCLand', 'Land Size required');
   }
@@ -5215,8 +5219,8 @@ function openInspector(id){
     ['Latitude', p.lat != null ? Number(p.lat).toFixed(6) : null], ['Longitude', p.lng != null ? Number(p.lng).toFixed(6) : null],
     ['Coordinates for Google Maps', p.lat != null && p.lng != null ? fmtLatLng(p) : null]
   ];
-  if(p.type === 'Residential') rows.push(['Bedrooms', p.bed], ['Bathrooms', p.bath], ['Washrooms', p.wash], ['Total Floors', p.floors]);
-  else if(p.type !== 'Land') rows.push(['Washrooms', p.wash], ['Total Floors', p.floors]);
+  if(p.type === 'Residential') rows.push(['Bedrooms', p.bed], ['Bathrooms', p.bath], ['Washrooms', p.wash], ['Number of Floors', p.floors]);
+  else if(p.type !== 'Land') rows.push(['Washrooms', p.wash], ['Number of Floors', p.floors]);
   if(p.type !== 'Land') rows.push(['Floor Area', fmtFloorArea(p)]);
   rows.push(['Land Size', fmtLand(p)]);
   rows.push(
@@ -5255,7 +5259,7 @@ function csvCell(v){
 function exportCSV(){
   const data = getVisible();
   if(!data.length){ toast('No properties'); return; }
-  const headers = ['Property Name','Developer','Property Type','Sub-Type','Region','City','Neighbourhood','Street','Ghana Post GPS','Latitude','Longitude','Bedrooms','Bathrooms','Washrooms','Total Floors','Floor Area (sqm)','Land Size (acre)','Land Size (sqm)','Transaction Type','Rent Period','Unexpired Term','Term Unit','Interest','Title Status','Date of Transaction','Arms Length','Original Currency','FX Rate (GHS per USD)','Amount (GHS)','Amount (USD)','Description','Source of Data','Data Type','Verification','Valuation Parameters','Purpose of Valuation','Basis of Value','Method of Valuation','Market Rent (GHS)','Valuation Notes'];
+  const headers = ['Property Name','Developer','Property Type','Sub-Type','Region','City','Neighbourhood','Street','Ghana Post GPS','Latitude','Longitude','Bedrooms','Bathrooms','Washrooms','Number of Floors','Floor Area (sqm)','Land Size (acre)','Land Size (sqm)','Transaction Type','Rent Period','Unexpired Term','Term Unit','Interest','Title Status','Date of Transaction','Arms Length','Original Currency','FX Rate (GHS per USD)','Amount (GHS)','Amount (USD)','Description','Source of Data','Data Type','Verification','Valuation Parameters','Purpose of Valuation','Basis of Value','Method of Valuation','Market Rent (GHS)','Valuation Notes'];
   const n = v => v == null || v === '' ? null : Number(v);
   const rows = data.map(p => [
     p.name, p.developer, p.type, subOf(p), p.region, p.city, p.area, p.street, p.gps,
@@ -5575,7 +5579,7 @@ function canSeeFigures(){ return isAdmin || isEditor || isContributor; }
 let maState = { region: '', type: '', dataType: '', period: 'all' };
 function openAnalysis(){
   if(!canSeeFigures()){
-    document.getElementById('maBody').innerHTML = `<div class="vx-intro">📈 <b>Market figures are for contributors.</b><br>Contributors share valuation reports through <b>Send Valuation Reports</b> and in return see median prices, rents and yields for every area. Ask the administrator to make you a contributor.</div>`;
+    document.getElementById('maBody').innerHTML = `<div class="vx-intro">📈 <b>Market figures are for contributors.</b><br>Contributors share valuation reports through the <b>Report extractor</b> and in return see median prices, rents and yields for every area. Ask the administrator to make you a contributor.</div>`;
     document.getElementById('maModal').classList.add('open'); return;
   }
   renderAnalysis(); document.getElementById('maModal').classList.add('open');
@@ -5703,7 +5707,7 @@ window.addEventListener('fb-ready', () => {
   };
 });
 const HIST_LABELS = { name: 'Name', developer: 'Developer', type: 'Type', resSub: 'Sub-type', comSub: 'Sub-type', region: 'Region', city: 'City', area: 'Area', street: 'Street', gps: 'GPS code',
-  lat: 'Latitude', lng: 'Longitude', bed: 'Bedrooms', bath: 'Bathrooms', wash: 'Washrooms', floors: 'Floors', floorArea: 'Floor area', land: 'Land (acres)', landSqm: 'Land (sqm)',
+  lat: 'Latitude', lng: 'Longitude', bed: 'Bedrooms', bath: 'Bathrooms', wash: 'Washrooms', floors: 'Number of floors', floorArea: 'Floor area', land: 'Land (acres)', landSqm: 'Land (sqm)',
   txType: 'Transaction', rentPeriod: 'Rent period', currency: 'Currency', fxRate: 'FX rate', verification: 'Verification', txDate: 'Date', term: 'Term', interest: 'Interest', titleStatus: 'Title', arms: "Arm's length", amount: 'Amount GHS', amountUsd: 'Amount USD', desc: 'Description',
   source: 'Source', dataType: 'Data type', purposeOfValuation: 'Purpose', basisOfValue: 'Basis', methodOfValuation: 'Method', marketRent: 'Market rent', valuationNotes: 'Notes' };
 function histHtml(rows, showName){
@@ -5838,7 +5842,7 @@ function applyTips(root){
   document.querySelectorAll('.card-head .actions button, .card-foot button, .fab, .vx-actions button').forEach(b => { if(!b.title) b.title = b.textContent.trim(); });
 }
 const MENU_TIPS = {
-  'Add Property': 'Add a new record by hand.', 'Send Valuation Reports': 'Read valuation reports, check the data found, and add it to the map. The system learns from your corrections.',
+  'Add Property': 'Add a new record by hand.', 'Report extractor': 'Read valuation reports, check the data found, and add it to the map. The system learns from your corrections.',
   'Market Analysis': 'Median prices and rents per sqm, yields and trends by area.', 'Data Quality': 'Find records with no pin, unusual prices, duplicates or misspelled areas.',
   'Change History': 'Every change to any record: who, when, and what changed.', 'Automatic Backups': 'How to switch on daily Firestore backups.',
   'Export KML': 'Download pins for Google My Maps or Google Earth.', 'Export Excel / CSV': 'Download all records as a spreadsheet.',
@@ -5866,7 +5870,7 @@ function watchPendingSubmissions(){
     const ab = document.getElementById('vxApproveBtn');
     if(ab){ ab.style.display = n ? '' : 'none'; ab.textContent = `Approve submissions (${n})`; }
     if(lastPendingSubs >= 0 && n > lastPendingSubs) toast(`📥 New valuation report waiting for approval (${n} in total)`);
-    else if(lastPendingSubs < 0 && n) toast(`📥 ${n} valuation report${n === 1 ? '' : 's'} waiting for approval. Open Send Valuation Reports.`);
+    else if(lastPendingSubs < 0 && n) toast(`📥 ${n} valuation report${n === 1 ? '' : 's'} waiting for approval. Open Report extractor.`);
     lastPendingSubs = n;
   }, err => console.warn('Cannot watch submissions:', err.message));
 }
@@ -6004,7 +6008,7 @@ const KML_FIELD_NAMES = {
   street: ['street', 'street name', 'road', 'address'], gps: ['ghana post gps', 'gps', 'digital address', 'gps address', 'ghanapost'],
   lat: ['latitude', 'lat'], lng: ['longitude', 'lng', 'long', 'lon'],
   bed: ['bedrooms', 'bedroom', 'bed', 'beds', 'no of bedrooms'], bath: ['bathrooms', 'bathroom', 'bath', 'baths'], wash: ['washrooms', 'washroom', 'wash', 'toilets'],
-  floors: ['total floors', 'floors', 'storeys', 'stories', 'no of floors'], floorArea: ['floor area', 'floor area sqm', 'gfa', 'built up area', 'building size'],
+  floors: ['number of floors', 'total floors', 'floors', 'storeys', 'stories', 'no of floors'], floorArea: ['floor area', 'floor area sqm', 'gfa', 'built up area', 'building size'],
   land: ['land size', 'land size acre', 'land area', 'plot size', 'site area', 'land'], txType: ['transaction type', 'transaction', 'deal type', 'offer type', 'status'],
   rentPeriod: ['rent period', 'period', 'payment period'], term: ['unexpired term', 'term', 'lease term'], interest: ['interest', 'tenure'],
   titleStatus: ['title status', 'title'], txDate: ['date of transaction', 'date', 'transaction date', 'sale date', 'listing date', 'valuation date'],
@@ -6998,14 +7002,14 @@ const monthsSince = d => d ? Math.max(0, (Date.now() - new Date(d)) / (864e5 * 3
 const hasPos = p => typeof p.lat === 'number' && typeof p.lng === 'number' && isFinite(p.lat) && isFinite(p.lng);
 function figuresLocked(where){
   return `<div class="lock"><span class="msi">lock</span><h2>Market figures are for contributors</h2>
-    <p>${where} uses prices, rents and yields from the whole database. Contributors share valuation reports through <b>Send valuation reports</b> and in return see these figures. Ask the administrator to make you a contributor.</p></div>`;
+    <p>${where} uses prices, rents and yields from the whole database. Contributors share valuation reports through the <b>Report extractor</b> and in return see these figures. Ask the administrator to make you a contributor.</p></div>`;
 }
 
 /* ---------- navigation ---------- */
 const NAV = [
   ['Explore', [['map', 'map', 'Map'], ['comparables', 'compare_arrows', 'Comparables'], ['area', 'monitoring', 'Area dashboard']]],
   ['Tools', [['yield', 'calculate', 'Yield calculator'], ['reports', 'description', 'Reports']]],
-  ['Contribute', [['add', 'add_location_alt', 'Add record', 'edit'], ['import', 'upload_file', 'Import', 'edit'], ['send', 'outgoing_mail', 'Send valuation reports', 'send']]],
+  ['Contribute', [['add', 'add_location_alt', 'Add record', 'edit'], ['import', 'upload_file', 'Import', 'edit'], ['send', 'document_scanner', 'Report extractor', 'send']]],
   ['Admin', [['approvals', 'fact_check', 'Approvals', 'edit'], ['quality', 'rule', 'Data quality', 'edit'], ['users', 'group', 'Users', 'admin'], ['layers', 'layers', 'Layers']]]
 ];
 const NAV_TIPS = {
@@ -7831,7 +7835,7 @@ function renderImport(){
   <div class="md-grid g3">
     ${card('map', 'Google My Maps (KML or KMZ)', 'In My Maps open the ⋮ menu, choose <b>Export to KML/KMZ</b> and pick the entire map. Records already imported are skipped.', '<span class="msi">upload_file</span>Choose a KML or KMZ file', 'openKmlImport()', canEdit())}
     ${card('settings_backup_restore', 'Restore a backup (JSON)', 'Loads a backup made with <b>Backup (JSON)</b>, such as the cleaned My Maps file. Records keep their IDs, so restoring the same file again replaces them instead of adding copies.', '<span class="msi">restore</span>Choose a JSON backup', 'importJSON()', isAdmin)}
-    ${card('outgoing_mail', 'Valuation reports (PDF or Word)', 'Reads reports, removes names and contact details, and fills in the record for you to check. It learns from your corrections.', '<span class="msi">outgoing_mail</span>Open Send valuation reports', "shellGo('send')", canSendReports())}
+    ${card('outgoing_mail', 'Valuation reports (PDF or Word)', 'Reads reports, removes names and contact details, and fills in the record for you to check. It learns from your corrections.', '<span class="msi">outgoing_mail</span>Open the Report extractor', "shellGo('send')", canSendReports())}
   </div>
   <div class="md-note" style="margin-top:16px">Exports (Excel, KMZ, GeoJSON and Backup) are in the <b>⋮</b> menu at the top of the map's side panel, or in your account menu under <b>Export, backup and more</b>.</div>`;
 }
@@ -8166,7 +8170,7 @@ openInspector = function(id){
     : `<div class="md-alert warn"><span class="msi">location_off</span><div>This record has no map position yet.${canEdit() ? ' Edit it to add one.' : ''}</div></div>`;
   const facts = `<div class="md-card dr-facts">
       ${fact('Property type', [p.type, subOf(p)].filter(Boolean).join(' · '))}
-      ${p.type === 'Residential' ? fact('Bedrooms / baths', [p.bed != null ? p.bed + ' beds' : '', p.bath != null ? p.bath + ' baths' : ''].filter(Boolean).join(' · ')) : fact('Floors', p.floors)}
+      ${p.type === 'Residential' ? fact('Bedrooms / baths', [p.bed != null ? p.bed + ' beds' : '', p.bath != null ? p.bath + ' baths' : ''].filter(Boolean).join(' · ')) : fact('Number of floors', p.floors)}
       ${p.type !== 'Land' ? fact('Floor area', p.floorArea ? fmtN(p.floorArea) + ' sqm' + (u && u.kind !== 'Sale|acre' && canSeeFigures() ? ` (GHS ${fmtN(u.v)}/sqm${u.kind === 'Rental|sqm' ? '/yr' : ''})` : '') : '') : fact('Price per acre', u && canSeeFigures() ? 'GHS ' + fmtN(u.v) : '')}
       ${fact('Land size', p.land ? fmtN(p.land, 2) + ' acres' : '')}
       ${fact('Tenure', tenure)}
@@ -8613,6 +8617,11 @@ buildNav();
 .ap-new{margin:0 0 16px}
 .ap-new h3{display:flex;align-items:center;gap:8px;margin:0}
 .nv-lock{margin-left:auto;font-size:16px!important;color:#94A3B8}
+.st-auth{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;white-space:nowrap}
+.st-auth .st-signin{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.st-auth .st-up{background:var(--md-primary);color:#fff;border-color:var(--md-primary)}
+@media (max-width:900px){.st-auth .st-long{display:none}}
+@media (max-width:640px){.st-auth .st-signin:first-child .st-t{display:none}.st-auth .st-signin{padding:0 10px}}
 /* profile page */
 .pf-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .pf-av{width:64px;height:64px;border-radius:50%;background:var(--md-primary,#0F766E);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700}
@@ -8984,7 +8993,7 @@ renderTopUser = function(){
   const r = _renderTopUserR.apply(this, arguments);
   const box = document.getElementById('stUser'); if(!box) return r;
   if(!currentUser){
-    box.innerHTML = `<button class="st-signin" onclick="openSignin()"><span class="msi">login</span>Sign in</button><button class="st-signin" style="margin-left:6px;background:var(--md-primary);color:#fff;border-color:var(--md-primary)" onclick="openSignup()"><span class="msi">how_to_reg</span>Sign up as a contributor</button>`;
+    box.innerHTML = `<div class="st-auth"><button class="st-signin" onclick="openSignin()" title="Sign in"><span class="msi">login</span><span class="st-t">Sign in</span></button><button class="st-signin st-up" onclick="openSignup()" title="Sign up as a contributor"><span class="msi">how_to_reg</span><span class="st-t">Sign up<span class="st-long"> as a contributor</span></span></button></div>`;
     return r;
   }
   const p = myProfile || {};
@@ -9008,7 +9017,10 @@ NAV.push(['Account', [['profile', 'person', 'My profile', 'signed']]]);
 NAV_TIPS.profile = 'Your name, firm, phone and reference number.';
 NAV_TIPS.add = 'Add one property record. Records from contributors show at once and wait for the admin to approve them.';
 const _navAllowedR = navAllowed;
-navAllowed = function(g){ if(g === 'addrec') return canAddRecords(); return _navAllowedR(g); };
+navAllowed = function(g){ if(g === 'addrec') return canAddRecords(); const e = _elev; _elev = 0; try { return _navAllowedR(g); } finally { _elev = e; } };
+// menus and buttons are always drawn for the real role, even while a contributor edits their own record
+const _updatePermissionsElev = updatePermissions;
+updatePermissions = function(){ const e = _elev; _elev = 0; try { return _updatePermissionsElev.apply(this, arguments); } finally { _elev = e; } };
 PAGE_ROUTES.add('profile');
 const _renderPageR = renderPage;
 renderPage = function(r){ if(r === 'profile'){ renderProfile(); applyTips && applyTips(document.getElementById('pg-profile')); return; } return _renderPageR(r); };
@@ -9098,7 +9110,7 @@ saveEditor = async function(){
   if(!document.getElementById('editor').classList.contains('open')) setTimeout(() => toast('✓ Saved. It shows on the map now and waits for the admin to approve it.'), 400);
   return r;
 };
-['addPhotos', 'deletePhoto', 'captionPhoto'].forEach(n => {
+['addPhotos', 'captionPhoto'].forEach(n => {
   const f = window[n]; if(typeof f !== 'function') return;
   window[n] = function(id){ const p = props.find(x => x.id === id); if(!isAdmin && isContributor && ownRec(p)) return runElevated(f, this, arguments); return f.apply(this, arguments); };
 });
@@ -9186,7 +9198,7 @@ renderManageUsers = async function(){
   window._muUsers = users;
   const order = { admin: 0, contributor: 1, viewer: 2 };
   users.sort((a, b) => (order[a.role] ?? 3) - (order[b.role] ?? 3) || String(a.firmName || a.email || '').localeCompare(String(b.firmName || b.email || '')));
-  body.innerHTML = `<div class="md-note" style="margin-bottom:12px">Contributors sign up themselves with their firm name, email and phone, and get a reference number. To take contributor access away, change them to Viewer: they cannot sign up again until you make them a contributor here.</div>
+  body.innerHTML = `
     <div style="margin-bottom:10px"><input class="md-in" placeholder="Search name, firm, email, phone or reference" oninput="muFilter(this.value)" style="max-width:360px"></div>
     <div class="md-tw"><table class="md-t" id="muTable"><thead><tr><th>Person</th><th>Firm and phone</th><th>Reference no.</th><th>Role</th><th>Since</th><th>Change to</th></tr></thead><tbody>
     ${users.map(u => { const role = u.role === 'editor' ? 'admin' : (u.role || 'viewer');
@@ -9236,7 +9248,7 @@ window.changeUserRole = changeUserRole = async function(uid, newRole){
   } catch(e){ toast('Failed: ' + e.message); }
   renderManageUsers();
 };
-muExtras = (function(orig){ return async function(){ await orig.apply(this, arguments); const n = document.querySelector('#muExtra .md-note'); if(n) n.textContent = 'People who sign in with Google start as viewers and see the map only. Contributors sign up from the "Sign up as a contributor" button with their firm name, email and phone, and get a reference number at once.'; }; })(muExtras);
+muExtras = (function(orig){ return async function(){ await orig.apply(this, arguments); const n = document.querySelector('#muExtra .md-note'); if(n) n.textContent = 'People who sign in with Google start as viewers and see the map only. Contributors sign up with their firm name, email and phone and get a reference number at once. Changing a contributor to Viewer removes their access, and they cannot sign up again until you make them a contributor here. Delete removes the account.'; }; })(muExtras);
 
 /* ---------- exports, downloads and printing: administrator only ---------- */
 function exportDenied(){
@@ -9443,6 +9455,285 @@ renderProfile = function(){
     <div class="md-lbl">Download your own records (${n})</div>
     <div class="md-hint" style="margin-bottom:8px">Only records you added or sent in valuation reports. Other records cannot be downloaded.</div>
     <div style="display:flex;flex-wrap:wrap;gap:6px">${[['csv', 'Excel / CSV'], ['kmz', 'KMZ'], ['geojson', 'GeoJSON'], ['json', 'JSON']].map(([f, l]) => `<button class="btn-s" style="height:30px;padding:0 10px;font-size:12.5px" onclick="mineOut('${f}')" ${n ? '' : 'disabled'}>${l}</button>`).join('')}</div></div>`);
+};
+
+
+/* ---------- exchange rate on the deal date, checked against that year's average ----------
+   The live feed only gives today's rate, so the rate for an older deal comes from
+   these tables (Ghana cedis per US dollar). Sources: World Bank / FRED annual
+   averages to 2023; exchange-rates.org monthly averages for 2024 to 2026. */
+const FX_YEAR_AVG = { 2010: 1.430, 2011: 1.521, 2012: 1.825, 2013: 1.981, 2014: 2.897, 2015: 3.715, 2016: 3.910, 2017: 4.351, 2018: 4.585, 2019: 5.217, 2020: 5.596, 2021: 5.806, 2022: 8.272, 2023: 11.020, 2024: 14.34, 2025: 12.32, 2026: 11.30 };
+const FX_MONTH_AVG = {
+  2025: [14.95, 15.46, 15.50, 15.40, 13.35, 10.28, 10.42, 10.77, 11.73, 11.50, 11.02, 11.34],
+  2026: [10.78, 10.92, 10.87, 11.05, 11.19, 11.44, 11.52, 11.36, 11.49, 11.69, 11.75, 11.90]
+};
+function fxYearAvg(dateStr){ const y = Number(String(dateStr || '').slice(0, 4)); return FX_YEAR_AVG[y] || null; }
+function fxForDate(dateStr){
+  if(!dateStr) return null;
+  const y = Number(dateStr.slice(0, 4)), m = Number(dateStr.slice(5, 7)) - 1;
+  const days = (Date.now() - new Date(dateStr)) / 864e5;
+  if(days >= -1 && days <= 7 && fxRates && fxRates.USD > 0 && fxRates.source === 'live') return { rate: 1 / fxRates.USD, from: "today's live rate" };
+  if(FX_MONTH_AVG[y] && FX_MONTH_AVG[y][m]) return { rate: FX_MONTH_AVG[y][m], from: `average for ${new Date(y, m, 1).toLocaleString(undefined, { month: 'long' })} ${y}` };
+  if(FX_YEAR_AVG[y]) return { rate: FX_YEAR_AVG[y], from: `average for ${y}` };
+  return null;
+}
+let fxAutoFilled = false;
+const fxDayCache = {};
+async function fxApiForDate(d){
+  if(!FX_API_KEY) return null;
+  if(fxDayCache[d] !== undefined) return fxDayCache[d];
+  try {
+    const res = await fetch(`https://fx-api.fluentax.com/v1/Banks/GHCB/DailyRates/${d}?currencies=USD`, { headers: { 'Accept': 'application/json', 'X-API-Key': FX_API_KEY } });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    let found = null;
+    (function walk(o){ if(found != null || !o || typeof o !== 'object') return; if(o.USD != null){ const u = o.USD; found = typeof u === 'number' ? u : (u.rate ?? u.Rate ?? u.mid ?? null); return; } Object.values(o).forEach(walk); })(await res.json());
+    found = found > 0 ? (found < 1 ? 1 / found : found) : null;    // GHS per USD
+    return (fxDayCache[d] = found ? { rate: found, from: `Bank of Ghana rate for ${d} (or the last working day before it)` } : null);
+  } catch(e){ console.warn('Deal-date rate lookup failed', e.message); return (fxDayCache[d] = null); }
+}
+async function fxFillFromDate(force){
+  const d = document.getElementById('eTxDate').value, r = document.getElementById('eFxRate');
+  if(!d || !r) return;
+  if(r.value && !fxAutoFilled && !force) return;          // keep a rate the person typed
+  const f = (await fxApiForDate(d)) || fxForDate(d); if(!f) return;
+  if(document.getElementById('eTxDate').value !== d) return;
+  r.value = f.rate.toFixed(4); fxAutoFilled = true; r.dataset.from = f.from;
+  fxSync();
+}
+document.addEventListener('change', e => {
+  if(e.target && e.target.id === 'eTxDate') fxFillFromDate(false);
+  if(e.target && e.target.id === 'eCurrency') fxFillFromDate(false);
+});
+document.addEventListener('input', e => { if(e.target && e.target.id === 'eFxRate'){ fxAutoFilled = false; delete e.target.dataset.from; } });
+const _fxSyncR = fxSync;
+fxSync = function(){
+  const r = _fxSyncR.apply(this, arguments);
+  const hint = document.getElementById('fxHint'), d = document.getElementById('eTxDate').value, rate = dealRate();
+  if(!hint) return r;
+  const avg = fxYearAvg(d), el = document.getElementById('eFxRate');
+  let extra = '';
+  if(rate && el && el.dataset.from && fxAutoFilled) extra += `<br>Filled in from the ${escapeHtml(el.dataset.from)}. Change it if you know the exact rate.`;
+  if(rate && avg){
+    const diff = (rate - avg) / avg;
+    extra += `<br>${d.slice(0, 4)} average: ${avg.toFixed(2)} GHS per USD. ` + (Math.abs(diff) > 0.2
+      ? `<b style="color:#B45309">Your rate is ${Math.round(Math.abs(diff) * 100)}% ${diff > 0 ? 'above' : 'below'} it. Check the date and the rate.</b>`
+      : `Your rate is ${Math.round(Math.abs(diff) * 100)}% ${diff >= 0 ? 'above' : 'below'} it.`);
+  } else if(!rate && d && fxForDate(d)) extra += `<br><a href="#" onclick="event.preventDefault();fxFillFromDate(true)">Use the ${escapeHtml(fxForDate(d).from)} (${fxForDate(d).rate.toFixed(2)})</a>`;
+  hint.innerHTML += extra;
+  return r;
+};
+const _conflictsR = conflicts;
+conflicts = function(p){
+  const out = _conflictsR.apply(this, arguments);
+  const avg = fxYearAvg(p.txDate);
+  if(p.fxRate > 0 && avg && Math.abs(p.fxRate - avg) / avg > 0.2) out.push(`exchange rate ${Number(p.fxRate).toFixed(2)} is far from the ${String(p.txDate).slice(0, 4)} average of ${avg.toFixed(2)} GHS per USD`);
+  return out;
+};
+const _openEditFx = openEdit;
+openEdit = function(){ fxAutoFilled = false; const r = _openEditFx.apply(this, arguments); setTimeout(() => { if(document.getElementById('editor').classList.contains('open')) fxSync(); }, 50); return r; };
+
+/* ---------- one name for the report extractor, for every role ---------- */
+NAV.forEach(([, items]) => items.forEach(i => { if(i[0] === 'sendc'){ i[1] = 'document_scanner'; i[2] = 'Report extractor'; } }));
+NAV_TIPS.sendc = 'Read your valuation reports, check what was found and send them to the admin for approval. Names and contact details are removed.';
+
+/* ---------- admin: delete any account ---------- */
+async function deleteAccount(uid){
+  if(!isAdmin){ toast('Admin required'); return; }
+  if(currentUser && uid === currentUser.uid){ toast('You cannot delete your own account'); return; }
+  const u = (window._muUsers || []).find(x => x.uid === uid) || {};
+  const who = u.displayName || u.email || uid;
+  if(!confirm(`Delete the account of ${who}?\n\nTheir profile and role are removed and they are signed out the next time they open the app. They cannot sign in again unless you restore the account.\n\nRecords they added stay on the map.`)) return;
+  const FB = window.FB, at = nowIso();
+  try {
+    const b = FB.writeBatch(FB.db);
+    b.set(FB.doc(FB.db, 'deletedAccounts', uid), { email: u.email || '', displayName: u.displayName || '', firmName: u.firmName || '', phone: u.phone || '', role: u.role || '', refNo: u.refNo || '', deletedAt: at, deletedBy: currentUser.email || currentUser.uid });
+    b.delete(FB.doc(FB.db, 'users', uid));
+    await b.commit();
+    // removes the sign-in itself too, if a deleteUser Cloud Function is deployed
+    try { if(FB.functions && FB.httpsCallable) await FB.httpsCallable(FB.functions, 'deleteUser')({ uid }); } catch(e){}
+    toast(`✓ Account of ${who} deleted`);
+  } catch(e){ toast('Could not delete: ' + e.message); }
+  renderManageUsers();
+}
+async function restoreAccount(uid){
+  if(!isAdmin) return;
+  if(!confirm('Let this person sign in again? They come back as a viewer.')) return;
+  try { await window.FB.deleteDoc(window.FB.doc(window.FB.db, 'deletedAccounts', uid)); toast('✓ They can sign in again as a viewer'); }
+  catch(e){ toast('Could not restore: ' + e.message); }
+  renderManageUsers();
+}
+const _renderManageUsersDel = renderManageUsers;
+renderManageUsers = async function(){
+  await _renderManageUsersDel.apply(this, arguments);
+  if(!isAdmin) return;
+  document.querySelectorAll('#muTable tbody tr').forEach(tr => {
+    const sel = tr.querySelector('select[onchange^="changeUserRole"]'); if(!sel) return;
+    const uid = (sel.getAttribute('onchange').match(/changeUserRole\('([^']+)'/) || [])[1]; if(!uid) return;
+    sel.insertAdjacentHTML('afterend', ` <button class="btn-s" style="height:30px;padding:0 8px;color:#B91C1C;border-color:#FCA5A5" title="Delete this account" onclick="deleteAccount('${uid}')"><span class="msi" style="font-size:17px">delete</span>Delete</button>`);
+  });
+  let gone = [];
+  try { const s = await window.FB.getDocs(window.FB.collection(window.FB.db, 'deletedAccounts')); gone = s.docs.map(d => ({ uid: d.id, ...d.data() })); } catch(e){}
+  const body = document.getElementById('manageUsersBody');
+  if(body && gone.length) body.insertAdjacentHTML('beforeend', `<h3 style="margin:20px 0 8px;font-size:15px">Deleted accounts (${gone.length})</h3>
+    <div class="md-tw"><table class="md-t"><thead><tr><th>Person</th><th>Firm</th><th>Was</th><th>Deleted</th><th></th></tr></thead><tbody>
+    ${gone.sort((a, b) => String(b.deletedAt).localeCompare(String(a.deletedAt))).map(g => `<tr><td class="w"><b>${escapeHtml(g.displayName || '')}</b><div class="t-sub">${escapeHtml(g.email || g.uid)}</div></td><td class="w">${escapeHtml(g.firmName || '–')}</td><td>${escapeHtml(g.role || '')}${g.refNo ? '<div class="t-sub mono">' + escapeHtml(g.refNo) + '</div>' : ''}</td><td>${escapeHtml(String(g.deletedAt || '').slice(0, 10))}<div class="t-sub">${escapeHtml(g.deletedBy || '')}</div></td><td><button class="btn-s" style="height:30px" onclick="restoreAccount('${g.uid}')">Restore</button></td></tr>`).join('')}
+    </tbody></table></div>`);
+};
+// a deleted person is signed out as soon as the app sees it
+const _applyAuthUserDel = applyAuthUser;
+applyAuthUser = async function(user){
+  if(user && window.FB){
+    try {
+      const s = await window.FB.getDoc(window.FB.doc(window.FB.db, 'deletedAccounts', user.uid));
+      if(s.exists()){
+        await window.FB.signOut(window.FB.auth);
+        rmOpen(`<h2><span class="msi">person_off</span>Account deleted</h2><p>The administrator has deleted this account. Contact them if you think this is a mistake.</p><div class="rm-btns"><button class="btn-s" onclick="rmClose()">OK</button></div>`);
+        return;
+      }
+    } catch(e){}
+  }
+  return _applyAuthUserDel.apply(this, arguments);
+};
+
+
+/* ---------- contributors never delete: they ask the admin to remove ---------- */
+// photos: only admins delete (contributors still add photos to their own records)
+(function(){ const f = window.deletePhoto; if(typeof f !== 'function') return;
+  window.deletePhoto = function(){ if(!isAdmin){ toast('⚠️ Only the admin can delete photos. Use Request removal instead.'); return; } return f.apply(this, arguments); }; })();
+// a report that has been sent stays in the list; only unsent ones can be cleared
+(function(){ const f = window.vxForget; if(typeof f !== 'function') return;
+  window.vxForget = function(id){ const q = (typeof vxQueue !== 'undefined' ? vxQueue : []).find(x => x.id === id);
+    if(!isAdmin && q && q.status === 'sent'){ toast('⚠️ Sent reports cannot be deleted. Ask the admin to remove it with Request removal.'); return; }
+    return f.apply(this, arguments); }; })();
+
+async function requestRemoval(kind, targetId, name){
+  if(!isContributor || isAdmin){ toast('Only contributors send removal requests'); return; }
+  rmOpen(`<h2><span class="msi">delete_sweep</span>Ask the admin to remove this</h2>
+    <p>${kind === 'submission' ? 'Valuation report' : 'Record'}: <b>${escapeHtml(name || targetId)}</b>. Only the admin can delete it. Say why it should go.</p>
+    <div class="md-f"><label class="md-lbl" for="rrWhy">Reason *</label><textarea class="md-in" id="rrWhy" maxlength="500" rows="3" placeholder="e.g. Sent twice by mistake, or the client asked us to withdraw it"></textarea></div>
+    <div class="rm-err" id="rrErr"></div>
+    <div class="rm-btns"><button class="btn-p" onclick="sendRemovalRequest('${kind}','${targetId}')"><span class="msi">send</span>Send request</button><button class="btn-s" onclick="rmClose()">Cancel</button></div>`);
+  window._rrName = name || '';
+}
+async function sendRemovalRequest(kind, targetId){
+  const why = document.getElementById('rrWhy').value.trim();
+  if(why.length < 5){ document.getElementById('rrErr').textContent = 'Give a short reason.'; return; }
+  const existing = myRemovalRequests.find(r => r.targetId === targetId && r.status === 'pending');
+  if(existing){ rmClose(); toast('You already asked for this to be removed'); return; }
+  try {
+    await window.FB.addDoc(window.FB.collection(window.FB.db, 'removalRequests'), {
+      kind, targetId, name: window._rrName || '', reason: why.slice(0, 500), status: 'pending', createdAt: nowIso(),
+      requestedBy: { uid: currentUser.uid, email: currentUser.email || '', firm: (myProfile && myProfile.firmName) || '', refNo: myContributorCode || '' }
+    });
+    rmClose(); toast('✓ Removal request sent to the admin'); loadRemovalRequests();
+  } catch(e){ document.getElementById('rrErr').textContent = 'Could not send: ' + e.message; }
+}
+let myRemovalRequests = [], allRemovalRequests = [];
+async function loadRemovalRequests(){
+  if(!currentUser || !window.FB) return;
+  const { getDocs, collection, query, where, db } = window.FB;
+  try {
+    if(isAdmin){ allRemovalRequests = (await getDocs(collection(db, 'removalRequests'))).docs.map(d => ({ id: d.id, ...d.data() })); }
+    else if(isContributor){ myRemovalRequests = (await getDocs(query(collection(db, 'removalRequests'), where('requestedBy.uid', '==', currentUser.uid)))).docs.map(d => ({ id: d.id, ...d.data() })); }
+  } catch(e){ console.warn('Removal requests not loaded', e.message); }
+  if(isAdmin) updateApprCount();
+}
+const _afterAuthRR = afterAuthChange;
+afterAuthChange = function(){ const r = _afterAuthRR.apply(this, arguments); myRemovalRequests = []; allRemovalRequests = []; loadRemovalRequests(); return r; };
+setInterval(() => { if(isAdmin) loadRemovalRequests(); }, 60000);
+const _updateApprCountRR = updateApprCount;
+updateApprCount = function(){
+  _updateApprCountRR.apply(this, arguments);
+  const el = document.getElementById('nvApprCount'); if(!el || !isAdmin) return;
+  const n = Number(el.textContent || 0) + allRemovalRequests.filter(r => r.status === 'pending').length;
+  el.textContent = n; el.hidden = !n;
+};
+async function decideRemoval(id, del){
+  if(!isAdmin) return;
+  const r = allRemovalRequests.find(x => x.id === id); if(!r) return;
+  const note = del ? '' : prompt('Why are you keeping it? The contributor sees this note.', '');
+  if(!del && note === null) return;
+  if(del && !confirm(`Delete “${r.name || r.targetId}” for good?`)) return;
+  const { db, doc, updateDoc, deleteDoc } = window.FB;
+  try {
+    if(del) await deleteDoc(doc(db, r.kind === 'submission' ? 'reportSubmissions' : 'properties', r.targetId));
+    await updateDoc(doc(db, 'removalRequests', id), { status: del ? 'removed' : 'kept', decisionNote: (note || '').slice(0, 300), decidedBy: currentUser.email || '', decidedAt: nowIso() });
+    toast(del ? '✓ Removed' : '✓ Kept, and the contributor is told why');
+  } catch(e){ toast('Could not finish: ' + e.message); }
+  await loadRemovalRequests(); renderApprovals(true);
+}
+async function deletePendingRecord(id){
+  if(!isAdmin) return;
+  const p = props.find(x => x.id === id);
+  if(!confirm(`Delete “${(p && p.name) || id}”? It is removed from the map. The change history keeps a note of it.`)) return;
+  try { await window.FB.deleteDoc(window.FB.doc(window.FB.db, 'properties', id)); toast('✓ Record deleted'); } catch(e){ toast('Could not delete: ' + e.message); }
+  setTimeout(() => renderApprovals(), 400);
+}
+const _renderApprovalsRR = renderApprovals;
+renderApprovals = async function(){
+  await _renderApprovalsRR.apply(this, arguments);
+  const pg = document.getElementById('pg-approvals'); if(!pg || !isAdmin) return;
+  // Delete beside Approve for new contributor records
+  pg.querySelectorAll('.ap-new button[onclick^="approveRecord("]').forEach(b => {
+    const id = (b.getAttribute('onclick').match(/approveRecord\('([^']+)'/) || [])[1];
+    if(id) b.insertAdjacentHTML('afterend', ` <button class="btn-s" style="color:#B91C1C;border-color:#FCA5A5" onclick="deletePendingRecord('${id}')"><span class="msi">delete</span>Delete</button>`);
+  });
+  const list = allRemovalRequests.filter(r => r.status === 'pending').sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+  const box = document.createElement('div'); box.className = 'md-card ap-new';
+  box.innerHTML = `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h3><span class="msi">delete_sweep</span>Removal requests (${list.length})</h3>
+    <span class="md-hint" style="flex:1;min-width:200px">Contributors cannot delete anything. They ask here, and you decide.</span></div>
+    ${list.length ? `<div class="md-tw"><table class="md-t"><thead><tr><th>What</th><th>Reason</th><th>Asked by</th><th>Sent</th><th></th></tr></thead><tbody>${list.map(r => `<tr>
+      <td class="w"><b>${escapeHtml(r.name || r.targetId)}</b><div class="t-sub">${r.kind === 'submission' ? 'Valuation report' : 'Record on the map'}</div></td>
+      <td class="w">${escapeHtml(r.reason || '')}</td><td class="w">${escapeHtml(r.requestedBy?.firm || r.requestedBy?.email || '')}<div class="t-sub mono">${escapeHtml(r.requestedBy?.refNo || '')}</div></td>
+      <td>${escapeHtml(String(r.createdAt || '').slice(0, 10))}</td>
+      <td style="white-space:nowrap">${r.kind !== 'submission' ? `<button class="btn-s" onclick="cmpOpen('${r.targetId}')">Open</button> ` : ''}<button class="btn-s" onclick="decideRemoval('${r.id}', false)">Keep</button> <button class="btn-p" style="background:#B91C1C;border-color:#B91C1C" onclick="decideRemoval('${r.id}', true)"><span class="msi">delete</span>Delete</button></td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="md-empty"><span class="msi">task_alt</span>No removal requests.</div>'}`;
+  const after = pg.querySelector('.ap-new') || pg.querySelector('.kpis');
+  if(after) after.insertAdjacentElement('afterend', box); else pg.prepend(box);
+};
+// "Request removal" on the contributor's own records and sent reports
+const _decorateDrawerRR = decorateDrawer;
+decorateDrawer = function(p){
+  _decorateDrawerRR.apply(this, arguments);
+  if(!p || isAdmin || !isContributor || !ownRec(p)) return;
+  const ov = document.querySelector('#inspBody .dr-pane[data-t="overview"] .dr-acts'); if(!ov) return;
+  const asked = myRemovalRequests.find(r => r.targetId === p.id && r.status === 'pending');
+  ov.insertAdjacentHTML('beforeend', asked ? '<span class="pill warn">Removal requested</span>' : `<button class="btn-s" onclick="requestRemoval('property','${p.id}', ${escapeHtml(JSON.stringify(p.name || ''))})"><span class="msi">delete_sweep</span>Request removal</button>`);
+};
+const _vxMineInlineRR = vxMineInline;
+vxMineInline = async function(){
+  await _vxMineInlineRR.apply(this, arguments);
+  if(isAdmin || !isContributor) return;
+  await loadRemovalRequests();
+  const rows = document.querySelectorAll('#vxMineBox tbody tr');
+  const t = document.querySelector('#vxMineBox thead tr'); if(t && !t.querySelector('.rr-h')) t.insertAdjacentHTML('beforeend', '<th class="rr-h"></th>');
+  rows.forEach(tr => {
+    const sid = (tr.querySelector('td.mono')?.textContent || '').replace('#', '').trim(); if(!sid) return;
+    const name = tr.children[1]?.textContent || '';
+    tr.insertAdjacentHTML('beforeend', `<td class="rr-c"></td>`);
+    tr.lastElementChild.dataset.short = sid;
+    tr.lastElementChild.dataset.name = name;
+  });
+  // match the short ids back to the full submission ids
+  try {
+    const { getDocs, collection, query, where, db } = window.FB;
+    const subs = (await getDocs(query(collection(db, 'reportSubmissions'), where('submittedBy.uid', '==', currentUser.uid)))).docs.map(d => d.id);
+    document.querySelectorAll('#vxMineBox td.rr-c').forEach(td => {
+      const id = subs.find(x => x.slice(-6).toUpperCase() === td.dataset.short); if(!id) return;
+      const asked = myRemovalRequests.find(r => r.targetId === id && r.status === 'pending');
+      td.innerHTML = asked ? '<span class="pill warn">Removal requested</span>' : `<button class="btn-s" style="height:28px;padding:0 8px;font-size:12px" onclick="requestRemoval('submission','${id}', ${escapeHtml(JSON.stringify(td.dataset.name))})">Request removal</button>`;
+    });
+  } catch(e){}
+};
+const _renderProfileRR = renderProfile;
+renderProfile = function(){
+  _renderProfileRR.apply(this, arguments);
+  if(!isContributor || isAdmin || !myRemovalRequests.length) return;
+  const card = [...document.querySelectorAll('#pg-profile .md-card')].find(c => /My records/.test(c.querySelector('h3')?.textContent || ''));
+  if(!card) return;
+  const pill = s => ({ pending: '<span class="pill warn">Waiting</span>', removed: '<span class="pill ok">Removed</span>', kept: '<span class="pill mut">Kept</span>' })[s] || '';
+  card.insertAdjacentHTML('beforeend', `<div style="border-top:1px solid var(--md-line);margin-top:12px;padding-top:10px"><div class="md-lbl">My removal requests</div>
+    ${myRemovalRequests.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 10).map(r => `<div style="display:flex;gap:8px;align-items:center;padding:4px 0"><span style="flex:1">${escapeHtml(r.name || r.targetId)}${r.decisionNote ? `<div class="t-sub">${escapeHtml(r.decisionNote)}</div>` : ''}</span>${pill(r.status)}</div>`).join('')}</div>`);
 };
 
 document.body.classList.toggle('can-export', false);
