@@ -10719,6 +10719,554 @@ openEdit = function(){ const r = _openEditLm.apply(this, arguments); setTimeout(
   start();
 })();
 
+
+/* =====================================================================
+   Google Maps-style tools
+   1 area outline on search · 2 suggestions as you type · 3 draw an area
+   4 measure · 5 right-click / long-press menu · 6 directions and Street View
+   7 price heat map · 8 what's nearby · 9 terrain view · 10 share link
+   Map data: OpenStreetMap (Nominatim, Overpass) and OpenTopoMap, credited on the map.
+   ===================================================================== */
+const GM = { tools: null, mode: null, areaLayer: null, areaInfo: null, drawPts: [], drawLayer: null, drawPoly: null, measPts: [], measLayer: null, heatOn: false, heatLayer: null, heatMetric: 'Sale|sqm', ctx: null, shapes: {} };
+const fmtM = m => m >= 1000 ? (m / 1000).toFixed(m >= 10000 ? 1 : 2) + ' km' : Math.round(m) + ' m';
+function gmDist(a, b){ return L.latLng(a).distanceTo(L.latLng(b)); }
+function gmAreaSqm(pts){   // spherical polygon area in square metres
+  if(pts.length < 3) return 0;
+  const R = 6378137, rad = Math.PI / 180; let s = 0;
+  for(let i = 0; i < pts.length; i++){ const p1 = pts[i], p2 = pts[(i + 1) % pts.length]; s += (p2[1] - p1[1]) * rad * (2 + Math.sin(p1[0] * rad) + Math.sin(p2[0] * rad)); }
+  return Math.abs(s * R * R / 2);
+}
+function fmtArea(sqm){ return `${fmtN(Math.round(sqm))} sqm · ${(sqm / 4046.8564).toFixed(sqm < 40468 ? 3 : 2)} acres · ${(sqm / 10000).toFixed(2)} ha`; }
+function gmInPoly(lat, lng, rings){   // rings: [[ [lat,lng], ... ], ...] (first = outer; even-odd rule)
+  let inside = false;
+  for(const ring of rings) for(let i = 0, j = ring.length - 1; i < ring.length; j = i++){
+    const [yi, xi] = ring[i], [yj, xj] = ring[j];
+    if(((yi > lat) !== (yj > lat)) && (lng < (xj - xi) * (lat - yi) / (yj - yi) + xi)) inside = !inside;
+  }
+  return inside;
+}
+function gjToPolys(g){   // GeoJSON Polygon/MultiPolygon -> [ rings[] ] with [lat,lng]
+  if(!g) return [];
+  const conv = poly => poly.map(r => r.map(c => [c[1], c[0]]));
+  if(g.type === 'Polygon') return [conv(g.coordinates)];
+  if(g.type === 'MultiPolygon') return g.coordinates.map(conv);
+  return [];
+}
+function inAnyPoly(p, polys){ return hasPos(p) && polys.some(rings => gmInPoly(+p.lat, +p.lng, rings)); }
+const gmDirUrl = (la, lo) => `https://www.google.com/maps/dir/?api=1&destination=${(+la).toFixed(6)}%2C${(+lo).toFixed(6)}`;
+const gmPanoUrl = (la, lo) => `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${(+la).toFixed(6)}%2C${(+lo).toFixed(6)}`;
+function gmLinks(la, lo){ return `<a class="gm-a" href="${gmDirUrl(la, lo)}" target="_blank" rel="noopener"><span class="msi">directions</span>Directions</a><a class="gm-a" href="${gmPanoUrl(la, lo)}" target="_blank" rel="noopener"><span class="msi">streetview</span>Street View</a>`; }
+
+/* ---------- place search through geocode.php (Nominatim, cached on the server) ---------- */
+let gmDirect = false, gmLastDirect = 0;
+async function gmGeo(params){
+  const qs = new URLSearchParams(params).toString(), ck = 'md_geo_' + qs;
+  try { const c = sessionStorage.getItem(ck); if(c) return JSON.parse(c); } catch(e){}
+  let d = null;
+  if(!gmDirect){
+    try { const r = await fetch('geocode.php?' + qs); if(r.ok) d = await r.json(); else if(r.status === 404) gmDirect = true; } catch(e){ gmDirect = true; }
+  }
+  if(!d && gmDirect){   // no server script: ask Nominatim from the browser, at most once a second
+    const w = gmLastDirect + 1100 - Date.now(); if(w > 0) await new Promise(r => setTimeout(r, w)); gmLastDirect = Date.now();
+    try {
+      if(params.q){
+        const r = await fetch('https://nominatim.openstreetmap.org/search?' + new URLSearchParams({ q: params.q, format: 'jsonv2', countrycodes: 'gh', polygon_geojson: 1, polygon_threshold: 0.0003, limit: 5 }));
+        const a = r.ok ? await r.json() : [];
+        d = { results: a.map(x => ({ name: x.name, label: x.display_name, cls: x.category, type: x.type, rank: x.place_rank, lat: +x.lat, lon: +x.lon, bbox: (x.boundingbox || []).map(Number), geojson: x.geojson && /Polygon/.test(x.geojson.type) ? x.geojson : null })) };
+      } else {
+        const r = await fetch('https://nominatim.openstreetmap.org/reverse?' + new URLSearchParams({ lat: params.lat, lon: params.lon, format: 'jsonv2', zoom: 17, addressdetails: 1 }));
+        const x = r.ok ? await r.json() : null, a = (x && x.address) || {};
+        d = x ? { name: x.name || '', label: x.display_name || '', road: a.road || '', area: a.suburb || a.neighbourhood || a.quarter || a.village || '', city: a.city || a.town || '', district: a.county || '', region: a.state || '' } : null;
+      }
+    } catch(e){ d = null; }
+  }
+  if(d){ try { sessionStorage.setItem(ck, JSON.stringify(d)); } catch(e){} }
+  return d;
+}
+
+/* ---------- 1. coloured area on search ---------- */
+const shapeKey = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
+function gmClearArea(){ if(GM.areaLayer){ map.removeLayer(GM.areaLayer); GM.areaLayer = null; } GM.areaInfo = null; const c = document.getElementById('gmArea'); if(c) c.remove(); if(GM.areaFilter){ GM.areaFilter = null; refresh(); } }
+function gmApproxPolys(name, lat, lon, type){
+  // records in that area give the shape; otherwise a circle sized by the kind of place
+  const near = props.filter(p => hasPos(p) && p.area && name && p.area.toLowerCase() === String(name).toLowerCase() && gmDist([lat, lon], [p.lat, p.lng]) < 4000).map(p => [+p.lat, +p.lng]);
+  const kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 110540;
+  if(near.length >= 3){
+    const pts = near.map(([a, o]) => [(o - lon) * kx, (a - lat) * ky]);
+    const hull = convexHull(pts);
+    if(hull.length >= 3){
+      const cx = hull.reduce((s, p) => s + p[0], 0) / hull.length, cy = hull.reduce((s, p) => s + p[1], 0) / hull.length;
+      const out = hull.map(([x, y]) => { const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) || 1, k = (d + 200) / d; return [lat + (cy + dy * k) / ky, lon + (cx + dx * k) / kx]; });
+      return [[out]];
+    }
+  }
+  const r = { neighbourhood: 500, quarter: 600, suburb: 900, village: 1000, hamlet: 400, town: 2500, city: 6000 }[type] || 800;
+  const ring = []; for(let a = 0; a < 360; a += 12){ const t = a * Math.PI / 180; ring.push([lat + Math.sin(t) * r / ky, lon + Math.cos(t) * r / kx]); }
+  return [[ring]];
+}
+function convexHull(pts){
+  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]); if(p.length < 3) return p;
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for(const q of p){ while(lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for(const q of p.reverse()){ while(up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+async function gmShowPlace(query, hint){
+  // hint: { name, region } from a picked area, or nothing for free text
+  const name = (hint && hint.name) || query;
+  const saved = GM.shapes[shapeKey(name)];
+  let polys = null, approx = false, label = name, src = '';
+  if(saved){ polys = gjToPolys(JSON.parse(saved.geojson)); label = saved.name; src = 'Outline drawn by the admin'; }
+  let res = null;
+  if(!polys){
+    toast('Finding ' + name + '…');
+    const d = await gmGeo({ q: hint && hint.region ? `${name}, ${hint.region}, Ghana` : `${query}, Ghana` });
+    res = d && d.results && d.results[0];
+    if(!res && hint){ const d2 = await gmGeo({ q: `${name}, Ghana` }); res = d2 && d2.results && d2.results[0]; }
+    if(res && res.geojson){ polys = gjToPolys(res.geojson); src = 'Outline © OpenStreetMap contributors'; label = res.name || name; }
+    else if(res){ polys = gmApproxPolys(name, res.lat, res.lon, res.type); approx = true; label = res.name || name; src = 'Approximate area: no mapped boundary'; }
+    else if(hint){
+      const list = props.filter(p => p.area === hint.name && hasPos(p));
+      if(list.length){ const c = [list.reduce((s, p) => s + +p.lat, 0) / list.length, list.reduce((s, p) => s + +p.lng, 0) / list.length]; polys = gmApproxPolys(hint.name, c[0], c[1], 'suburb'); approx = true; src = 'Approximate area, from the records there'; }
+    }
+  }
+  if(!polys || !polys.length){ toast('No place called “' + query + '” was found in Ghana'); return; }
+  gmDrawArea(polys, { label, approx, src, key: shapeKey(name) });
+}
+function gmDrawArea(polys, info){
+  gmClearArea(); gmCancelModes();
+  GM.areaInfo = Object.assign({ polys }, info);
+  GM.areaLayer = L.layerGroup([
+    L.polygon(polys, { pane: 'gmAreaPane', color: '#1D4ED8', weight: 2.5, dashArray: info.approx ? '6 6' : null, fillColor: '#3B82F6', fillOpacity: 0.12, interactive: false })
+  ]).addTo(map);
+  map.fitBounds(L.polygon(polys).getBounds(), { padding: [40, 40], maxZoom: 16 });
+  gmAreaCard();
+}
+function gmStats(list){
+  const by = k => list.map(unitPrice).filter(u => u && u.kind === k).map(u => u.v);
+  return { sale: median(by('Sale|sqm')), rent: median(by('Rental|sqm')), land: median(by('Sale|acre')), nSale: by('Sale|sqm').length, nRent: by('Rental|sqm').length, nLand: by('Sale|acre').length };
+}
+function gmAreaCard(){
+  const a = GM.areaInfo; if(!a) return;
+  const inside = props.filter(p => inAnyPoly(p, a.polys));
+  const sqm = a.polys.reduce((s, rings) => s + gmAreaSqm(rings[0]), 0);
+  let figs = '';
+  if(canSeeFigures()){
+    const st = gmStats(inside);
+    const row = (l, v, n, u) => v != null ? `<div><span>${l}</span><b>GHS ${fmtN(Math.round(v))}${u}</b><small>${n} record${n === 1 ? '' : 's'}</small></div>` : '';
+    figs = `<div class="gm-figs">${row('Median sale price', st.sale, st.nSale, ' /sqm')}${row('Median rent', st.rent, st.nRent, ' /sqm/yr')}${row('Median land price', st.land, st.nLand, ' /acre')}</div>${st.sale == null && st.rent == null && st.land == null ? '<div class="md-hint">Not enough priced records here for medians.</div>' : ''}`;
+  } else figs = '<div class="md-hint"><span class="msi" style="font-size:14px;vertical-align:-2px">lock</span> Prices in this area are for contributors.</div>';
+  const old = document.getElementById('gmArea'); if(old) old.remove();
+  document.getElementById('mapWrap').insertAdjacentHTML('beforeend', `<div class="gm-card" id="gmArea">
+    <div class="gm-h"><span class="msi" style="color:#1D4ED8">${a.drawn ? 'draw' : 'location_on'}</span><b>${escapeHtml(a.label)}</b>${a.approx ? '<span class="gm-tag">Approximate</span>' : ''}<button class="gm-x" onclick="gmClearArea()" title="Close"><span class="msi">close</span></button></div>
+    <div class="gm-sub">${inside.length} record${inside.length === 1 ? '' : 's'} inside · ${fmtArea(sqm).split(' · ').slice(1).join(' · ')}</div>
+    ${figs}
+    <div class="gm-btns"><button class="btn-s" onclick="gmFilterArea()"><span class="msi">filter_alt</span>${GM.areaFilter ? 'Showing only these' : 'Show only these records'}</button>
+      ${isAdmin && !a.drawn ? `<button class="btn-s" onclick="gmStartDraw('shape')"><span class="msi">edit</span>${a.approx ? 'Draw the correct outline' : 'Redraw outline'}</button>` : ''}
+      ${isAdmin && GM.shapes[a.key] && !a.drawn ? `<button class="btn-t" onclick="gmDeleteShape('${a.key}')">Use the map's outline</button>` : ''}</div>
+    <div class="gm-src">${escapeHtml(a.src || '')}</div></div>`);
+}
+function gmFilterArea(){ if(!GM.areaInfo) return; GM.areaFilter = GM.areaFilter ? null : GM.areaInfo.polys; refresh(); gmAreaCard(); }
+const _getVisibleGm = getVisible;
+getVisible = function(){ const r = _getVisibleGm.apply(this, arguments); return GM.areaFilter ? r.filter(p => inAnyPoly(p, GM.areaFilter)) : r; };
+
+/* admin: correct outlines, kept in Firestore areaShapes (public, no prices) */
+async function gmLoadShapes(){
+  try { const s = await window.FB.getDocs(window.FB.collection(window.FB.db, 'areaShapes')); GM.shapes = {}; s.docs.forEach(d => { GM.shapes[d.id] = d.data(); }); } catch(e){}
+}
+async function gmSaveShape(pts){
+  const a = GM.areaInfo; if(!a || !isAdmin) return;
+  const ring = pts.map(([la, lo]) => [+lo.toFixed(6), +la.toFixed(6)]); ring.push(ring[0]);
+  const doc = { name: a.label, geojson: JSON.stringify({ type: 'Polygon', coordinates: [ring] }), by: (currentUser && currentUser.email) || '', at: new Date().toISOString() };
+  try { await window.FB.setDoc(window.FB.doc(window.FB.db, 'areaShapes', a.key), doc); GM.shapes[a.key] = doc; toast('✓ Outline saved. Everyone now sees it for ' + a.label); gmDrawArea([[pts]], { label: a.label, approx: false, src: 'Outline drawn by the admin', key: a.key }); }
+  catch(e){ toast('Could not save the outline: ' + e.message); }
+}
+async function gmDeleteShape(key){
+  if(!isAdmin || !confirm('Remove your outline and go back to the map\'s own (or approximate) area?')) return;
+  try { await window.FB.deleteDoc(window.FB.doc(window.FB.db, 'areaShapes', key)); delete GM.shapes[key]; const l = GM.areaInfo && GM.areaInfo.label; gmClearArea(); if(l) gmShowPlace(l, { name: l }); } catch(e){ toast('Could not remove: ' + e.message); }
+}
+
+/* ---------- 2. suggestions as you type (no requests while typing) ---------- */
+const GM_RECENT = 'md_recent_search';
+function gmRecent(){ try { return JSON.parse(localStorage.getItem(GM_RECENT)) || []; } catch(e){ return []; } }
+function gmRemember(label, kind, data){ const l = gmRecent().filter(x => x.label !== label); l.unshift({ label, kind, data }); try { localStorage.setItem(GM_RECENT, JSON.stringify(l.slice(0, 8))); } catch(e){} }
+const GH_REGIONS = ['Greater Accra', 'Ashanti', 'Western', 'Western North', 'Central', 'Eastern', 'Volta', 'Oti', 'Northern', 'Savannah', 'North East', 'Upper East', 'Upper West', 'Bono', 'Bono East', 'Ahafo'];
+const _stSearchInputGm = stSearchInput;
+stSearchInput = function(){
+  const q = document.getElementById('stSearch').value.trim(), drop = document.getElementById('stDrop');
+  if(!q){
+    const rec = gmRecent();
+    stHits = rec.map(x => Object.assign({ kind: 'recent', label: x.label, sub: 'Recent search', rk: x.kind }, x.data || {})); stHi = 0;
+    if(!stHits.length){ drop.classList.remove('open'); return; }
+    drop.innerHTML = '<div class="sd-h">Recent</div>' + stHits.map((x, i) => `<button class="${i === 0 ? 'hi' : ''}" onmousedown="event.preventDefault();stPick(${i})"><span class="msi" style="color:var(--md-sub)">history</span><span><span>${escapeHtml(x.label)}</span></span></button>`).join('') + '<button class="sd-clr" onmousedown="event.preventDefault();localStorage.removeItem(\'' + GM_RECENT + '\');document.getElementById(\'stDrop\').classList.remove(\'open\')">Clear recent searches</button>';
+    drop.classList.add('open'); return;
+  }
+  _stSearchInputGm.apply(this, arguments);
+  const ql = q.toLowerCase();
+  // regions and landmarks already loaded on the map, then "search places in Ghana"
+  const extra = [];
+  GH_REGIONS.filter(r => r.toLowerCase().includes(ql)).slice(0, 3).forEach(r => extra.push({ kind: 'place', label: r + ' Region', sub: 'Region', q: r + ' Region' }));
+  const seen = new Set();
+  for(const list of (typeof lmCells !== 'undefined' ? lmCells.values() : [])) for(const p of list){
+    if(extra.length >= 8) break;
+    if(p.n.toLowerCase().includes(ql) && !seen.has(p.n)){ seen.add(p.n); extra.push({ kind: 'lm', label: p.n, sub: (LM_KINDS[p.k] || LM_KINDS.gov)[2].replace(/s and .*$|s$/, '') + ' · landmark', lat: p.a, lng: p.o, k: p.k }); }
+  }
+  if(!/^[-\d.,\s]+$/.test(q)) extra.push({ kind: 'place', label: `Search places in Ghana for “${q}”`, sub: 'Shows the area on the map', q });
+  const fi = stHits.findIndex(h => h.kind === 'filter');
+  stHits.splice(fi < 0 ? stHits.length : fi, 0, ...extra);
+  const icon = { pos: 'my_location', gps: 'pin_drop', area: 'location_city', prop: 'home_work', filter: 'filter_alt', place: 'travel_explore', lm: 'place' };
+  const secOf = { pos: 'Place', gps: 'Place', area: 'Areas', prop: 'Records', filter: 'Map', place: 'Places', lm: 'Landmarks' };
+  let h = '', last = '';
+  stHits.forEach((x, i) => {
+    if(secOf[x.kind] !== last){ h += `<div class="sd-h">${secOf[x.kind]}</div>`; last = secOf[x.kind]; }
+    h += `<button class="${i === stHi ? 'hi' : ''}" onmousedown="event.preventDefault();stPick(${i})"><span class="msi" style="color:${x.kind === 'lm' ? (LM_KINDS[x.k] || LM_KINDS.gov)[1] : 'var(--md-sub)'}">${icon[x.kind] || 'search'}</span><span><span>${escapeHtml(x.label)}</span><br><span class="sd-s">${escapeHtml(x.sub || '')}</span></span></button>`;
+  });
+  drop.innerHTML = h; drop.classList.add('open');
+};
+const _stPickGm = stPick;
+stPick = async function(i){
+  let x = stHits[i]; if(!x) return;
+  if(x.kind === 'recent'){ x = Object.assign({}, x, { kind: x.rk }); stHits[i] = x; }
+  if(x.kind === 'place'){
+    document.getElementById('stDrop').classList.remove('open');
+    await shellGo('map'); gmRemember(x.q.replace(/^Search places in Ghana for “|”$/g, ''), 'place', { q: x.q });
+    return gmShowPlace(x.q);
+  }
+  if(x.kind === 'lm'){
+    document.getElementById('stDrop').classList.remove('open');
+    await shellGo('map'); gmRemember(x.label, 'lm', { lat: x.lat, lng: x.lng, k: x.k });
+    map.setView([x.lat, x.lng], 17); return;
+  }
+  const r = await _stPickGm.apply(this, arguments);
+  if(x.kind === 'area'){ gmRemember(x.label, 'area', { area: x.area, region: x.region }); gmShowPlace(x.area, { name: x.area, region: x.region }); }
+  if(x.kind === 'pos') gmRemember(x.label.replace(/^Go to /, ''), 'pos', { pos: x.pos });
+  if(x.kind === 'gps') gmRemember(String(x.code).toUpperCase(), 'gps', { code: x.code });
+  if(x.kind === 'prop') gmRemember(x.label, 'prop', { id: x.id });
+  return r;
+};
+document.addEventListener('focusin', e => { if(e.target && e.target.id === 'stSearch' && !e.target.value.trim()) stSearchInput(); });
+
+/* ---------- 3. draw an area / admin outline, 4. measure ---------- */
+function gmCancelModes(){
+  if(GM.drawLayer){ map.removeLayer(GM.drawLayer); GM.drawLayer = null; }
+  if(GM.measLayer){ map.removeLayer(GM.measLayer); GM.measLayer = null; }
+  GM.mode = null; GM.drawPts = []; GM.measPts = [];
+  document.body.classList.remove('gm-drawing');
+  const c = document.getElementById('gmTool'); if(c) c.remove();
+  document.querySelectorAll('#gmTools button').forEach(b => b.classList.remove('on'));
+  if(typeof lmOn !== 'undefined'){ const b = document.getElementById('lmBtn'); if(b) b.classList.toggle('on', lmOn); }
+  if(GM.heatOn){ const b = document.getElementById('gmHeatBtn'); if(b) b.classList.add('on'); }
+}
+function gmToolCard(html){ const c = document.getElementById('gmTool'); if(c) c.remove(); document.getElementById('mapWrap').insertAdjacentHTML('beforeend', `<div class="gm-card gm-tool" id="gmTool">${html}</div>`); }
+function gmStartDraw(kind){   // kind: 'area' (filter) or 'shape' (admin outline)
+  gmCancelModes();
+  if(kind === 'area' && GM.areaInfo && GM.areaInfo.drawn){ gmClearArea(); }
+  GM.mode = kind === 'shape' ? 'shape' : 'draw'; GM.drawPts = [];
+  document.body.classList.add('gm-drawing');
+  const b = document.getElementById('gmDrawBtn'); if(b && kind !== 'shape') b.classList.add('on');
+  GM.drawLayer = L.layerGroup().addTo(map);
+  gmToolCard(`<div class="gm-h"><span class="msi" style="color:#1D4ED8">draw</span><b>${kind === 'shape' ? 'Draw the outline of ' + escapeHtml(GM.areaInfo ? GM.areaInfo.label : 'the area') : 'Draw an area'}</b></div>
+    <div class="gm-sub" id="gmDrawMsg">Click the map to add corners. Finish when you have at least 3.</div>
+    <div class="gm-btns"><button class="btn-p" onclick="gmFinishDraw()"><span class="msi">check</span>Finish</button><button class="btn-s" onclick="gmUndo()"><span class="msi">undo</span>Undo</button><button class="btn-s" onclick="gmCancelModes()">Cancel</button></div>`);
+}
+function gmRedrawDraft(){
+  GM.drawLayer.clearLayers();
+  if(GM.drawPts.length) L.polyline(GM.drawPts.concat(GM.drawPts.length > 2 ? [GM.drawPts[0]] : []), { pane: 'gmAreaPane', color: '#1D4ED8', weight: 2.5, dashArray: '5 5', interactive: false }).addTo(GM.drawLayer);
+  if(GM.drawPts.length > 2) L.polygon(GM.drawPts, { pane: 'gmAreaPane', stroke: false, fillColor: '#3B82F6', fillOpacity: 0.12, interactive: false }).addTo(GM.drawLayer);
+  GM.drawPts.forEach((p, i) => L.circleMarker(p, { pane: 'gmAreaPane', radius: i ? 4 : 6, color: '#fff', weight: 2, fillColor: '#1D4ED8', fillOpacity: 1 }).addTo(GM.drawLayer).on('click', ev => { L.DomEvent.stopPropagation(ev); if(i === 0 && GM.drawPts.length > 2) gmFinishDraw(); }));
+  const m = document.getElementById('gmDrawMsg');
+  if(m) m.textContent = GM.drawPts.length < 3 ? `${GM.drawPts.length} corner${GM.drawPts.length === 1 ? '' : 's'}. Add at least 3.` : `${GM.drawPts.length} corners · ${fmtArea(gmAreaSqm(GM.drawPts))}. Click the first corner or Finish.`;
+}
+function gmUndo(){ if(GM.mode === 'measure'){ GM.measPts.pop(); gmRedrawMeasure(); } else if(GM.drawPts.length){ GM.drawPts.pop(); gmRedrawDraft(); } }
+function gmFinishDraw(){
+  if(GM.drawPts.length < 3){ toast('Add at least 3 corners'); return; }
+  const pts = GM.drawPts.slice(), kind = GM.mode;
+  gmCancelModes();
+  if(kind === 'shape') return gmSaveShape(pts);
+  gmDrawArea([[pts]], { label: 'Your area', approx: false, drawn: true, src: 'Drawn by you · only on this screen', key: '' });
+  GM.areaFilter = GM.areaInfo.polys; refresh(); gmAreaCard();
+}
+function gmStartMeasure(from){
+  gmCancelModes();
+  GM.mode = 'measure'; GM.measPts = from ? [from] : [];
+  document.body.classList.add('gm-drawing');
+  const b = document.getElementById('gmMeasBtn'); if(b) b.classList.add('on');
+  GM.measLayer = L.layerGroup().addTo(map);
+  gmToolCard(`<div class="gm-h"><span class="msi" style="color:#B45309">straighten</span><b>Measure</b></div>
+    <div class="gm-sub" id="gmMeasMsg">Click the map to measure a distance. Add 3 or more points for a land size.</div>
+    <label class="md-check" style="margin:4px 0 6px"><input type="checkbox" id="gmMeasClose" onchange="gmRedrawMeasure()"> Close the shape (land size)</label>
+    <div class="gm-btns"><button class="btn-s" onclick="gmUndo()"><span class="msi">undo</span>Undo</button><button class="btn-s" onclick="gmCopyMeasure()"><span class="msi">content_copy</span>Copy</button><button class="btn-s" onclick="gmCancelModes()">Done</button></div>`);
+  gmRedrawMeasure();
+}
+function gmMeasureText(){
+  const pts = GM.measPts; let d = 0; for(let i = 1; i < pts.length; i++) d += gmDist(pts[i - 1], pts[i]);
+  const closed = document.getElementById('gmMeasClose')?.checked && pts.length > 2;
+  if(closed) d += gmDist(pts[pts.length - 1], pts[0]);
+  return { d, closed, area: closed ? gmAreaSqm(pts) : 0 };
+}
+function gmRedrawMeasure(){
+  if(!GM.measLayer) return;
+  GM.measLayer.clearLayers();
+  const pts = GM.measPts, t = gmMeasureText();
+  if(pts.length > 1) L.polyline(t.closed ? pts.concat([pts[0]]) : pts, { pane: 'gmAreaPane', color: '#B45309', weight: 3, interactive: false }).addTo(GM.measLayer);
+  if(t.closed) L.polygon(pts, { pane: 'gmAreaPane', stroke: false, fillColor: '#F59E0B', fillOpacity: 0.15, interactive: false }).addTo(GM.measLayer);
+  let run = 0;
+  pts.forEach((p, i) => {
+    if(i) run += gmDist(pts[i - 1], p);
+    L.circleMarker(p, { pane: 'gmAreaPane', radius: 4, color: '#fff', weight: 2, fillColor: '#B45309', fillOpacity: 1, interactive: false }).addTo(GM.measLayer);
+    if(i) L.marker(p, { pane: 'gmAreaPane', interactive: false, icon: L.divIcon({ className: 'gm-lbl', html: `<span>${fmtM(run)}</span>`, iconSize: [0, 0] }) }).addTo(GM.measLayer);
+  });
+  const m = document.getElementById('gmMeasMsg');
+  if(m) m.innerHTML = pts.length < 2 ? 'Click the map to measure a distance. Add 3 or more points for a land size.' : `<b>${t.closed ? 'Perimeter' : 'Distance'}: ${fmtM(t.d)}</b>${t.closed ? `<br><b>Land size:</b> ${fmtArea(t.area)}` : ''}`;
+}
+function gmCopyMeasure(){ const t = gmMeasureText(); copyText(t.closed ? `Perimeter ${fmtM(t.d)}, land size ${fmtArea(t.area)}` : `Distance ${fmtM(t.d)}`); }
+
+/* ---------- 5. right-click / long-press menu ---------- */
+function gmCloseCtx(){ const m = document.getElementById('gmCtx'); if(m) m.remove(); }
+function gmCtxMenu(latlng, pt){
+  gmCloseCtx();
+  const la = latlng.lat, lo = latlng.lng, ll = `${la.toFixed(6)}, ${lo.toFixed(6)}`;
+  const el = document.createElement('div'); el.id = 'gmCtx'; el.className = 'gm-ctx';
+  el.innerHTML = `<button onclick="copyText('${ll}');gmCloseCtx()"><span class="msi">content_copy</span><span class="mono">${ll}</span></button>
+    <button onclick="gmWhatsHere(${la},${lo})"><span class="msi">help</span>What's here?</button>
+    ${canAddRecords() ? `<button onclick="gmCloseCtx();addRecordAt(${la},${lo})"><span class="msi">add_location_alt</span>Add a property here</button>` : ''}
+    <button onclick="gmCloseCtx();gmStartMeasure([${la},${lo}])"><span class="msi">straighten</span>Measure from here</button>
+    <a href="${gmDirUrl(la, lo)}" target="_blank" rel="noopener" onclick="gmCloseCtx()"><span class="msi">directions</span>Directions to here</a>
+    <a href="${gmPanoUrl(la, lo)}" target="_blank" rel="noopener" onclick="gmCloseCtx()"><span class="msi">streetview</span>Street View here</a>
+    <button onclick="gmCloseCtx();gmShare(${la},${lo},${Math.max(map.getZoom(), 16)})"><span class="msi">share</span>Share this spot</button>
+    <div class="gm-ctx-what" id="gmCtxWhat" hidden></div>`;
+  document.getElementById('mapWrap').appendChild(el);
+  const wr = document.getElementById('mapWrap').getBoundingClientRect(), mr = document.getElementById('map').getBoundingClientRect();
+  let x = pt.x + (mr.left - wr.left), y = pt.y + (mr.top - wr.top);
+  x = Math.min(x, wr.width - 240); y = Math.min(y, wr.height - el.offsetHeight - 8);
+  el.style.left = Math.max(4, x) + 'px'; el.style.top = Math.max(4, y) + 'px';
+}
+async function gmWhatsHere(la, lo){
+  const w = document.getElementById('gmCtxWhat'); if(!w) return;
+  w.hidden = false; w.textContent = 'Looking…';
+  const d = await gmGeo({ lat: la.toFixed(5), lon: lo.toFixed(5) });
+  if(!document.getElementById('gmCtxWhat')) return;
+  w.innerHTML = d ? `<b>${escapeHtml(d.road || d.name || d.area || 'Unnamed spot')}</b><br>${escapeHtml([d.area, d.city, d.district, d.region].filter(Boolean).join(', '))}<div class="gm-src">© OpenStreetMap contributors</div>` : 'Could not look this up right now.';
+}
+
+/* ---------- 7. price heat map (contributors and admin only) ---------- */
+const HEAT_METRICS = { 'Sale|sqm': ['Sale price per sqm', 'GHS/sqm'], 'Rental|sqm': ['Rent per sqm a year', 'GHS/sqm/yr'], 'Sale|acre': ['Land price per acre', 'GHS/acre'] };
+const HEAT_COLORS = ['#1A9850', '#91CF60', '#FEE08B', '#FC8D59', '#D73027'];
+function gmHeatToggle(on){
+  if(!canSeeFigures()){ askToJoin('The price heat map'); return; }
+  GM.heatOn = typeof on === 'boolean' ? on : !GM.heatOn;
+  const b = document.getElementById('gmHeatBtn'); if(b) b.classList.toggle('on', GM.heatOn);
+  gmHeatRender();
+}
+function gmHeatRender(){
+  if(GM.heatLayer){ map.removeLayer(GM.heatLayer); GM.heatLayer = null; }
+  const lg = document.getElementById('gmHeatLegend'); if(lg) lg.remove();
+  if(!GM.heatOn || !canSeeFigures()) return;
+  const z = map.getZoom(), cell = z <= 9 ? 0.2 : z <= 11 ? 0.05 : z <= 13 ? 0.02 : z <= 15 ? 0.01 : 0.005;
+  const groups = new Map();
+  for(const p of getVisible()){
+    if(!hasPos(p)) continue; const u = unitPrice(p); if(!u || u.kind !== GM.heatMetric) continue;
+    const k = Math.floor(p.lat / cell) + '_' + Math.floor(p.lng / cell);
+    if(!groups.has(k)) groups.set(k, []); groups.get(k).push(u.v);
+  }
+  const cells = [...groups.entries()].filter(([, v]) => v.length >= 2).map(([k, v]) => { const [i, j] = k.split('_').map(Number); return { i, j, m: median(v), n: v.length }; });
+  const vals = cells.map(c => c.m).sort((a, b) => a - b);
+  const cuts = vals.length ? [0.2, 0.4, 0.6, 0.8].map(q => vals[Math.floor(q * (vals.length - 1))]) : [];
+  const col = v => HEAT_COLORS[cuts.filter(c => v > c).length];
+  GM.heatLayer = L.layerGroup(cells.map(c => L.rectangle([[c.i * cell, c.j * cell], [(c.i + 1) * cell, (c.j + 1) * cell]], { pane: 'gmHeatPane', stroke: true, color: col(c.m), weight: 1, opacity: .6, fillColor: col(c.m), fillOpacity: .45 })
+    .bindTooltip(`<b>GHS ${fmtN(Math.round(c.m))}</b> ${HEAT_METRICS[GM.heatMetric][1].replace('GHS', '')}<br>median of ${c.n} records`, { sticky: true }))).addTo(map);
+  const [lbl, unit] = HEAT_METRICS[GM.heatMetric];
+  document.getElementById('mapWrap').insertAdjacentHTML('beforeend', `<div class="gm-card gm-heatlg" id="gmHeatLegend">
+    <div class="gm-h"><span class="msi" style="color:#D73027">local_fire_department</span><select class="md-sel" onchange="GM.heatMetric=this.value;gmHeatRender()">${Object.entries(HEAT_METRICS).map(([k, v]) => `<option value="${k}" ${k === GM.heatMetric ? 'selected' : ''}>${v[0]}</option>`).join('')}</select><button class="gm-x" onclick="gmHeatToggle(false)"><span class="msi">close</span></button></div>
+    ${cells.length ? `<div class="gm-scale">${HEAT_COLORS.map(c => `<span style="background:${c}"></span>`).join('')}</div><div class="gm-scale-l"><span>${fmtShort(vals[0])}</span><span>${unit}</span><span>${fmtShort(vals[vals.length - 1])}</span></div>
+    <div class="md-hint">Each square is the median of at least 2 records. Zoom in for smaller squares.</div>` : '<div class="md-hint">Not enough priced records in view. Zoom out or change the filters.</div>'}</div>`);
+}
+
+/* ---------- 8. what's nearby (record panel) ---------- */
+async function gmNearby(p){
+  const box = document.getElementById('gmNear'); if(!box || !hasPos(p)) return;
+  const la = +p.lat, lo = +p.lng;
+  const i = Math.floor(la / LM_CELL), j = Math.floor(lo / LM_CELL), all = [];
+  for(let di = -1; di <= 1; di++) for(let dj = -1; dj <= 1; dj++){
+    const key = (i + di) + '_' + (j + dj);
+    if(!lmCells.has(key)){ const l = await lmFetchCell(i + di, j + dj); if(l) lmCells.set(key, l); }
+    (lmCells.get(key) || []).forEach(x => all.push(x));
+  }
+  const best = ks => { let b = null; for(const x of all) if(ks.includes(x.k) && !(x.k === 'bank' && /\batm\b/i.test(x.n))){ const d = gmDist([la, lo], [x.a, x.o]); if(!b || d < b.d) b = { x, d }; } return b; };
+  const rows = [['school', 'School', ['school']], ['local_hospital', 'Hospital or clinic', ['health']], ['account_balance', 'Bank', ['bank']], ['shopping_cart', 'Mall or market', ['shop']], ['directions_bus', 'Station', ['transport']]]
+    .map(([ic, l, ks]) => { const b = best(ks); return `<div class="gm-nr"><span class="msi" style="color:${(LM_KINDS[ks[0]] || LM_KINDS.gov)[1]}">${ic}</span><span>${l}</span><b>${b ? fmtM(b.d) : '–'}</b><small>${b ? escapeHtml(b.x.n) : 'none within about 2 km'}</small></div>`; });
+  box.innerHTML = `<div class="dr-sh"><b>What's nearby</b><small>straight-line distance</small></div>${rows.join('')}<div class="gm-nr" id="gmRoad"><span class="msi" style="color:#475569">add_road</span><span>Main road</span><b>…</b><small></small></div><div class="gm-src">Places and roads © OpenStreetMap contributors</div>`;
+  let road = null;
+  try {
+    const r = await fetch(`landmarks.php?road=${la.toFixed(3)},${lo.toFixed(3)}`);
+    if(r.ok) road = (await r.json()).road;
+    else if(r.status === 404) road = await gmRoadDirect(la, lo);
+  } catch(e){ road = await gmRoadDirect(la, lo); }
+  const rr = document.getElementById('gmRoad'); if(!rr) return;
+  if(road){ const d = gmDist([la, lo], [road.lat, road.lng]); rr.querySelector('b').textContent = fmtM(d); rr.querySelector('small').textContent = [road.name, road.ref].filter(Boolean).join(' · ') || ({ motorway: 'Motorway', trunk: 'Trunk road', primary: 'Main road', secondary: 'Secondary road' }[road.highway] || 'Main road'); }
+  else { rr.querySelector('b').textContent = '–'; rr.querySelector('small').textContent = 'none within 3 km'; }
+}
+async function gmRoadDirect(la, lo){
+  try {
+    const q = `[out:json][timeout:20];way(around:3000,${la.toFixed(5)},${lo.toFixed(5)})["highway"~"^(motorway|trunk|primary|secondary)$"];out tags geom 60;`;
+    const r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: new URLSearchParams({ data: q }) }); if(!r.ok) return null;
+    const d = await r.json(); let best = null;
+    const kx = 111320 * Math.cos(la * Math.PI / 180), ky = 110540;
+    for(const w of d.elements || []){ const g = w.geometry || []; for(let k = 1; k < g.length; k++){
+      const ax = (g[k - 1].lon - lo) * kx, ay = (g[k - 1].lat - la) * ky, bx = (g[k].lon - lo) * kx, by = (g[k].lat - la) * ky, dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+      const u = l2 > 0 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)) : 0, px = ax + u * dx, py = ay + u * dy, dd = Math.hypot(px, py);
+      if(!best || dd < best.dist) best = { dist: dd, name: (w.tags || {}).name || '', ref: (w.tags || {}).ref || '', highway: (w.tags || {}).highway, lat: la + py / ky, lng: lo + px / kx }; } }
+    return best;
+  } catch(e){ return null; }
+}
+function decorateDrawerGm(p){
+  const body = document.getElementById('inspBody'); if(!body || !p || !hasPos(p)) return;
+  const la = body.querySelector('.dr-la');
+  if(la && !la.querySelector('.gm-a')){ la.insertAdjacentHTML('afterend', `<div class="dr-la gm-la">${gmLinks(p.lat, p.lng)}<button class="btn-s" onclick="gmShare(${+p.lat},${+p.lng},17,'${p.id}')"><span class="msi">share</span>Share</button></div>`); }
+  const loc = body.querySelector('.dr-loc');
+  if(loc && !document.getElementById('gmNear')){ loc.insertAdjacentHTML('afterend', '<div class="md-card gm-near" id="gmNear"><div class="md-hint">Looking for schools, hospitals, banks and roads nearby…</div></div>'); gmNearby(p); }
+}
+const _openInspectorGm = openInspector;
+openInspector = function(id){ const r = _openInspectorGm.apply(this, arguments); try { decorateDrawerGm(props.find(x => x.id === id)); } catch(e){ console.warn(e); } return r; };
+
+/* ---------- 9. terrain view ---------- */
+TILE_LAYERS.terrain = { url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', attribution: 'Map data &copy; OpenStreetMap contributors, SRTM · Style &copy; <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> (CC-BY-SA)', maxZoom: 17 };
+setBase = function(b){ if(baseLayerType !== b) setBasemap(b); setBaseSeg(); };
+setBaseSeg = function(){ document.querySelectorAll('#baseSeg button').forEach(x => x.classList.toggle('on', x.dataset.b === baseLayerType)); };
+toggleBasemap = function(){ setBasemap(baseLayerType === 'street' ? 'satellite' : 'street'); setBaseSeg(); };
+
+/* ---------- 10. share link ---------- */
+function gmShare(la, lo, z, id){
+  const u = new URL(location.href.split('#')[0]);
+  u.hash = `map=${z}/${(+la).toFixed(6)}/${(+lo).toFixed(6)}` + (id ? `&r=${encodeURIComponent(id)}` : '');
+  const link = u.toString();
+  if(navigator.share && /Mobi|Android/i.test(navigator.userAgent)) navigator.share({ title: 'Property Datahub map', url: link }).catch(() => {});
+  else gmCopyLink(link);
+  return link;
+}
+function gmCopyLink(link){
+  GM.lastLink = link;
+  const done = () => toast('✓ Link copied. Anyone with it opens the map at this spot.');
+  try { navigator.clipboard.writeText(link).then(done, () => gmCopyFallback(link)); } catch(e){ gmCopyFallback(link); }
+}
+function gmCopyFallback(link){
+  const ta = document.createElement('textarea'); ta.value = link; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+  let okc = false; try { okc = document.execCommand('copy'); } catch(e){}
+  ta.remove(); toast(okc ? '✓ Link copied. Anyone with it opens the map at this spot.' : 'Copy this link: ' + link);
+}
+function gmShareView(){ const c = map.getCenter(); gmShare(c.lat, c.lng, map.getZoom()); }
+function gmReadHash(){
+  const m = /map=(\d{1,2})\/(-?[\d.]+)\/(-?[\d.]+)(?:&r=([^&]+))?/.exec(location.hash || ''); if(!m) return false;
+  const z = +m[1], la = +m[2], lo = +m[3];
+  if(!isFinite(la) || !isFinite(lo)) return false;
+  setTimeout(() => {
+    try { if(shell.route !== 'map') shellGo('map'); } catch(e){}
+    map.setView([la, lo], Math.min(Math.max(z, 3), 19));
+    if(m[4]){ const id = decodeURIComponent(m[4]); let tries = 0; const t = setInterval(() => { if(props.find(p => p.id === id)){ clearInterval(t); openInspector(id); } else if(++tries > 40) clearInterval(t); }, 500); }
+    else showSearchPointIfSpot(la, lo, z);
+  }, 400);
+  return true;
+}
+function showSearchPointIfSpot(la, lo, z){ if(z >= 16 && !isViewerLike()) showSearchPoint(la, lo, 'Shared spot'); }
+let gmHashT = null;
+function gmWriteHash(){ clearTimeout(gmHashT); gmHashT = setTimeout(() => { try { const c = map.getCenter(); history.replaceState(null, '', `#map=${map.getZoom()}/${c.lat.toFixed(5)}/${c.lng.toFixed(5)}`); } catch(e){} }, 500); }
+
+/* ---------- map setup: panes, tool buttons, events ---------- */
+function gmInit(){
+  if(GM.tools || typeof map === 'undefined' || !map) return;
+  map.createPane('gmHeatPane'); map.getPane('gmHeatPane').style.zIndex = 420;
+  map.createPane('gmAreaPane'); map.getPane('gmAreaPane').style.zIndex = 440;
+  const seg = document.getElementById('baseSeg');
+  if(seg && !seg.querySelector('[data-b="terrain"]')) seg.insertAdjacentHTML('beforeend', `<button data-b="terrain" onclick="setBase('terrain')">Terrain</button>`);
+  setBaseSeg();
+  const wrap = document.getElementById('mapWrap');
+  wrap.insertAdjacentHTML('beforeend', `<div class="gm-tools" id="gmTools">
+    <button id="gmDrawBtn" onclick="GM.mode === 'draw' ? gmCancelModes() : gmStartDraw('area')" title="Draw an area and see only the properties inside it"><span class="msi">draw</span><span>Draw area</span></button>
+    <button id="gmMeasBtn" onclick="GM.mode === 'measure' ? gmCancelModes() : gmStartMeasure()" title="Measure a distance or a land size"><span class="msi">straighten</span><span>Measure</span></button>
+    <button id="gmHeatBtn" class="gm-fig" onclick="gmHeatToggle()" title="Colour the map by price (contributors and admin)"><span class="msi">local_fire_department</span><span>Price heat map</span></button>
+    <button id="gmShareBtn" onclick="gmShareView()" title="Copy a link to this view of the map"><span class="msi">share</span><span>Share</span></button></div>`);
+  GM.tools = document.getElementById('gmTools');
+  const lb = document.getElementById('lmBtn'); if(lb){ GM.tools.insertBefore(lb, GM.tools.firstChild); lb.innerHTML = '<span class="msi">location_city</span><span>Landmarks</span>'; }
+  const lh = document.getElementById('lmHint'); if(lh) GM.tools.after(lh);
+  map.on('click', e => {
+    gmCloseCtx();
+    if(GM.mode === 'draw' || GM.mode === 'shape'){ GM.drawPts.push([e.latlng.lat, e.latlng.lng]); gmRedrawDraft(); }
+    else if(GM.mode === 'measure'){ GM.measPts.push([e.latlng.lat, e.latlng.lng]); gmRedrawMeasure(); }
+  });
+  map.on('contextmenu', e => { if(GM.mode) return; L.DomEvent.preventDefault(e.originalEvent || e); gmCtxMenu(e.latlng, e.containerPoint); });
+  // long press on touch screens
+  let lpT = null, lpStart = null;
+  const mc = map.getContainer();
+  mc.addEventListener('touchstart', ev => { if(ev.touches.length !== 1 || GM.mode) return; const t = ev.touches[0]; lpStart = [t.clientX, t.clientY]; clearTimeout(lpT); lpT = setTimeout(() => { const r = mc.getBoundingClientRect(); const pt = L.point(lpStart[0] - r.left, lpStart[1] - r.top); gmCtxMenu(map.containerPointToLatLng(pt), pt); }, 600); }, { passive: true });
+  mc.addEventListener('touchmove', ev => { if(!lpStart) return; const t = ev.touches[0]; if(Math.hypot(t.clientX - lpStart[0], t.clientY - lpStart[1]) > 10) clearTimeout(lpT); }, { passive: true });
+  mc.addEventListener('touchend', () => clearTimeout(lpT), { passive: true });
+  map.on('movestart zoomstart', gmCloseCtx);
+  map.on('moveend zoomend', () => { gmWriteHash(); if(GM.heatOn) gmHeatRender(); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape'){ gmCloseCtx(); if(GM.mode) gmCancelModes(); } });
+  map.attributionControl.addAttribution('Search &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>');
+  gmReadHash();
+  gmFigButtons();
+  if(window.FB && window.FB.db) gmLoadShapes();
+}
+function gmFigButtons(){ const b = document.getElementById('gmHeatBtn'); if(b) b.style.display = canSeeFigures() ? '' : 'none'; if(!canSeeFigures() && GM.heatOn){ GM.heatOn = false; gmHeatRender(); } if(GM.areaInfo) gmAreaCard(); }
+const _refreshGm = refresh;
+refresh = function(){ const r = _refreshGm.apply(this, arguments); if(GM.heatOn) { clearTimeout(GM._hr); GM._hr = setTimeout(gmHeatRender, 200); } if(GM.areaInfo && !GM._ac){ GM._ac = setTimeout(() => { GM._ac = null; if(GM.areaInfo) gmAreaCard(); }, 300); } return r; };
+const _afterAuthGm = afterAuthChange;
+afterAuthChange = function(){ const r = _afterAuthGm.apply(this, arguments); gmFigButtons(); return r; };
+window.addEventListener('fb-ready', () => setTimeout(gmLoadShapes, 500));
+window.addEventListener('hashchange', () => { if(typeof map !== 'undefined' && map) gmReadHash(); });
+(function(){
+  const css = document.createElement('style');
+  css.textContent = `
+  .gm-tools{position:absolute;top:56px;right:12px;z-index:800;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+  .gm-tools button,.gm-tools .lm-btn{position:static;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:8px;border:1px solid var(--md-line);background:#fff;color:var(--md-ink);font-weight:600;font-size:12.5px;cursor:pointer;box-shadow:0 4px 16px rgba(20,33,61,.10);white-space:nowrap}
+  .gm-tools button .msi{font-size:17px}
+  .gm-tools button.on{background:var(--md-primary);border-color:var(--md-primary);color:#fff}
+  #gmTools + .lm-hint{top:60px!important;bottom:auto!important;right:160px!important}
+  @media (max-width:900px){.gm-tools button span:not(.msi){display:none}.gm-tools button{padding:0 8px}}
+  @media (max-width:900px){#gmTools + .lm-hint{right:56px!important}}
+  @media (max-width:640px){
+    .gm-tools{top:166px;left:8px;right:auto;flex-direction:row;gap:4px}
+    .gm-tools button,.gm-tools .lm-btn{height:30px;padding:0 7px}
+    #gmTools + .lm-hint{top:202px!important;left:8px!important;right:auto!important}
+    .gm-card{left:8px;transform:none;width:calc(100% - 68px);bottom:8px;padding:10px 12px;max-height:46%;overflow:auto}
+    .gm-card.gm-tool,.gm-heatlg{top:auto;bottom:8px;left:8px;right:auto;width:calc(100% - 68px)}
+    .gm-figs{grid-template-columns:1fr 1fr}
+  }
+  .gm-card{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;z-index:850;background:#fff;border-radius:12px;box-shadow:0 8px 28px rgba(20,33,61,.18);padding:12px 14px;width:min(420px,calc(100% - 24px));font-size:13px}
+  .gm-card.gm-tool{bottom:auto;top:12px}
+  .gm-h{display:flex;align-items:center;gap:8px}.gm-h b{font-size:14.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .gm-tag{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:#FEF3C7;color:#92400E;border-radius:999px;padding:2px 8px}
+  .gm-x{border:none;background:none;cursor:pointer;color:var(--md-sub);padding:2px}
+  .gm-sub{color:var(--md-sub);margin:4px 0 8px}
+  .gm-figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:8px}
+  .gm-figs div{background:#F8FAFC;border-radius:8px;padding:6px 8px;display:flex;flex-direction:column}.gm-figs span{font-size:11px;color:var(--md-sub)}.gm-figs small{font-size:10.5px;color:#94A3B8}
+  .gm-btns{display:flex;flex-wrap:wrap;gap:6px}.gm-btns .btn-s,.gm-btns .btn-p,.gm-btns .btn-t{height:30px;font-size:12.5px}
+  .gm-src{font-size:10.5px;color:#94A3B8;margin-top:6px}
+  .gm-heatlg{left:auto;right:12px;transform:none;bottom:auto;top:12px;width:260px}
+  .gm-heatlg select{height:30px;flex:1}
+  .gm-scale{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:8px 0 2px}.gm-scale span{flex:1}
+  .gm-scale-l{display:flex;justify-content:space-between;font-size:11px;color:var(--md-sub);margin-bottom:4px}
+  .gm-lbl span{position:absolute;transform:translate(-50%,-150%);background:#fff;border:1px solid #F59E0B;border-radius:6px;padding:1px 6px;font-size:11.5px;font-weight:700;white-space:nowrap;color:#92400E}
+  body.gm-drawing #map{cursor:crosshair}
+  .gm-ctx{position:absolute;z-index:900;background:#fff;border-radius:10px;box-shadow:0 10px 30px rgba(20,33,61,.22);padding:6px;width:236px;display:flex;flex-direction:column}
+  .gm-ctx button,.gm-ctx a{display:flex;align-items:center;gap:8px;border:none;background:none;text-align:left;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:13px;color:var(--md-ink);text-decoration:none}
+  .gm-ctx button:hover,.gm-ctx a:hover{background:#F1F5F9}.gm-ctx .msi{font-size:18px;color:var(--md-sub)}
+  .gm-ctx .mono{font-family:'JetBrains Mono',monospace;font-size:12px}
+  .gm-ctx-what{border-top:1px solid var(--md-line);margin-top:4px;padding:8px;font-size:12.5px}
+  .gm-a{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;border:1px solid var(--md-line);border-radius:8px;color:var(--md-ink);text-decoration:none;font-weight:600;font-size:12.5px;background:#fff}
+  .gm-a .msi{font-size:17px;color:var(--md-primary)}
+  .dr-la.gm-la{grid-template-columns:1fr 1fr 1fr}
+  .gm-near{padding:12px 14px;margin-top:12px}
+  .gm-nr{display:grid;grid-template-columns:22px 1fr auto;gap:2px 8px;align-items:center;padding:5px 0;border-bottom:1px solid #F1F5F9}
+  .gm-nr .msi{font-size:18px}.gm-nr small{grid-column:2 / 4;color:var(--md-sub);font-size:11.5px;margin-top:-2px}
+  .sd-clr{color:var(--md-sub)!important;font-size:12px!important;justify-content:center}`;
+  document.head.appendChild(css);
+  const start = () => { if(typeof map !== 'undefined' && map && document.getElementById('lmBtn')) gmInit(); else setTimeout(start, 300); };
+  start();
+})();
+
 document.body.classList.toggle('can-export', false);
 buildNav(); renderTopUser();
 </script>
