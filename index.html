@@ -9736,6 +9736,235 @@ renderProfile = function(){
     ${myRemovalRequests.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 10).map(r => `<div style="display:flex;gap:8px;align-items:center;padding:4px 0"><span style="flex:1">${escapeHtml(r.name || r.targetId)}${r.decisionNote ? `<div class="t-sub">${escapeHtml(r.decisionNote)}</div>` : ''}</span>${pill(r.status)}</div>`).join('')}</div>`);
 };
 
+
+/* ---------- Google Maps link or coordinates pasted while checking a report ---------- */
+function coordPasteMsg(text){
+  if(/maps\.app\.goo\.gl|goo\.gl\/maps/i.test(text)) return 'Short share links hide the position. Open the link, then copy the full address from the browser bar (it contains @5.6…,-0.1…), or long-press the pin in Google Maps and copy the coordinates.';
+  return 'Could not read a position inside Ghana from this.';
+}
+function vxCoordPaste(el){
+  const hint = document.getElementById('vxCoordHint'), s = el.value.trim();
+  if(!s){ hint.textContent = 'Paste a Google Maps link, or coordinates such as 5.6037, -0.1870. The order is checked for you.'; hint.style.color = ''; return; }
+  const r = parseCoordText(s);
+  if(!r){ hint.textContent = '⚠️ ' + coordPasteMsg(s); hint.style.color = '#c5221f'; return; }
+  const lat = document.getElementById('vx_lat'), lng = document.getElementById('vx_lng');
+  lat.value = r.lat; lng.value = r.lng;
+  [lat, lng].forEach(i => { i.dispatchEvent(new Event('input', { bubbles: true })); i.classList.remove('missing'); });
+  hint.innerHTML = `✓ Latitude ${r.lat}, longitude ${r.lng}${r.swapped ? ' (the numbers were the wrong way round, so they were swapped)' : ''} · <a href="https://www.google.com/maps?q=${r.lat},${r.lng}" target="_blank" rel="noopener">check on Google Maps</a>`;
+  hint.style.color = '#0d652d';
+}
+const _vxRenderFormC = vxRenderForm;
+vxRenderForm = function(){
+  const r = _vxRenderFormC.apply(this, arguments);
+  const lat = document.getElementById('vx_lat');
+  if(lat && !document.getElementById('vxCoordPaste')){
+    const field = lat.closest('.field');
+    field.insertAdjacentHTML('beforebegin', `<div class="field full"><label>Google Maps link or coordinates</label>
+      <input id="vxCoordPaste" type="text" placeholder="Paste a Google Maps link or 5.6037, -0.1870" oninput="vxCoordPaste(this)" onpaste="setTimeout(()=>vxCoordPaste(this),0)">
+      <div class="hint-line" id="vxCoordHint">Paste a Google Maps link, or coordinates such as 5.6037, -0.1870. The order is checked for you.</div></div>`);
+  }
+  return r;
+};
+// the same message for short links in the Add record editor
+const _onCoordPasteC = onCoordPaste;
+onCoordPaste = function(el){
+  const r = _onCoordPasteC.apply(this, arguments);
+  if(el.value.trim() && !parseCoordText(el.value)){ const h = document.getElementById('coordPasteHint'); if(h) h.textContent = '⚠️ ' + coordPasteMsg(el.value); }
+  return r;
+};
+
+/* ---------- Data table, like the data table in Google My Maps ---------- */
+const DT_COLS = [
+  ['name', 'Name', 'text', 220], ['type', 'Type', ['Residential', 'Commercial', 'Industrial', 'Mixed Use', 'Land'], 110], ['sub', 'Sub-type', 'text', 120],
+  ['region', 'Region', 'region', 120], ['city', 'City / town', 'text', 110], ['area', 'Area', 'text', 120], ['street', 'Street', 'text', 120], ['gps', 'Ghana Post GPS', 'text', 115],
+  ['lat', 'Latitude', 'num', 95], ['lng', 'Longitude', 'num', 95],
+  ['bed', 'Bedrooms', 'num', 80], ['bath', 'Bathrooms', 'num', 80], ['floors', 'Number of floors', 'num', 90], ['floorArea', 'Floor area (sqm)', 'num', 100], ['land', 'Land (acres)', 'num', 90],
+  ['txType', 'Transaction', ['Sale', 'Rental'], 95], ['rentPeriod', 'Rent period', ['', 'month', 'year'], 90], ['txDate', 'Date', 'date', 105],
+  ['amount', 'Amount (GHS)', 'num', 120], ['amountUsd', 'Amount (USD)', 'num', 110], ['fxRate', 'GHS per USD', 'num', 90],
+  ['interest', 'Interest', ['', 'Freehold', 'Leasehold', 'Sub-Lease', 'Tenancy'], 100], ['titleStatus', 'Title', ['', 'Registered', 'Unregistered', 'In Progress', 'Disputed'], 105],
+  ['source', 'Source', ['', 'Lands Commission', 'Valuation Firm', 'Valuer', 'Real Estate Broker', 'Listing Portal'], 130],
+  ['dataType', 'Data type', ['', 'Actual Transaction', 'Asking Price', 'Valuation Opinion'], 130], ['verification', 'Verification', 'ro', 130],
+  ['desc', 'Description', 'text', 220], ['layer', 'Layer', 'layer', 120], ['approval', 'Status', 'ro', 95], ['contributorCode', 'Contributor', 'ro', 115], ['updatedAt', 'Last changed', 'ro', 105]
+];
+let dtState = { layer: '*', q: '', sort: 'updatedAt', dir: -1, page: 0, sel: null };
+const DT_PAGE = 100;
+function dtVal(p, k){
+  if(k === 'sub') return subOf(p) || '';
+  if(k === 'layer'){ const id = layerOf(p); return id ? ((mapLayers.find(l => l.id === id) || {}).name || '') : 'Main data'; }
+  if(k === 'approval') return p.approval === 'pending' ? 'Pending' : 'Approved';
+  if(k === 'updatedAt') return String(p.updatedAt || '').slice(0, 10);
+  if(k === 'amount') return ghsValue(p) ?? p.amount ?? null;
+  return p[k] ?? '';
+}
+function dtCanEditRow(p){ return isAdmin || (isContributor && ownRec(p)); }
+function dtRows(){
+  const q = dtState.q.trim().toLowerCase();
+  let rows = props.filter(p => dtState.layer === '*' || layerOf(p) === dtState.layer);
+  if(q) rows = rows.filter(p => DT_COLS.some(([k]) => String(dtVal(p, k) ?? '').toLowerCase().includes(q)));
+  const k = dtState.sort, d = dtState.dir;
+  rows.sort((a, b) => { const x = dtVal(a, k), y = dtVal(b, k);
+    if(x === '' || x == null) return 1; if(y === '' || y == null) return -1;
+    return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true })) * d; });
+  return rows;
+}
+function dtCell(p, k, kind){
+  const v = dtVal(p, k);
+  if(v === '' || v == null) return '<span class="dt-empty">–</span>';
+  if(kind === 'num') return typeof v === 'number' ? (['lat', 'lng'].includes(k) ? v.toFixed(6) : ['fxRate', 'land'].includes(k) ? fmtN(v, k === 'land' ? 2 : 4) : fmtN(v)) : escapeHtml(v);
+  if(k === 'approval') return v === 'Pending' ? '<span class="pill warn">Pending</span>' : '<span class="pill ok">Approved</span>';
+  if(k === 'dataType') return dtBadge(v);
+  if(k === 'rentPeriod') return v === 'month' ? 'per month' : v === 'year' ? 'per year' : escapeHtml(v);
+  return escapeHtml(v);
+}
+function renderDataTable(){
+  const pg = document.getElementById('pg-table');
+  if(isViewerLike()){ pg.innerHTML = ''; return; }
+  const rows = dtRows(), pages = Math.max(1, Math.ceil(rows.length / DT_PAGE));
+  if(dtState.page >= pages) dtState.page = pages - 1;
+  const shown = rows.slice(dtState.page * DT_PAGE, (dtState.page + 1) * DT_PAGE);
+  const counts = new Map(); props.forEach(p => { const k = layerOf(p); counts.set(k, (counts.get(k) || 0) + 1); });
+  const tabs = [['*', 'All records', props.length], ['', 'Main data', counts.get('') || 0]].concat(mapLayers.map(l => [l.id, l.name, counts.get(l.id) || 0]));
+  pg.innerHTML = `<div class="pg-head"><div><h1>Data table</h1><p>Every record as a table, like the data table in Google My Maps. Click a row to see it on the map. ${isAdmin ? 'Double-click a cell to change it.' : 'Double-click a cell in your own records to change it.'} Every change is saved in the change history.</p></div>
+    <div class="pg-act"><input class="md-in" style="width:260px" placeholder="Search all columns" value="${escapeHtml(dtState.q)}" oninput="dtState.q=this.value;dtState.page=0;dtRedrawBody()" id="dtSearch"></div></div>
+    <div class="md-tabs dt-tabs">${tabs.map(([id, nm, n]) => `<button class="${dtState.layer === id ? 'on' : ''}" onclick="dtState.layer='${id}';dtState.page=0;renderDataTable()">${escapeHtml(nm)} <span class="t-sub">${n}</span></button>`).join('')}</div>
+    <div id="dtBody">${dtBodyHtml(rows, shown, pages)}</div>`;
+}
+function dtBodyHtml(rows, shown, pages){
+  const head = DT_COLS.map(([k, l, kind, w]) => `<th style="min-width:${w}px" onclick="dtSort('${k}')" class="${kind === 'num' ? 'r' : ''}">${escapeHtml(l)}${dtState.sort === k ? `<span class="msi dt-sort">${dtState.dir > 0 ? 'arrow_upward' : 'arrow_downward'}</span>` : ''}</th>`).join('');
+  const body = shown.map((p, i) => `<tr data-id="${p.id}" class="${dtState.sel === p.id ? 'sel' : ''}${p.approval === 'pending' ? ' pend' : ''}" onclick="dtPick('${p.id}')">
+      <td class="dt-n">${dtState.page * DT_PAGE + i + 1}</td>${DT_COLS.map(([k, , kind]) => `<td data-k="${k}" class="${kind === 'num' ? 'r' : ''}${dtCanEditRow(p) && kind !== 'ro' ? ' ed' : ''}" ondblclick="dtEdit(event,'${p.id}','${k}')">${dtCell(p, k, kind)}</td>`).join('')}</tr>`).join('');
+  return `<div class="dt-meta">${rows.length.toLocaleString()} record${rows.length === 1 ? '' : 's'}${dtState.q ? ' match' + (rows.length === 1 ? 'es' : '') + ' “' + escapeHtml(dtState.q) + '”' : ''}
+      ${pages > 1 ? `<span class="dt-pager"><button class="btn-s" ${dtState.page ? '' : 'disabled'} onclick="dtState.page--;dtRedrawBody()"><span class="msi">chevron_left</span></button> Page ${dtState.page + 1} of ${pages} <button class="btn-s" ${dtState.page < pages - 1 ? '' : 'disabled'} onclick="dtState.page++;dtRedrawBody()"><span class="msi">chevron_right</span></button></span>` : ''}</div>
+    <div class="dt-wrap"><table class="dt-grid"><thead><tr><th class="dt-n">#</th>${head}</tr></thead><tbody>${body || `<tr><td colspan="${DT_COLS.length + 1}"><div class="md-empty">No records here.</div></td></tr>`}</tbody></table></div>`;
+}
+function dtRedrawBody(){ const rows = dtRows(), pages = Math.max(1, Math.ceil(rows.length / DT_PAGE)); if(dtState.page >= pages) dtState.page = pages - 1; const b = document.getElementById('dtBody'); if(b) b.innerHTML = dtBodyHtml(rows, rows.slice(dtState.page * DT_PAGE, (dtState.page + 1) * DT_PAGE), pages); }
+function dtSort(k){ if(dtState.sort === k) dtState.dir = -dtState.dir; else { dtState.sort = k; dtState.dir = 1; } dtRedrawBody(); }
+function dtPick(id){
+  if(document.querySelector('.dt-grid td.editing')) return;
+  dtState.sel = id;
+  document.querySelectorAll('.dt-grid tr.sel').forEach(r => r.classList.remove('sel'));
+  const tr = document.querySelector(`.dt-grid tr[data-id="${id}"]`); if(tr) tr.classList.add('sel');
+  clearTimeout(dtPick._t);
+  dtPick._t = setTimeout(() => { if(document.querySelector('.dt-grid td.editing')) return; cmpOpen(id); }, 320);   // a double-click edits instead
+}
+function dtEdit(e, id, k){
+  e.stopPropagation(); clearTimeout(dtPick._t);
+  const p = props.find(x => x.id === id); if(!p) return;
+  const col = DT_COLS.find(c => c[0] === k); if(!col) return;
+  const kind = col[2];
+  if(kind === 'ro'){ toast('This column is filled in by the app'); return; }
+  if(!dtCanEditRow(p)){ toast(isContributor ? '⚠️ You can only change records you added' : '⚠️ Only the admin can change records'); return; }
+  if(k === 'layer' && !isAdmin){ toast('Only the admin moves records between layers'); return; }
+  const td = e.currentTarget; if(td.classList.contains('editing')) return;
+  td.classList.add('editing');
+  let cur = k === 'sub' ? (subOf(p) || '') : k === 'layer' ? layerOf(p) : (p[k] ?? '');
+  let input;
+  if(Array.isArray(kind)) input = `<select>${kind.map(o => `<option value="${escapeHtml(o)}" ${String(cur) === o ? 'selected' : ''}>${o === '' ? '—' : escapeHtml(o === 'month' ? 'per month' : o === 'year' ? 'per year' : o)}</option>`).join('')}</select>`;
+  else if(kind === 'region') input = `<select><option value=""></option>${REGIONS.map(r => `<option ${r === cur ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('')}</select>`;
+  else if(kind === 'layer') input = `<select><option value="">Main data</option>${mapLayers.map(l => `<option value="${l.id}" ${l.id === cur ? 'selected' : ''}>${escapeHtml(l.name)}</option>`).join('')}</select>`;
+  else input = `<input type="${kind === 'num' ? 'number' : kind === 'date' ? 'date' : 'text'}" ${kind === 'num' ? 'step="any"' : ''} value="${escapeHtml(cur)}">`;
+  td.innerHTML = input;
+  const el = td.firstElementChild; el.focus(); if(el.select) try { el.select(); } catch(_){}
+  let done = false;
+  const finish = async save => {
+    if(done) return; done = true;
+    td.classList.remove('editing');
+    if(!save){ td.innerHTML = dtCell(p, k, kind); return; }
+    let v = el.value.trim();
+    if(kind === 'num') v = v === '' ? null : Number(v);
+    if(kind === 'num' && v != null && (isNaN(v) || v < (['lat', 'lng'].includes(k) ? -90 : 0))){ toast('⚠️ Not a valid number'); td.innerHTML = dtCell(p, k, kind); return; }
+    if(k === 'lat' && v != null && (v < GH_BOUNDS.latMin || v > GH_BOUNDS.latMax)){ toast('⚠️ Latitude must be inside Ghana'); td.innerHTML = dtCell(p, k, kind); return; }
+    if(k === 'lng' && v != null && (v < GH_BOUNDS.lngMin || v > GH_BOUNDS.lngMax)){ toast('⚠️ Longitude must be inside Ghana'); td.innerHTML = dtCell(p, k, kind); return; }
+    if(k === 'gps' && v && !/^[A-Z]{2}-\d{3,4}-\d{3,4}$/.test(v.toUpperCase())){ toast('⚠️ Ghana Post GPS should look like GA-123-4567'); td.innerHTML = dtCell(p, k, kind); return; }
+    if(k === 'name' && !v){ toast('⚠️ A record needs a name'); td.innerHTML = dtCell(p, k, kind); return; }
+    if(String(v ?? '') === String(cur ?? '')){ td.innerHTML = dtCell(p, k, kind); return; }
+    const upd = { updatedAt: nowIso(), updatedBy: currentUser.email || '' };
+    if(k === 'sub') upd[p.type === 'Residential' ? 'resSub' : 'comSub'] = v;
+    else if(k === 'layer') upd.layerId = v;
+    else if(k === 'gps') upd.gps = v.toUpperCase();
+    else if(k === 'amount'){ upd.amount = v; if(v != null && p.fxRate > 0) upd.amountUsd = +(v / p.fxRate).toFixed(2); if(p.currency === 'USD') upd.currency = 'GHS'; }
+    else if(k === 'amountUsd'){ upd.amountUsd = v; if(v != null && p.fxRate > 0){ upd.amount = +(v * p.fxRate).toFixed(2); } }
+    else if(k === 'land'){ upd.land = v; upd.landSqm = v != null ? +(v * ACRE_TO_SQM).toFixed(2) : null; }
+    else upd[k] = v;
+    td.innerHTML = '<span class="dt-empty">saving…</span>';
+    try { await window.FB.updateDoc(window.FB.doc(window.FB.db, 'properties', id), upd); toast(isAdmin ? '✓ Saved' : '✓ Saved. The record waits for the admin to approve the change.'); }
+    catch(err){ toast('Could not save: ' + err.message); td.innerHTML = dtCell(p, k, kind); }
+  };
+  el.addEventListener('keydown', ev => { if(ev.key === 'Enter'){ ev.preventDefault(); finish(true); } if(ev.key === 'Escape'){ ev.preventDefault(); finish(false); } });
+  el.addEventListener('blur', () => finish(true));
+  if(el.tagName === 'SELECT') el.addEventListener('change', () => el.blur());
+}
+// page, navigation and live refresh
+(function(){
+  const sec = document.createElement('section'); sec.className = 'pg'; sec.id = 'pg-table';
+  document.getElementById('shellPages').appendChild(sec);
+  NAV.forEach(([g, items]) => { if(g === 'Explore' && !items.some(i => i[0] === 'table')) items.splice(1, 0, ['table', 'table_view', 'Data table']); });
+  NAV_TIPS.table = 'Every record in a table, like the data table in Google My Maps. Sort, search and edit cells.';
+  PAGE_ROUTES.add('table');
+  const _rp = renderPage;
+  renderPage = function(r){ if(r === 'table'){ renderDataTable(); applyTips && applyTips(document.getElementById('pg-table')); return; } return _rp(r); };
+  const _rf = refresh;
+  let t = null;
+  refresh = function(){
+    const r = _rf.apply(this, arguments);
+    if(shell.route === 'table' && document.getElementById('shellPages').classList.contains('open') && !document.querySelector('.dt-grid td.editing') && document.activeElement?.id !== 'dtSearch'){ clearTimeout(t); t = setTimeout(dtRedrawBody, 150); }
+    return r;
+  };
+  const css = document.createElement('style');
+  css.textContent = `
+  .dt-tabs{overflow-x:auto;white-space:nowrap}
+  .dt-meta{display:flex;align-items:center;gap:12px;font-size:12.5px;color:var(--md-sub);margin:8px 0}
+  .dt-pager{margin-left:auto;display:inline-flex;align-items:center;gap:6px}.dt-pager .btn-s{height:28px;padding:0 6px}
+  .dt-wrap{overflow:auto;max-height:calc(100vh - 260px);border:1px solid var(--md-line);border-radius:8px;background:#fff}
+  .dt-grid{border-collapse:separate;border-spacing:0;font-size:12.5px;width:max-content;min-width:100%}
+  .dt-grid th{position:sticky;top:0;background:#F8FAFC;z-index:2;text-align:left;font-weight:600;color:var(--md-sub);padding:8px 10px;border-bottom:1px solid var(--md-line);border-right:1px solid #EEF2F6;cursor:pointer;white-space:nowrap;user-select:none}
+  .dt-grid th.r,.dt-grid td.r{text-align:right}
+  .dt-grid th .dt-sort{font-size:14px;vertical-align:-2px;margin-left:2px;color:var(--md-primary)}
+  .dt-grid td{padding:6px 10px;border-bottom:1px solid #EEF2F6;border-right:1px solid #F3F5F8;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis;cursor:default}
+  .dt-grid td.ed{cursor:cell}.dt-grid td.ed:hover{background:#F0FDFA}
+  .dt-grid .dt-n{position:sticky;left:0;background:#F8FAFC;color:#94A3B8;text-align:right;min-width:44px;z-index:1}
+  .dt-grid th.dt-n{z-index:3}
+  .dt-grid tr.sel td{background:var(--md-primary-c)}.dt-grid tr.sel .dt-n{background:#CCEBE7}
+  .dt-grid tr.pend td:nth-child(2){box-shadow:inset 3px 0 0 #F59E0B}
+  .dt-grid td.editing{padding:2px;overflow:visible;background:#fff;outline:2px solid var(--md-primary);outline-offset:-2px}
+  .dt-grid td.editing input,.dt-grid td.editing select{width:100%;min-width:90px;height:28px;border:none;outline:none;font:inherit;padding:0 6px;background:#fff}
+  .dt-empty{color:#CBD5E1}
+  @media (max-width:640px){.dt-wrap{max-height:calc(100vh - 300px)}#dtSearch{width:100%!important}}`;
+  document.head.appendChild(css);
+  buildNav();
+})();
+
+
+/* ---------- admin: delete any valuation report, whatever its status ---------- */
+async function deleteSubmission(id){
+  if(!isAdmin){ toast('Only the admin can delete reports'); return; }
+  const s = (apAll || []).find(x => x.id === id) || {};
+  const name = (s.record && s.record.name) || s.fileName || ('#' + id.slice(-6).toUpperCase());
+  const status = { pending: 'pending', approved: 'approved', rejected: 'returned' }[s.status] || s.status || '';
+  if(!confirm(`Delete the valuation report “${name}” (${status})?\n\nIt is removed from Approvals and from the contributor's list. This cannot be undone.`)) return;
+  const rec = s.propertyId && props.find(p => p.id === s.propertyId);
+  const alsoRec = rec ? confirm(`This report added “${rec.name || 'a record'}” to the map.\n\nOK: delete that record too.\nCancel: keep the record on the map.`) : false;
+  const { db, doc, deleteDoc } = window.FB;
+  try {
+    await deleteDoc(doc(db, 'reportSubmissions', id));
+    if(alsoRec) await deleteDoc(doc(db, 'properties', rec.id));
+    toast('✓ Report deleted' + (alsoRec ? ' with its record' : ''));
+  } catch(e){ toast('Could not delete: ' + e.message); }
+  if(apSel === id) apSel = null;
+  renderApprovals(true);
+}
+const _renderApprovalsSD = renderApprovals;
+renderApprovals = async function(){
+  await _renderApprovalsSD.apply(this, arguments);
+  if(!isAdmin) return;
+  const panel = document.querySelector('#pg-approvals .ap-panel');
+  if(panel && apSel && !panel.querySelector('.ap-del')){
+    panel.insertAdjacentHTML('beforeend', `<div class="ap-del" style="border-top:1px solid var(--md-line);margin-top:12px;padding-top:10px;display:flex;gap:8px;align-items:center">
+      <span class="md-hint" style="flex:1">Delete this report, whether it is pending, approved or returned.</span>
+      <button class="btn-s" style="color:#B91C1C;border-color:#FCA5A5" onclick="deleteSubmission('${apSel}')"><span class="msi">delete</span>Delete report</button></div>`);
+  }
+};
+
 document.body.classList.toggle('can-export', false);
 buildNav(); renderTopUser();
 </script>
